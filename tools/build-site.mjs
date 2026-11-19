@@ -1,0 +1,767 @@
+// Builds every page of subxvoice.app into site/: one header, one footer and one <head> for all of
+// them, so the navigation, canonical links, share cards and structured data can never drift apart.
+// The words of each page live here; the privacy policy and terms keep their text in
+// tools/content/*.html. Also writes sitemap.xml, robots.txt and llms.txt from the same page list.
+// Run: node tools/build-site.mjs
+import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import { dirname, join } from "node:path";
+import { fileURLToPath } from "node:url";
+
+const root = join(dirname(fileURLToPath(import.meta.url)), "..");
+const SITE = "https://subxvoice.app";
+const MAC_DMG = "https://github.com/aryan-2255/subxvoice_mack/releases/latest/download/SUBXVoice-mac.dmg";
+const WIN_EXE =
+  "https://github.com/voldemort9999/subxvoice-releases/releases/latest/download/SUBXVoice-windows-setup.exe";
+const UPDATED = "2026-11-19";
+
+// ---- Pieces every page shares ----------------------------------------------------------------
+
+const APPLE = `<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M16.37 12.73c-.02-2.2 1.8-3.26 1.88-3.31-1.03-1.5-2.62-1.7-3.18-1.73-1.35-.14-2.64.8-3.33.8-.69 0-1.74-.78-2.87-.76-1.47.02-2.83.86-3.59 2.18-1.53 2.66-.39 6.59 1.1 8.75.73 1.05 1.6 2.24 2.73 2.2 1.1-.05 1.51-.71 2.84-.71 1.32 0 1.7.71 2.86.69 1.18-.02 1.93-1.07 2.65-2.13.84-1.22 1.18-2.41 1.2-2.47-.03-.01-2.3-.88-2.33-3.5zM14.2 6.27c.6-.73 1.01-1.75.9-2.77-.87.04-1.92.58-2.54 1.31-.56.64-1.05 1.68-.92 2.67.97.08 1.96-.49 2.56-1.21z"/></svg>`;
+const WINDOWS = `<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M3 5.1 10.4 4v7.1H3V5.1zm8.3-1.2L21 2.5v8.6h-9.7V3.9zM3 12.9h7.4V20L3 18.9v-6zm8.3 0H21v8.6l-9.7-1.4v-7.2z"/></svg>`;
+
+const macButton = (style = "cream") =>
+  `<a class="btn ${style}" data-os="mac" href="${MAC_DMG}">${APPLE}Download for Mac</a>`;
+const winButton = (style = "ghost") =>
+  `<a class="btn ${style}" data-os="windows" href="${WIN_EXE}">${WINDOWS}Download for Windows</a>`;
+/** Both buttons; the site script puts the visitor's own computer first. */
+const downloads = () => `<div class="ctas" data-downloads>${macButton()}${winButton()}</div>`;
+
+const NAV = [
+  ["/#how", "How it works"],
+  ["/languages/", "Languages"],
+  ["/#faq", "FAQ"],
+];
+
+function header() {
+  return `<header class="bar">
+      <div class="wrap">
+        <a class="brand" href="/" aria-label="SUBXVoice home">
+          <img src="/assets/img/subx-icon.svg" alt="" width="28" height="28" />
+          <span>SUB<b>XVoice</b></span>
+        </a>
+        <nav aria-label="Main">
+          ${NAV.map(([href, label]) => `<a href="${href}">${label}</a>`).join("\n          ")}
+          <a class="btn cream small" href="/download/">Download</a>
+        </nav>
+      </div>
+    </header>`;
+}
+
+function footer() {
+  const col = (title, links) =>
+    `<div><p class="foot-title">${title}</p><ul>${links
+      .map(([href, label]) => `<li><a href="${href}">${label}</a></li>`)
+      .join("")}</ul></div>`;
+  return `<footer>
+      <div class="wrap foot">
+        <div class="foot-brand">
+          <a class="brand" href="/" aria-label="SUBXVoice home">
+            <img src="/assets/img/subx-icon.svg" alt="" width="26" height="26" />
+            <span>SUB<b>XVoice</b></span>
+          </a>
+          <p>Voice typing for Mac and Windows. Talk, and it's written.</p>
+        </div>
+        ${col("Product", [
+          ["/mac/", "SUBXVoice for Mac"],
+          ["/windows/", "SUBXVoice for Windows"],
+          ["/hinglish/", "Hinglish voice typing"],
+          ["/languages/", "All 60 languages"],
+          ["/download/", "Download"],
+        ])}
+        ${col("Company", [
+          ["/privacy/", "Privacy policy"],
+          ["/terms/", "Terms of service"],
+          ["mailto:support@subxvoice.app", "support@subxvoice.app"],
+        ])}
+      </div>
+      <div class="wrap foot-base"><span>© <span data-year>2026</span> SUBXVoice</span></div>
+    </footer>`;
+}
+
+const ORGANIZATION = {
+  "@type": "Organization",
+  "@id": `${SITE}/#organization`,
+  name: "SUBXVoice",
+  url: `${SITE}/`,
+  logo: `${SITE}/assets/img/icon-256.png`,
+  email: "support@subxvoice.app",
+};
+
+const APP = {
+  "@type": "SoftwareApplication",
+  "@id": `${SITE}/#app`,
+  name: "SUBXVoice",
+  description:
+    "Voice typing for Mac and Windows. Hold a key, speak in any of 60 languages, and clean, ready-to-send text appears at your cursor in any app.",
+  applicationCategory: "BusinessApplication",
+  applicationSubCategory: "Dictation and voice typing",
+  operatingSystem: "macOS 13 or later, Windows 10, Windows 11",
+  url: `${SITE}/`,
+  downloadUrl: [MAC_DMG, WIN_EXE],
+  offers: { "@type": "Offer", price: "0", priceCurrency: "USD", description: "Free to start" },
+  publisher: { "@id": `${SITE}/#organization` },
+  featureList: [
+    "Voice typing in any app with a text field",
+    "60 languages, and more than one in the same sentence",
+    "Hinglish: Hindi and English written in English letters",
+    "Removes fillers, repeats and false starts",
+    "Learns names and words from your corrections",
+    "A writing style for each kind of app",
+    "Recordings and history stay on your computer",
+  ],
+};
+
+const crumbs = (trail) => ({
+  "@type": "BreadcrumbList",
+  itemListElement: [["/", "Home"], ...trail].map(([path, name], i) => ({
+    "@type": "ListItem",
+    position: i + 1,
+    name,
+    item: `${SITE}${path}`,
+  })),
+});
+
+const faqSchema = (items) => ({
+  "@type": "FAQPage",
+  mainEntity: items.map(([q, a]) => ({
+    "@type": "Question",
+    name: q,
+    acceptedAnswer: { "@type": "Answer", text: a.replace(/<[^>]+>/g, "") },
+  })),
+});
+
+/** Questions and answers as the page shows them: <details>, readable without the script. */
+const faqList = (items) =>
+  `<div class="faq">${items
+    .map(([q, a]) => `<details class="reveal"><summary>${q}</summary><p>${a}</p></details>`)
+    .join("\n")}</div>`;
+
+function page({ path, title, description, body, schema = [], dark = false }) {
+  const url = `${SITE}${path}`;
+  const graph = { "@context": "https://schema.org", "@graph": [ORGANIZATION, ...schema] };
+  return `<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>${title}</title>
+    <meta name="description" content="${description}" />
+    <link rel="canonical" href="${url}" />
+    <meta name="theme-color" content="#161412" />
+    <link rel="icon" href="/favicon.ico" sizes="any" />
+    <link rel="icon" href="/assets/img/subx-icon.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="/assets/img/icon-256.png" />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="SUBXVoice" />
+    <meta property="og:title" content="${title}" />
+    <meta property="og:description" content="${description}" />
+    <meta property="og:url" content="${url}" />
+    <meta property="og:image" content="${SITE}/assets/img/share.png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="SUBXVoice: just talk, it writes. Voice typing for Mac and Windows." />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="${title}" />
+    <meta name="twitter:description" content="${description}" />
+    <meta name="twitter:image" content="${SITE}/assets/img/share.png" />
+    <link rel="preload" href="/assets/fonts/funnel-display.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href="/assets/fonts/geist.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="stylesheet" href="/assets/site.css" />
+    <script type="module" src="/assets/site.js"></script>
+    <script type="application/ld+json">${JSON.stringify(graph)}</script>
+  </head>
+  <body${dark ? ' class="legal"' : ""}>
+    <a class="skip" href="#main">Skip to content</a>
+    ${header()}
+    <main id="main">
+${body}
+    </main>
+    ${footer()}
+  </body>
+</html>
+`;
+}
+
+/** The dark band at the top of every page but the home page: a slice of the same stage. */
+const pageHero = ({ eyebrow, h1, lede, ctas = "" }) => `      <section class="page-hero">
+        <canvas id="stage" aria-hidden="true"></canvas>
+        <div class="wrap">
+          <p class="eyebrow">${eyebrow}</p>
+          <h1>${h1}</h1>
+          <p class="lede">${lede}</p>
+          ${ctas}
+        </div>
+      </section>`;
+
+// ---- Home ------------------------------------------------------------------------------------
+
+const HOME_FAQ = [
+  [
+    "What is SUBXVoice?",
+    "A voice typing app for Mac and Windows. Hold one key and speak; when you let go, your words appear as clean, ready-to-send text wherever your cursor is, in any app.",
+  ],
+  [
+    "Which apps does it work in?",
+    "Any app with a text field: email, chat, documents, notes, spreadsheets, the browser and code editors. If you can type there, you can talk there.",
+  ],
+  [
+    "Which languages does it understand?",
+    'Sixty, including English, Hindi, Spanish, Arabic, Chinese, French, Bengali, Tamil and Japanese, and you can switch between them in the middle of a sentence. Nothing is translated unless you ask it to write everything in one language. <a href="/languages/">See all 60 languages</a>.',
+  ],
+  [
+    "Can I speak Hindi and English together?",
+    'Yes. Turn on Hinglish and a sentence that mixes Hindi and English is written in English letters, the way people text, with English words kept as they are. <a href="/hinglish/">How Hinglish works</a>.',
+  ],
+  [
+    "How is it different from the dictation built into my computer?",
+    "Built-in dictation writes down every word as you said it, ums and restarts included. SUBXVoice writes what you meant: it drops fillers and false starts, keeps your last change of mind, adds punctuation and lists, and learns the names you use.",
+  ],
+  [
+    "Does it work when it is noisy around me?",
+    "On a Mac, SUBXVoice runs your microphone through the Mac's own voice processing, the cleanup calls use, so background noise and people talking nearby are left out. A headset or earbud microphone helps most of all.",
+  ],
+  [
+    "Are my recordings stored?",
+    'Your recordings and your history stay on your computer. Your voice goes to our server only to be written down, and what you said is not kept there or written to our logs. <a href="/privacy/">Privacy policy</a>.',
+  ],
+  ["Is it free?", "SUBXVoice is free to start, with a daily allowance of dictation time shown in the app."],
+  [
+    "What do I need to run it?",
+    "A Mac with macOS 13 or later (Apple silicon or Intel), or a PC with Windows 10 or 11, a microphone and an internet connection.",
+  ],
+  [
+    "Why does my Mac warn me the first time I open it?",
+    'This early version is not yet signed by Apple, so macOS asks you to confirm it once: open System Settings, then Privacy &amp; Security, and click Open Anyway. <a href="/download/#mac">Step-by-step install guide</a>.',
+  ],
+];
+
+const home = page({
+  path: "/",
+  title: "SUBXVoice: Voice Typing &amp; Dictation for Mac and Windows",
+  description:
+    "Hold a key and speak. SUBXVoice turns your voice into clean, ready-to-send text in any app on Mac or Windows, in 60 languages including Hinglish. Free to start.",
+  schema: [
+    { "@type": "WebSite", "@id": `${SITE}/#website`, name: "SUBXVoice", url: `${SITE}/`, publisher: { "@id": `${SITE}/#organization` } },
+    APP,
+    faqSchema(HOME_FAQ),
+  ],
+  body: `      <!-- The stage: the same character field as the app's launch and sign-in screens. -->
+      <section class="hero" aria-labelledby="hero-title">
+        <canvas id="stage" aria-hidden="true"></canvas>
+        <div class="wrap">
+          <div class="hero-copy">
+            <p class="eyebrow">Voice typing for Mac and Windows</p>
+            <h1 id="hero-title">
+              Just talk.<br />
+              <span class="typed">It writes.</span><span class="caret" aria-hidden="true"></span>
+            </h1>
+            <p class="lede">
+              Hold one key and speak, in any of 60 languages. SUBXVoice turns it into clean, ready-to-send
+              text, right where your cursor is, in any app.
+            </p>
+            ${downloads()}
+            <p class="fineprint">Free to start · macOS 13+ and Windows 10/11 · <a href="/download/">Install guide</a></p>
+          </div>
+        </div>
+        <span class="scrollcue" aria-hidden="true"></span>
+      </section>
+
+      <!-- How: three steps, so nobody has to guess what this is. -->
+      <section class="paper" id="how" aria-labelledby="steps-title">
+        <div class="wrap">
+          <p class="kicker reveal">How it works</p>
+          <h2 id="steps-title" class="reveal">One key. No new habits.</h2>
+          <div class="steps">
+            <div class="step reveal">
+              <span class="key" aria-hidden="true">fn</span>
+              <h3>Hold the key</h3>
+              <p>fn on a Mac, or a key you choose. Double-tap it to keep talking hands-free.</p>
+            </div>
+            <div class="step reveal">
+              <span class="key" aria-hidden="true" style="animation-delay: 0.4s">🎙</span>
+              <h3>Say it</h3>
+              <p>Talk as you would to a person. Pause, restart, change your mind, switch language.</p>
+            </div>
+            <div class="step reveal">
+              <span class="key" aria-hidden="true" style="animation-delay: 0.8s">⏎</span>
+              <h3>Let go</h3>
+              <p>Your words land at your cursor a moment later, cleaned up and punctuated.</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Said → written. -->
+      <section class="paper tight" aria-labelledby="demo-title">
+        <div class="wrap">
+          <p class="kicker reveal">What it fixes</p>
+          <h2 id="demo-title" class="reveal">Say it the way you think it. Read it the way you meant it.</h2>
+          <p class="sub reveal">
+            People change their minds, repeat themselves and trail off. SUBXVoice writes down what you
+            meant, ready to send.
+          </p>
+          <div class="demo reveal">
+            <div class="tabs" role="tablist" aria-label="Examples">
+              <button class="tab" role="tab" aria-selected="true">Changed your mind</button>
+              <button class="tab" role="tab" aria-selected="false">Ums and repeats</button>
+              <button class="tab" role="tab" aria-selected="false">Lists</button>
+              <button class="tab" role="tab" aria-selected="false">An email</button>
+            </div>
+            <div class="screen" role="tabpanel" aria-live="polite">
+              <div class="label">
+                You said
+                <span class="wave" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span>
+              </div>
+              <p class="said"></p>
+              <div>
+                <div class="label">Typed for you <span class="working" data-motion></span></div>
+                <p class="written" style="margin-top: 16px"></p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Why: talking is faster than typing. -->
+      <section class="paper tight" aria-labelledby="speed-title">
+        <div class="wrap speed">
+          <div>
+            <p class="kicker reveal">Why talk</p>
+            <h2 id="speed-title" class="reveal">Talking is about three times faster than typing.</h2>
+            <p class="sub reveal">
+              Most people type around 40 words a minute and speak around 150. Your thoughts already come
+              out at speaking speed; now the writing can keep up.
+            </p>
+          </div>
+          <div class="bars reveal" aria-hidden="true">
+            <div class="barrow"><span>Typing</span><i style="--w: 27%"></i><b>~40 wpm</b></div>
+            <div class="barrow voice"><span>Speaking</span><i style="--w: 100%"></i><b>~150 wpm</b></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Languages. -->
+      <section class="langs" id="languages" aria-labelledby="lang-title">
+        <div class="wrap">
+          <p class="kicker reveal">Languages</p>
+          <h2 id="lang-title" class="reveal">Sixty languages. Switch in the middle of a sentence.</h2>
+          <p class="sub reveal">
+            Speak English, then Hindi, then back again: each part is written in its own words. Nothing is
+            translated unless you ask for everything in one language.
+            <a href="/languages/">See all 60</a> · <a href="/hinglish/">Hindi and English together</a>
+          </p>
+        </div>
+        <div class="marquee" aria-hidden="true">
+          <div class="row">
+            <span>Hello</span><span>नमस्ते</span><span>Hola</span><span>Bonjour</span><span>こんにちは</span
+            ><span>안녕하세요</span><span>Olá</span><span>Ciao</span><span>வணக்கம்</span><span>Hallo</span
+            ><span>你好</span><span>Merhaba</span>
+            <span>Hello</span><span>नमस्ते</span><span>Hola</span><span>Bonjour</span><span>こんにちは</span
+            ><span>안녕하세요</span><span>Olá</span><span>Ciao</span><span>வணக்கம்</span><span>Hallo</span
+            ><span>你好</span><span>Merhaba</span>
+          </div>
+          <div class="row back">
+            <span>Привет</span><span>নমস্কার</span><span>Xin chào</span><span>مرحبا</span><span>Hej</span
+            ><span>ਸਤ ਸ੍ਰੀ ਅਕਾਲ</span><span>Γεια σου</span><span>నమస్కారం</span><span>Cześć</span
+            ><span>สวัสดี</span><span>Salut</span><span>നമസ്കാരം</span>
+            <span>Привет</span><span>নমস্কার</span><span>Xin chào</span><span>مرحبا</span><span>Hej</span
+            ><span>ਸਤ ਸ੍ਰੀ ਅਕਾਲ</span><span>Γεια σου</span><span>నమస్కారం</span><span>Cześć</span
+            ><span>สวัสดี</span><span>Salut</span><span>നമസ്കാരം</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- Three things it does for you. -->
+      <section class="paper" aria-labelledby="cards-title">
+        <div class="wrap">
+          <p class="kicker reveal">Made for how you write</p>
+          <h2 id="cards-title" class="reveal">It fits into your day, not the other way round.</h2>
+          <div class="cards">
+            <article class="card reveal">
+              <div class="vis" aria-hidden="true">
+                <span class="app-name">in Mail</span>
+                <span class="pill"><span class="wave"><i></i><i></i><i></i><i></i><i></i><i></i></span>Listening</span>
+              </div>
+              <h3>Wherever you type</h3>
+              <p>Email, chat, documents, code, the browser. If there's a cursor, you can talk to it.</p>
+            </article>
+            <article class="card reveal">
+              <div class="vis" aria-hidden="true">
+                <div class="learn">
+                  <p class="line" style="margin: 0">Lunch with <mark>Arnav</mark> at one</p>
+                  <span class="toast"><span class="working on" data-motion style="width: 22px; height: 22px"></span>Learned <b>Aarnav</b></span>
+                </div>
+              </div>
+              <h3>Learns your words</h3>
+              <p>Fix a name once after it's typed and SUBXVoice remembers it, spelled your way from then on.</p>
+            </article>
+            <article class="card reveal">
+              <div class="vis">
+                <div class="styles">
+                  <div class="seg" role="group" aria-label="Writing style">
+                    <button data-style="formal" aria-pressed="true">Formal</button>
+                    <button data-style="casual" aria-pressed="false">Casual</button>
+                    <button data-style="very_casual" aria-pressed="false">Very casual</button>
+                  </div>
+                  <p class="bubble" style="margin: 0">I'm running a little late and will be there in about ten minutes.</p>
+                </div>
+              </div>
+              <h3>Sounds like you, everywhere</h3>
+              <p>Choose how it writes for work, for email and for friends. The same words, in the right voice.</p>
+            </article>
+          </div>
+        </div>
+      </section>
+
+      <!-- Privacy. -->
+      <section class="paper" id="privacy" style="padding-top: 0" aria-labelledby="privacy-title">
+        <div class="wrap private">
+          <div>
+            <p class="kicker reveal">Privacy</p>
+            <h2 id="privacy-title" class="reveal">Your recordings stay on your computer.</h2>
+            <p class="sub reveal">
+              Your voice goes to our server only to be written down, and what you said is never stored there
+              or kept in our logs. <a href="/privacy/">Read the privacy policy</a>.
+            </p>
+          </div>
+          <ul class="facts reveal">
+            <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="4" width="18" height="12" rx="2" /><path d="M8 20h8M12 16v4" /></svg><span>Recordings and your history are kept on your computer, for as long as you choose.</span></li>
+            <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 12h16M12 4v16" /></svg><span>Your voice is written down as you talk and not kept. Our logs hold timings, never words.</span></li>
+            <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 3 4 6v6c0 5 3.5 8 8 9 4.5-1 8-4 8-9V6l-8-3z" /></svg><span>No ads, and your data is never sold.</span></li>
+            <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M3 6h18M8 6V4h8v2M6 6l1 14h10l1-14" /></svg><span>Delete your history, or your whole account, any time from Settings.</span></li>
+          </ul>
+        </div>
+      </section>
+
+      <!-- Questions. -->
+      <section class="paper" id="faq" style="padding-top: 0" aria-labelledby="faq-title">
+        <div class="wrap">
+          <p class="kicker reveal">Questions</p>
+          <h2 id="faq-title" class="reveal">Good to know.</h2>
+          ${faqList(HOME_FAQ)}
+        </div>
+      </section>
+
+      <!-- Download. -->
+      <section class="final" id="download" aria-labelledby="final-title">
+        <div class="wrap">
+          <div class="bigmark" data-motion style="color: #f2e8c8"></div>
+          <h2 id="final-title" class="reveal">Stop typing. Start talking.</h2>
+          <p class="sub reveal">Free to start. Takes a minute to set up.</p>
+          ${downloads()}
+        </div>
+      </section>`,
+});
+
+// ---- Download --------------------------------------------------------------------------------
+
+const download = page({
+  path: "/download/",
+  title: "Download SUBXVoice for Mac and Windows",
+  description:
+    "Download SUBXVoice, voice typing for Mac (macOS 13 or later) and Windows 10 and 11, with a step-by-step guide to installing and opening it the first time.",
+  schema: [crumbs([["/download/", "Download"]]), APP],
+  body: `${pageHero({
+    eyebrow: "Download",
+    h1: "Get SUBXVoice",
+    lede: "Free to start. Pick your computer, install, and hold the key to talk. Setup takes about a minute.",
+  })}
+      <section class="paper tight">
+        <div class="wrap install">
+          <article class="install-card" id="mac">
+            <h2>${APPLE}Mac</h2>
+            <p class="req">macOS 13 or later · Apple silicon or Intel</p>
+            ${macButton()}
+            <ol>
+              <li>Open <b>SUBXVoice-mac.dmg</b> and drag SUBXVoice into <b>Applications</b>.</li>
+              <li>Open SUBXVoice. The first time, macOS says it can't check it for malicious software, because this early version is not yet signed by Apple. Click <b>Done</b>.</li>
+              <li>Open <b>System Settings → Privacy &amp; Security</b>, scroll down, and click <b>Open Anyway</b> next to SUBXVoice, then <b>Open</b>. You only do this once.</li>
+              <li>Allow the <b>microphone</b>, <b>Accessibility</b> (so it can type for you) and <b>Input Monitoring</b> (so it hears the key) when SUBXVoice asks.</li>
+              <li>Sign in with Google or your email, hold <b>fn</b>, and speak.</li>
+            </ol>
+            <p class="note">When a new version is out, SUBXVoice tells you in Settings → About and updates, with a button to download it.</p>
+          </article>
+          <article class="install-card" id="windows">
+            <h2>${WINDOWS}Windows</h2>
+            <p class="req">Windows 10 or 11</p>
+            ${winButton("cream")}
+            <ol>
+              <li>Run <b>SUBXVoice-windows-setup.exe</b>.</li>
+              <li>If Windows says it protected your PC, click <b>More info</b>, then <b>Run anyway</b>.</li>
+              <li>Sign in with Google or your email, choose your key, and speak.</li>
+            </ol>
+          </article>
+        </div>
+      </section>`,
+});
+
+// ---- Mac and Windows -------------------------------------------------------------------------
+
+const MAC_FAQ = [
+  ["Which Macs does it run on?", "Any Mac with macOS 13 Ventura or later, with Apple silicon (M1 and newer) or an Intel processor."],
+  ["Which key do I hold?", "fn by default. You can choose another in Settings, and double-tap it to dictate hands-free."],
+  [
+    "Why does it ask for Accessibility and Input Monitoring?",
+    "Accessibility lets SUBXVoice type the text into the app you're using; Input Monitoring lets it notice the key you hold. It does not read what you type.",
+  ],
+  ["Can I use my AirPods or iPhone as the microphone?", "Yes. Pick any microphone in Settings, with a live level so you can see it hears you."],
+];
+
+const mac = page({
+  path: "/mac/",
+  title: "Voice Typing for Mac: Dictation in Any App | SUBXVoice",
+  description:
+    "Voice typing for Mac that writes like you: hold fn, speak in any of 60 languages, and clean text appears in any app. For macOS 13 or later, Apple silicon and Intel.",
+  schema: [
+    crumbs([["/mac/", "SUBXVoice for Mac"]]),
+    { ...APP, "@id": `${SITE}/mac/#app`, operatingSystem: "macOS 13 or later", downloadUrl: MAC_DMG },
+    faqSchema(MAC_FAQ),
+  ],
+  body: `${pageHero({
+    eyebrow: "SUBXVoice for Mac",
+    h1: "Voice typing for Mac that writes like you",
+    lede: "Hold fn, speak, let go. Clean, punctuated text lands at your cursor in Mail, Slack, Notes, Google Docs, your code editor, anywhere you can type.",
+    ctas: `<div class="ctas">${macButton()}</div>`,
+  })}
+      <section class="paper tight">
+        <div class="wrap grid3">
+          <div class="reveal"><h3>Every Mac app</h3><p>It types into whatever has your cursor, so there is nothing to copy and paste and no window to switch to.</p></div>
+          <div class="reveal"><h3>Cleaner than dictation</h3><p>Fillers, repeats and false starts are dropped, punctuation and lists are added, and your last change of mind is the one kept.</p></div>
+          <div class="reveal"><h3>Background voices left out</h3><p>Your microphone goes through the Mac's own voice processing, the cleanup calls use, so a TV or people nearby are not written down.</p></div>
+          <div class="reveal"><h3>Lives in the menu bar</h3><p>Today's usage, your microphone, languages and the last dictation, one click away. A small pill shows when it listens.</p></div>
+          <div class="reveal"><h3>Learns your words</h3><p>Correct a name once after it's typed, and it's spelled your way from then on.</p></div>
+          <div class="reveal"><h3>Private by design</h3><p>Recordings and history stay on your Mac. Your voice is written down, not stored.</p></div>
+        </div>
+      </section>
+      <section class="paper tight" style="padding-top: 0">
+        <div class="wrap">
+          <p class="kicker reveal">Questions</p>
+          <h2 class="reveal">About the Mac app</h2>
+          ${faqList(MAC_FAQ)}
+          <p class="sub reveal"><a href="/download/#mac">How to install it on your Mac</a></p>
+        </div>
+      </section>`,
+});
+
+const WIN_FAQ = [
+  ["Which versions of Windows does it run on?", "Windows 10 and Windows 11."],
+  ["Which key do I hold?", "One you choose in Settings. Hold it while you talk, and let go to have it typed."],
+  ["Does it work in every app?", "Yes: anything with a text field, from Outlook and Teams to Word, the browser and code editors."],
+];
+
+const windows = page({
+  path: "/windows/",
+  title: "Voice Typing for Windows: Dictation in Any App | SUBXVoice",
+  description:
+    "Voice typing for Windows 10 and 11: hold a key, speak in any of 60 languages, and clean, punctuated text appears in Outlook, Teams, Word, the browser and every other app.",
+  schema: [
+    crumbs([["/windows/", "SUBXVoice for Windows"]]),
+    { ...APP, "@id": `${SITE}/windows/#app`, operatingSystem: "Windows 10, Windows 11", downloadUrl: WIN_EXE },
+    faqSchema(WIN_FAQ),
+  ],
+  body: `${pageHero({
+    eyebrow: "SUBXVoice for Windows",
+    h1: "Voice typing for Windows, in every app",
+    lede: "Hold a key, speak, let go. Clean, punctuated text lands at your cursor in Outlook, Teams, Word, the browser, anywhere you can type.",
+    ctas: `<div class="ctas">${winButton("cream")}</div>`,
+  })}
+      <section class="paper tight">
+        <div class="wrap grid3">
+          <div class="reveal"><h3>Every Windows app</h3><p>It types into whatever has your cursor, so there is nothing to copy and paste.</p></div>
+          <div class="reveal"><h3>Cleaner than dictation</h3><p>Fillers, repeats and false starts are dropped, and punctuation and lists are added for you.</p></div>
+          <div class="reveal"><h3>60 languages</h3><p>Speak the languages you use every day, even two in one sentence. <a href="/languages/">See them all</a>.</p></div>
+        </div>
+      </section>
+      <section class="paper tight" style="padding-top: 0">
+        <div class="wrap">
+          <p class="kicker reveal">Questions</p>
+          <h2 class="reveal">About the Windows app</h2>
+          ${faqList(WIN_FAQ)}
+          <p class="sub reveal"><a href="/download/#windows">How to install it on Windows</a></p>
+        </div>
+      </section>`,
+});
+
+// ---- Hinglish --------------------------------------------------------------------------------
+
+const HINGLISH_FAQ = [
+  [
+    "What is Hinglish voice typing?",
+    "Speaking Hindi and English mixed together, the way many people in India talk, and getting it written in English letters: the Hindi words spelled as people text them, the English words left as they are.",
+  ],
+  [
+    "Can I get Hindi in Devanagari instead?",
+    "Yes. With Hinglish off and Hindi chosen as a language, Hindi is written in Devanagari (हिन्दी) and English in English.",
+  ],
+  ["Does it translate what I say?", "No. Your words are written the way you said them. Nothing is translated unless you ask SUBXVoice to write everything in one language."],
+  ["Which other Indian languages does it understand?", "Bengali, Gujarati, Kannada, Malayalam, Marathi, Punjabi, Tamil, Telugu and Urdu, along with Hindi and English."],
+];
+
+const hinglish = page({
+  path: "/hinglish/",
+  title: "Hinglish Voice Typing: Speak Hindi and English Together | SUBXVoice",
+  description:
+    "Speak Hindi and English in the same sentence and get it typed in English letters, the way you text. Hinglish voice typing for Mac and Windows, in any app.",
+  schema: [crumbs([["/hinglish/", "Hinglish voice typing"]]), faqSchema(HINGLISH_FAQ)],
+  body: `${pageHero({
+    eyebrow: "Hinglish voice typing",
+    h1: "Speak Hindi and English together. Get it typed the way you text.",
+    lede: "Mix the two languages mid-sentence, as you do with friends and at work. SUBXVoice writes the Hindi in English letters and keeps the English as it is.",
+    ctas: downloads(),
+  })}
+      <section class="paper tight">
+        <div class="wrap">
+          <p class="kicker reveal">Example</p>
+          <h2 class="reveal">One sentence, two languages.</h2>
+          <div class="example reveal">
+            <p class="label">You say</p>
+            <p class="said-line">kal ki meeting ko 3 baje shift kar do, and send the deck to Rahul</p>
+            <p class="label">It types</p>
+            <p class="written-line">Kal ki meeting ko 3 baje shift kar do, and send the deck to Rahul.</p>
+          </div>
+          <p class="sub reveal">
+            Turn it on in Settings → Languages → Hinglish. Prefer Devanagari? Turn Hinglish off and choose Hindi:
+            Hindi is then written as हिन्दी.
+          </p>
+        </div>
+      </section>
+      <section class="paper tight" style="padding-top: 0">
+        <div class="wrap">
+          <p class="kicker reveal">Questions</p>
+          <h2 class="reveal">About Hinglish</h2>
+          ${faqList(HINGLISH_FAQ)}
+        </div>
+      </section>`,
+});
+
+// ---- Languages -------------------------------------------------------------------------------
+
+// The server's list (subxvoice-api src/language.ts SUPPORTED_LANGUAGES), with English and own names.
+const LANGUAGES = [["af","Afrikaans","Afrikaans"],["sq","Albanian","shqip"],["ar","Arabic","العربية"],["az","Azerbaijani","azərbaycan"],["eu","Basque","euskara"],["be","Belarusian","беларуская"],["bn","Bengali","বাংলা"],["bs","Bosnian","bosanski"],["bg","Bulgarian","български"],["ca","Catalan","català"],["zh","Chinese","中文"],["hr","Croatian","hrvatski"],["cs","Czech","čeština"],["da","Danish","dansk"],["nl","Dutch","Nederlands"],["en","English","English"],["et","Estonian","eesti"],["fi","Finnish","suomi"],["fr","French","français"],["gl","Galician","galego"],["de","German","Deutsch"],["el","Greek","Ελληνικά"],["gu","Gujarati","ગુજરાતી"],["he","Hebrew","עברית"],["hi","Hindi","हिन्दी"],["hu","Hungarian","magyar"],["id","Indonesian","Indonesia"],["it","Italian","italiano"],["ja","Japanese","日本語"],["kn","Kannada","ಕನ್ನಡ"],["kk","Kazakh","қазақ тілі"],["ko","Korean","한국어"],["lv","Latvian","latviešu"],["lt","Lithuanian","lietuvių"],["mk","Macedonian","македонски"],["ms","Malay","Melayu"],["ml","Malayalam","മലയാളം"],["mr","Marathi","मराठी"],["no","Norwegian","norsk"],["fa","Persian","فارسی"],["pl","Polish","polski"],["pt","Portuguese","português"],["pa","Punjabi","ਪੰਜਾਬੀ"],["ro","Romanian","română"],["ru","Russian","русский"],["sr","Serbian","српски"],["sk","Slovak","slovenčina"],["sl","Slovenian","slovenščina"],["es","Spanish","español"],["sw","Swahili","Kiswahili"],["sv","Swedish","svenska"],["tl","Filipino","Filipino"],["ta","Tamil","தமிழ்"],["te","Telugu","తెలుగు"],["th","Thai","ไทย"],["tr","Turkish","Türkçe"],["uk","Ukrainian","українська"],["ur","Urdu","اردو"],["vi","Vietnamese","Tiếng Việt"],["cy","Welsh","Cymraeg"]];
+
+const languages = page({
+  path: "/languages/",
+  title: "Voice Typing in 60 Languages | SUBXVoice",
+  description:
+    "SUBXVoice understands 60 languages, from English, Hindi and Spanish to Arabic, Chinese and Tamil, and you can switch between them in the middle of a sentence.",
+  schema: [crumbs([["/languages/", "Languages"]])],
+  body: `${pageHero({
+    eyebrow: "Languages",
+    h1: "Sixty languages, and more than one at a time",
+    lede: "Speak the languages you live in. Switch in the middle of a sentence and each part is written in its own words. Nothing is translated unless you ask.",
+  })}
+      <section class="paper tight">
+        <div class="wrap">
+          <h2 class="reveal">Every language SUBXVoice understands</h2>
+          <ul class="lang-grid">
+            ${LANGUAGES.map(([code, en, own]) => `<li lang="${code}"><b>${en}</b>${own !== en ? `<span>${own}</span>` : ""}</li>`).join("\n            ")}
+          </ul>
+        </div>
+      </section>
+      <section class="paper tight" style="padding-top: 0">
+        <div class="wrap grid3">
+          <div class="reveal"><h3>Detected for you</h3><p>Leave it on automatic and SUBXVoice hears which language you speak, or pick the ones you use for the best accuracy.</p></div>
+          <div class="reveal"><h3>Mixed languages</h3><p>Hindi and English, Spanish and English, any mix: each language is written as spoken. <a href="/hinglish/">Hinglish</a> is built in.</p></div>
+          <div class="reveal"><h3>Write in one language</h3><p>Want everything in English, whatever you speak? Choose a language to always write in, and the rest is translated into it.</p></div>
+        </div>
+      </section>`,
+});
+
+// ---- Privacy and terms -----------------------------------------------------------------------
+
+const legal = (path, title, description, file, crumb) =>
+  page({
+    path,
+    title,
+    description,
+    dark: true,
+    schema: [crumbs([[path, crumb]])],
+    body: `      <div class="doc">
+${readFileSync(join(root, "tools/content", file), "utf8")}
+      </div>`,
+  });
+
+const privacy = legal(
+  "/privacy/",
+  "Privacy Policy | SUBXVoice",
+  "What SUBXVoice collects, where it is kept, and what you control. Your recordings and history stay on your computer.",
+  "privacy.html",
+  "Privacy policy",
+);
+const terms = legal(
+  "/terms/",
+  "Terms of Service | SUBXVoice",
+  "The terms for using the SUBXVoice apps and service.",
+  "terms.html",
+  "Terms of service",
+);
+
+// ---- Write -----------------------------------------------------------------------------------
+
+const PAGES = [
+  ["/", home, "1.0"],
+  ["/download/", download, "0.9"],
+  ["/mac/", mac, "0.9"],
+  ["/windows/", windows, "0.9"],
+  ["/hinglish/", hinglish, "0.8"],
+  ["/languages/", languages, "0.7"],
+  ["/privacy/", privacy, "0.3"],
+  ["/terms/", terms, "0.3"],
+];
+
+for (const [path, html] of PAGES) {
+  const file = join(root, "site", path, "index.html");
+  mkdirSync(dirname(file), { recursive: true });
+  writeFileSync(file, html);
+}
+
+writeFileSync(
+  join(root, "site/sitemap.xml"),
+  `<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+${PAGES.map(([path, , priority]) => `  <url><loc>${SITE}${path}</loc><lastmod>${UPDATED}</lastmod><priority>${priority}</priority></url>`).join("\n")}
+</urlset>
+`,
+);
+
+// Search engines and AI answer engines alike may read every page; the email images are not pages.
+writeFileSync(
+  join(root, "site/robots.txt"),
+  `User-agent: *
+Allow: /
+Disallow: /email/
+
+Sitemap: ${SITE}/sitemap.xml
+`,
+);
+
+// A plain summary for AI assistants that read llms.txt; the pages say the same at greater length.
+writeFileSync(
+  join(root, "site/llms.txt"),
+  `# SUBXVoice
+
+> Voice typing for Mac and Windows. Hold one key, speak in any of 60 languages, and clean, ready-to-send text appears at your cursor in any app. Free to start.
+
+- Works in any app with a text field: email, chat, documents, the browser, code editors.
+- Removes fillers, repeats and false starts; adds punctuation and lists; keeps your last change of mind.
+- 60 languages, more than one in the same sentence. Hinglish: Hindi and English written in English letters.
+- Learns names and words from your corrections; a writing style for each kind of app.
+- Recordings and history stay on the user's computer; the server does not keep what was said.
+- Mac: macOS 13 or later, Apple silicon or Intel. Windows: Windows 10 and 11.
+
+## Pages
+
+- [Home](${SITE}/): what it does and how
+- [Download](${SITE}/download/): installers and the install guide
+- [SUBXVoice for Mac](${SITE}/mac/)
+- [SUBXVoice for Windows](${SITE}/windows/)
+- [Hinglish voice typing](${SITE}/hinglish/)
+- [All 60 languages](${SITE}/languages/)
+- [Privacy policy](${SITE}/privacy/)
+- [Terms of service](${SITE}/terms/)
+
+Contact: support@subxvoice.app
+`,
+);
+
+console.log(`built ${PAGES.length} pages, sitemap.xml, robots.txt, llms.txt`);

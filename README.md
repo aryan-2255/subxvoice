@@ -50,3 +50,11 @@ The file names must match `artifactName` in each app's `electron-builder.yml`.
 
 It describes what the apps and the server really do (what is sent, what is kept, which providers
 see it). Change it only together with the behaviour, and update its date.
+
+## Pages are generated
+
+Every page is built by `node tools/build-site.mjs` (one header, footer and SEO head for all of
+them; sitemap.xml, robots.txt and llms.txt from the same list). Edit the words there, or the
+privacy policy and terms in `tools/content/`, then run it. `node tools/build-share.mjs` renders the
+share image (`site/assets/img/share.png`). Security headers live in `customHttp.yml` and are applied
+to the Amplify app with the command at its top.

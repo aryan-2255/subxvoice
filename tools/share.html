@@ -1,0 +1,31 @@
+<!doctype html>
+<!-- The share card (site/assets/img/share.png, 1200×630), drawn from the live stage by
+     tools/build-share.mjs: the person speaking on the left, the promise on the right. -->
+<html lang="en"><head><meta charset="utf-8">
+<link rel="stylesheet" href="/site/assets/site.css">
+<style>
+  html, body { margin: 0; width: 1200px; height: 630px; overflow: hidden; background: #161412; }
+  .share { position: relative; width: 1200px; height: 630px; }
+  canvas { position: absolute; inset: 0; width: 1200px; height: 630px; }
+  .share::after { content: ""; position: absolute; inset: 0; background: linear-gradient(90deg, transparent 32%, rgb(22 20 18 / 80%) 52%, rgb(22 20 18 / 96%) 68%); }
+  .copy { position: absolute; z-index: 2; left: 640px; top: 120px; right: 60px; color: #f2e8c8; }
+  .brand { display: flex; align-items: center; gap: 12px; font: 600 28px var(--display); margin-bottom: 44px; color: #f2e8c8; }
+  .brand b { font-weight: 400; }
+  h1 { font: 700 76px/1.04 var(--display); letter-spacing: -0.035em; margin: 0; }
+  h1 span { color: #6b7cff; }
+  p { font: 24px/1.4 var(--text); color: rgb(242 232 200 / 66%); margin: 40px 0 0; max-width: 24ch; }
+</style></head>
+<body><div class="share">
+  <canvas id="stage"></canvas>
+  <div class="copy">
+    <div class="brand"><img src="/site/assets/img/subx-icon.svg" width="40" height="40" alt=""><span>SUB<b>XVoice</b></span></div>
+    <h1>Just talk.<br><span>It writes.</span></h1>
+    <p>Voice typing for Mac and Windows, in 60 languages.</p>
+  </div>
+</div>
+<script type="module">
+  import { startStage } from "/site/assets/stage.js";
+  startStage(document.getElementById("stage"));
+  setTimeout(() => (window.ready = true), 2600);
+</script>
+</body></html>
