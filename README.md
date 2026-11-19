@@ -23,6 +23,7 @@ site/
 ├── privacy/index.html  privacy policy  (subxvoice.app/privacy)
 ├── terms/index.html    terms           (subxvoice.app/terms)
 ├── 404.html
+├── email/              the logo and its motion for the sign-in emails (tools/build-email-art.mjs)
 └── assets/             site.css, site.js, stage.js, fonts/, img/
 ```
 
