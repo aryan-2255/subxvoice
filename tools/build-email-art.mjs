@@ -1,7 +1,7 @@
-// Draws the email art from the same numbers as the app's mark (apps/desktop/src/shared/mark.ts in
-// the Mac repo), so the email, the site and the app show one brand:
-//   site/email/motion.gif  the logo's motion (a wave breathing over a blinking underscore), looping
-//   site/email/mark.png    the X of SUBX, still
+// Draws the logo's motion for the emails from the same numbers as the app (MOTION in
+// apps/desktop/src/shared/mark.ts in the Mac repo): site/email/motion.gif, a wave breathing over a
+// blinking underscore, looping. The logo itself is not drawn here: site/email/icon.png is the app
+// icon exactly as the Mac repo's brand/ folder has it (brand/png/subx-icon-128.png).
 // Run: node tools/build-email-art.mjs   (needs ffmpeg)
 import { execFileSync } from "node:child_process";
 import { mkdtempSync, rmSync, writeFileSync } from "node:fs";
@@ -71,16 +71,5 @@ execFileSync("ffmpeg", ["-y", "-loglevel", "error", "-f", "rawvideo", "-pix_fmt"
   "-filter_complex", "[0:v]split[a][b];[a]palettegen=max_colors=32:reserve_transparent=0[p];[b][p]paletteuse=dither=none",
   "-loop", "0", join(out, "motion.gif")]);
 
-// ---- The mark (ON_PLATE proportions, on the dark header, no plate). ----
-const C = Math.SQRT1_2, half = 0.33, amp = 0.075, halves = 4;
-const markWave = [], line = [[0.5 - half * C, 0.5 - half * C], [0.5 + half * C, 0.5 + half * C]];
-for (let i = 0; i <= 96; i++) {
-  const u = -half + (2 * half * i) / 96;
-  const v = -amp * Math.sin(((Math.PI * halves) / (2 * half)) * (u + half));
-  markWave.push([0.5 + (u + v) * C, 0.5 + (v - u) * C]);
-}
-writeFileSync(join(tmp, "mark.rgb"), frame(SIZE, [[line, CREAM], [markWave, BLUE]], 0.075));
-execFileSync("ffmpeg", ["-y", "-loglevel", "error", "-f", "rawvideo", "-pix_fmt", "rgb24", "-s", `${SIZE}x${SIZE}`,
-  "-i", join(tmp, "mark.rgb"), join(out, "mark.png")]);
 rmSync(tmp, { recursive: true, force: true });
 console.log("email art →", out);
