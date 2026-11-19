@@ -1,12 +1,50 @@
-# SUBXVoice
+# SUBXVoice website
 
-Voice typing for macOS and Windows: hold a hotkey, speak in any language, and clean text is pasted at
-your cursor in any app.
-
-This repository holds the **SUBXVoice website**. The rest of the project lives in its own repositories:
+The site at **https://subxvoice.app**: the home page, the privacy policy and the terms, with the
+Mac and Windows downloads.
 
 | Part | Repository |
 |---|---|
 | macOS app | [aryan-2255/subxvoice_mack](https://github.com/aryan-2255/subxvoice_mack) |
 | Windows app | [voldemort9999/subxvoice_win](https://github.com/voldemort9999/subxvoice_win) |
 | Server (API both apps share) | [aryan-2255/subxvoice_server](https://github.com/aryan-2255/subxvoice_server) |
+
+## How it is built
+
+Plain HTML, CSS and JavaScript in `site/`: no framework and no build step, so what is in the folder
+is exactly what is served. The fonts and colours are the app's own (Funnel Display, Geist,
+JetBrains Mono; soft black, cream, ultramarine). The hero is the app's launch stage, a field of
+characters drawn on a canvas (`site/assets/stage.js`); the logo's motion is drawn from the same
+numbers as the app (`MOTION` in the Mac app's `shared/mark.ts`).
+
+```
+site/
+├── index.html          home
+├── privacy/index.html  privacy policy  (subxvoice.app/privacy)
+├── terms/index.html    terms           (subxvoice.app/terms)
+├── 404.html
+└── assets/             site.css, site.js, stage.js, fonts/, img/
+```
+
+Try it locally: `cd site && python3 -m http.server 4173`, then open http://127.0.0.1:4173.
+
+## Deploying
+
+Every push to `main` goes live by itself (`.github/workflows/deploy.yml`): GitHub Actions signs in
+to AWS without stored keys (OIDC, role `subxvoice-website-deploy`) and publishes `site/` to the
+Amplify app `subxvoice-website` in Mumbai. DNS for `subxvoice.app` is at name.com: the bare domain
+and `www` point at Amplify, `api.` at the server and `auth.` at sign-in.
+
+## Downloads
+
+The buttons link to each app's latest GitHub release, so a new release needs no change here:
+
+- Mac: `aryan-2255/subxvoice_mack` → `releases/latest/download/SUBXVoice-mac.dmg`
+- Windows: `voldemort9999/subxvoice_win` → `releases/latest/download/SUBXVoice-windows-setup.exe`
+
+The file names must match `artifactName` in each app's `electron-builder.yml`.
+
+## Before you change the privacy policy
+
+It describes what the apps and the server really do (what is sent, what is kept, which providers
+see it). Change it only together with the behaviour, and update its date.

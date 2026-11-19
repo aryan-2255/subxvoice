@@ -1,0 +1,50 @@
+# Every push to main puts site/ live at https://subxvoice.app (AWS Amplify, app d2kd71aay7tgfd, Mumbai).
+# No keys are stored: GitHub proves it is this repo's main branch (OIDC) and AWS lets it assume
+# subxvoice-website-deploy, which can only deploy to this one Amplify app.
+name: Deploy
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  id-token: write
+  contents: read
+
+concurrency:
+  group: deploy
+  cancel-in-progress: false
+
+env:
+  AWS_REGION: ap-south-1
+  APP_ID: d2kd71aay7tgfd
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: aws-actions/configure-aws-credentials@v4
+        with:
+          role-to-assume: arn:aws:iam::291911888119:role/subxvoice-website-deploy
+          aws-region: ${{ env.AWS_REGION }}
+
+      - name: Pack the site
+        run: cd site && zip -qr ../site.zip . -x '*.DS_Store'
+
+      - name: Upload and publish
+        run: |
+          read -r JOB URL < <(aws amplify create-deployment --app-id "$APP_ID" --branch-name main \
+            --query '[jobId,zipUploadUrl]' --output text)
+          curl -fsS -X PUT -H "Content-Type: application/zip" --data-binary @site.zip "$URL"
+          aws amplify start-deployment --app-id "$APP_ID" --branch-name main --job-id "$JOB" >/dev/null
+          for _ in $(seq 1 60); do
+            STATUS=$(aws amplify get-job --app-id "$APP_ID" --branch-name main --job-id "$JOB" \
+              --query job.summary.status --output text)
+            echo "$STATUS"
+            case "$STATUS" in SUCCEED) exit 0 ;; FAILED|CANCELLED) exit 1 ;; esac
+            sleep 5
+          done
+          exit 1
