@@ -492,6 +492,13 @@ const download = page({
             </ol>
           </article>
         </div>
+      </section>
+      <section class="paper tight" style="padding-top: 0">
+        <div class="wrap grid3">
+          <div class="reveal"><h2 style="font-size: 26px">Why the warning?</h2><p>Computers recognise an app's maker by a certificate from Apple or Microsoft. This early version of SUBXVoice doesn't carry one yet, so your computer asks you to confirm it once. Nothing else is different.</p></div>
+          <div class="reveal"><h2 style="font-size: 26px">What you need</h2><p>A Mac with macOS 13 or later, or a PC with Windows 10 or 11; a microphone (the built-in one works, a headset works best); and an internet connection while you dictate.</p></div>
+          <div class="reveal"><h2 style="font-size: 26px">Staying up to date</h2><p>SUBXVoice checks for new versions by itself and tells you in Settings when one is out. Your account, languages and dictionary carry over.</p></div>
+        </div>
       </section>`,
 });
 
@@ -511,7 +518,7 @@ const mac = page({
   path: "/mac/",
   title: "Voice Typing for Mac: Dictation in Any App | SUBXVoice",
   description:
-    "Voice typing for Mac that writes like you: hold fn, speak in any of 60 languages, and clean text appears in any app. For macOS 13 or later, Apple silicon and Intel.",
+    "Voice typing for Mac that writes like you: hold fn, speak in any of 60 languages, and clean text appears in any app. For macOS 13+, Apple silicon and Intel.",
   schema: [
     crumbs([["/mac/", "SUBXVoice for Mac"]]),
     { ...APP, "@id": `${SITE}/mac/#app`, operatingSystem: "macOS 13 or later", downloadUrl: MAC_DMG },
@@ -524,6 +531,10 @@ const mac = page({
     ctas: `<div class="ctas">${macButton()}</div>`,
   })}
       <section class="paper tight">
+        <div class="wrap">
+          <p class="kicker reveal">On your Mac</p>
+          <h2 class="reveal" style="margin-bottom: 44px">What you get</h2>
+        </div>
         <div class="wrap grid3">
           <div class="reveal"><h3>Every Mac app</h3><p>It types into whatever has your cursor, so there is nothing to copy and paste and no window to switch to.</p></div>
           <div class="reveal"><h3>Cleaner than dictation</h3><p>Fillers, repeats and false starts are dropped, punctuation and lists are added, and your last change of mind is the one kept.</p></div>
@@ -553,7 +564,7 @@ const windows = page({
   path: "/windows/",
   title: "Voice Typing for Windows: Dictation in Any App | SUBXVoice",
   description:
-    "Voice typing for Windows 10 and 11: hold a key, speak in any of 60 languages, and clean, punctuated text appears in Outlook, Teams, Word, the browser and every other app.",
+    "Voice typing for Windows 10 and 11: hold a key, speak in any of 60 languages, and clean, punctuated text appears in Outlook, Teams, Word and every other app.",
   schema: [
     crumbs([["/windows/", "SUBXVoice for Windows"]]),
     { ...APP, "@id": `${SITE}/windows/#app`, operatingSystem: "Windows 10, Windows 11", downloadUrl: WIN_EXE },
@@ -566,10 +577,17 @@ const windows = page({
     ctas: `<div class="ctas">${winButton("cream")}</div>`,
   })}
       <section class="paper tight">
+        <div class="wrap">
+          <p class="kicker reveal">On your PC</p>
+          <h2 class="reveal" style="margin-bottom: 44px">What you get</h2>
+        </div>
         <div class="wrap grid3">
-          <div class="reveal"><h3>Every Windows app</h3><p>It types into whatever has your cursor, so there is nothing to copy and paste.</p></div>
-          <div class="reveal"><h3>Cleaner than dictation</h3><p>Fillers, repeats and false starts are dropped, and punctuation and lists are added for you.</p></div>
+          <div class="reveal"><h3>Every Windows app</h3><p>It types into whatever has your cursor, from email and chat to documents and the browser, so there is nothing to copy and paste.</p></div>
+          <div class="reveal"><h3>Cleaner than dictation</h3><p>Fillers, repeats and false starts are dropped, punctuation and lists are added, and your last change of mind is the one kept.</p></div>
           <div class="reveal"><h3>60 languages</h3><p>Speak the languages you use every day, even two in one sentence. <a href="/languages/">See them all</a>.</p></div>
+          <div class="reveal"><h3>Hinglish built in</h3><p>Mix Hindi and English and get it written in English letters, the way you text. <a href="/hinglish/">How it works</a>.</p></div>
+          <div class="reveal"><h3>One account everywhere</h3><p>Sign in with Google or your email; your languages, styles and dictionary follow you between your computers.</p></div>
+          <div class="reveal"><h3>Your words stay yours</h3><p>What you say is written down, not stored on our servers, and our logs never contain your words.</p></div>
         </div>
       </section>
       <section class="paper tight" style="padding-top: 0">
@@ -599,7 +617,7 @@ const HINGLISH_FAQ = [
 
 const hinglish = page({
   path: "/hinglish/",
-  title: "Hinglish Voice Typing: Speak Hindi and English Together | SUBXVoice",
+  title: "Hinglish Voice Typing: Hindi + English Together | SUBXVoice",
   description:
     "Speak Hindi and English in the same sentence and get it typed in English letters, the way you text. Hinglish voice typing for Mac and Windows, in any app.",
   schema: [crumbs([["/hinglish/", "Hinglish voice typing"]]), faqSchema(HINGLISH_FAQ)],
@@ -683,14 +701,14 @@ ${readFileSync(join(root, "tools/content", file), "utf8")}
 
 const privacy = legal(
   "/privacy/",
-  "Privacy Policy | SUBXVoice",
+  "Privacy Policy: Your Voice and Your Data | SUBXVoice",
   "What SUBXVoice collects, where it is kept, and what you control. Your recordings and history stay on your computer.",
   "privacy.html",
   "Privacy policy",
 );
 const terms = legal(
   "/terms/",
-  "Terms of Service | SUBXVoice",
+  "Terms of Service for the SUBXVoice Apps",
   "The terms for using the SUBXVoice apps and service.",
   "terms.html",
   "Terms of service",
