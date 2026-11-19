@@ -58,3 +58,7 @@ them; sitemap.xml, robots.txt and llms.txt from the same list). Edit the words t
 privacy policy and terms in `tools/content/`, then run it. `node tools/build-share.mjs` renders the
 share image (`site/assets/img/share.png`). Security headers live in `customHttp.yml` and are applied
 to the Amplify app with the command at its top.
+
+Two hosting rules are set on the Amplify app (`aws amplify update-app --custom-rules`), in this
+order: `https://www.subxvoice.app` → `https://subxvoice.app` (301, so search engines see one site,
+not two), then `/<*>` → `/404.html` (404) for anything else that does not exist.
