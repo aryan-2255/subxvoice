@@ -1,5 +1,5 @@
-// Builds site/email/stage.gif, the banner at the top of the code emails, from tools/email-stage.html:
-// headless Chrome draws each frame, ffmpeg makes the GIF. A GIF because inboxes strip CSS and
+// Builds the email banners from tools/email-stage.html: site/email/stage.gif (code emails),
+// welcome.gif and goodbye.gif. Headless Chrome draws each frame, ffmpeg makes the GIF. A GIF because inboxes strip CSS and
 // script animation; Outlook on Windows shows only the first frame, so frame 0 is a finished picture.
 // Run: node tools/build-email-stage.mjs   (needs Google Chrome and ffmpeg)
 import { execFileSync, spawn } from "node:child_process";
@@ -10,9 +10,8 @@ import { join } from "node:path";
 const CHROME = "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome";
 const PORT = 9466;
 const FPS = 15;
-const LOOP_MS = 3000;
 const page = new URL("./email-stage.html", import.meta.url).href;
-const out = new URL("../site/email/stage.gif", import.meta.url).pathname;
+const BANNERS = { code: "stage.gif", welcome: "welcome.gif", goodbye: "goodbye.gif" };
 
 const tmp = mkdtempSync(join(tmpdir(), "subx-stage-"));
 const chrome = spawn(CHROME, [
@@ -47,24 +46,32 @@ try {
       waiting.set(n, (d) => resolve(d.result?.result?.value));
       ws.send(JSON.stringify({ id: n, method: "Runtime.evaluate", params: { expression, returnByValue: true } }));
     });
-  for (let i = 0; i < 50 && !(await evaluate("window.ready === true")); i++) {
-    await new Promise((r) => setTimeout(r, 100));
-  }
-
-  const frames = Math.round((LOOP_MS / 1000) * FPS);
-  for (let f = 0; f < frames; f++) {
-    const url = await evaluate(`frameAt(${(f * 1000) / FPS})`);
-    writeFileSync(join(tmp, `f${String(f).padStart(3, "0")}.png`), Buffer.from(url.split(",")[1], "base64"));
+  for (const [mode, file] of Object.entries(BANNERS)) {
+    await evaluate(`location.href = ${JSON.stringify(`${page}?mode=${mode}`)}`);
+    await new Promise((r) => setTimeout(r, 300));
+    for (let i = 0; i < 50 && !(await evaluate("window.ready === true")); i++) {
+      await new Promise((r) => setTimeout(r, 100));
+    }
+    const loop = await evaluate("window.LOOP");
+    const once = await evaluate("window.ONCE");
+    const frames = Math.round((loop / 1000) * FPS);
+    for (let f = 0; f < frames; f++) {
+      const url = await evaluate(`frameAt(${(f * 1000) / FPS})`);
+      writeFileSync(join(tmp, `f${String(f).padStart(3, "0")}.png`), Buffer.from(url.split(",")[1], "base64"));
+    }
+    const out = new URL(`../site/email/${file}`, import.meta.url).pathname;
+    execFileSync("ffmpeg", [
+      "-y", "-loglevel", "error", "-framerate", String(FPS), "-i", join(tmp, "f%03d.png"),
+      "-filter_complex",
+      "[0:v]split[a][b];[a]palettegen=max_colors=48:stats_mode=full[p];[b][p]paletteuse=dither=none:diff_mode=rectangle",
+      // Goodbye plays once and rests on its last frame; the others loop.
+      "-loop", once ? "-1" : "0", out,
+    ]);
+    rmSync(join(tmp, "f000.png"));
+    for (let f = 1; f < frames; f++) rmSync(join(tmp, `f${String(f).padStart(3, "0")}.png`));
+    console.log(`${file}: ${frames} frames, ${Math.round(statSync(out).size / 1024)} KB`);
   }
   ws.close();
-
-  execFileSync("ffmpeg", [
-    "-y", "-loglevel", "error", "-framerate", String(FPS), "-i", join(tmp, "f%03d.png"),
-    "-filter_complex",
-    "[0:v]split[a][b];[a]palettegen=max_colors=48:stats_mode=full[p];[b][p]paletteuse=dither=none:diff_mode=rectangle",
-    "-loop", "0", out,
-  ]);
-  console.log(`stage.gif: ${frames} frames, ${Math.round(statSync(out).size / 1024)} KB`);
 } finally {
   // Chrome writes its profile until it has exited: remove the folder only after.
   await new Promise((r) => {

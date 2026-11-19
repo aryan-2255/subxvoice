@@ -9,7 +9,15 @@
 <canvas id="c"></canvas>
 <script>
 const W = 480, H = 240, K = 2;          // CSS size of the banner, and pixels per CSS pixel
-const LOOP = 3000;                       // ms
+// Three banners from one stage (?mode=): "code", the voice settling into six dots; "welcome", into
+// the word; "goodbye", into "see you" as the person dissolves back into the field, played once.
+const MODE = new URLSearchParams(location.search).get("mode") ?? "code";
+const CFG = {
+  code: { loop: 3000, word: "\u2022\u2022\u2022\u2022\u2022\u2022", font: 26, gap: 26, x: 318 },
+  welcome: { loop: 4000, word: "welcome", font: 24, gap: 21, x: 312 },
+  goodbye: { loop: 4400, word: "see you", font: 24, gap: 21, x: 312, once: true },
+}[MODE];
+const LOOP = CFG.loop;                   // ms
 const SET = '!"#$%&()*+,-./:;<=>?@ABCDEFGHIJKLMNOPQRSTUVWXYZ[\\]^_abcdefghijklmnopqrstuvwxyz{|}~';
 const MONO = 'Menlo, "SF Mono", monospace';
 const BG = [22, 20, 18], CREAM = [242, 232, 200], VOICE = [107, 124, 255];
@@ -55,16 +63,18 @@ for (let r = 0; r < rows; r++) for (let c = 0; c < cols; c++) {
 // The voice: three rings at the top of each loop, out to the right.
 const SPEED = 0.17, REACH = 330, SPREAD = 0.85;
 const RINGS = [0, 260, 520];
-// Six slots, where the voice becomes a code. Never digits: nobody should read a code off the art.
-const SLOT_FONT = `700 26px ${MONO}`;
-const SLOT_GAP = 26, SLOT_X = 318, SLOTS = 6;
+// The slots, where the voice becomes text. Never digits: nobody should read a code off the art.
+const SLOT_FONT = `700 ${CFG.font}px ${MONO}`;
+const SLOT_GAP = CFG.gap, SLOT_X = CFG.x, SLOTS = CFG.word.length;
 const slotX = (k) => SLOT_X + k * SLOT_GAP;
 
 function frame(t) {
   ctx.fillStyle = mix(CREAM, 0);
   ctx.fillRect(0, 0, W, H);
   ctx.font = `${SIZE}px ${MONO}`;
-  const ages = RINGS.map((d) => ((t - d) % LOOP + LOOP) % LOOP);
+  const ages = RINGS.map((d) => (CFG.once ? (t >= d ? t - d : LOOP) : ((t - d) % LOOP + LOOP) % LOOP));
+  // Goodbye: after the words land, the person comes apart, one character at a time.
+  const leaving = CFG.once ? clamp01((t - 2400) / 1500) : 0;
   const speaking = clamp01(1 - t / 900) * (t < 900 ? 1 : 0);
   for (let r = 0; r < rows; r++) for (let c = 0; c < cols; c++) {
     const i = r * cols + c;
@@ -86,6 +96,7 @@ function frame(t) {
     // Near the slots the field steps back, so they read.
     if (x > SLOT_X - 14 && x < slotX(SLOTS - 1) + 22 && Math.abs(y - mouth.y) < 22) ring *= 0.25;
     let lit = person[i];
+    if (leaving > 0 && lit > 0) lit *= 1 - clamp01((leaving - hash(i, 3) * 0.8) / 0.2);
     if (lit > 0 && speaking > 0) {
       const near = Math.hypot(x - mouth.x, y - mouth.y);
       if (near < 26) lit = Math.min(1, lit + 0.6 * speaking * (1 - near / 26));
@@ -112,12 +123,13 @@ function frame(t) {
   for (let k = 0; k < SLOTS; k++) {
     const arrive = Math.hypot(slotX(k) - mouth.x, 0) / SPEED;
     const since = t - arrive;
+    if (CFG.word[k] === " ") continue;
     let glyph = "_", fill = mix(CREAM, 0.35);
     if (since >= 0 && since < 520) {
       glyph = SET[Math.floor(hash(k + 900, Math.floor(since / 65)) * SET.length)];
       fill = mix(VOICE, 1);
-    } else if (since >= 520 && t < LOOP - 200) {
-      glyph = "•"; fill = mix(CREAM, 1);
+    } else if (since >= 520 && (CFG.once || t < LOOP - 200)) {
+      glyph = CFG.word[k]; fill = mix(CREAM, 1);
     }
     ctx.fillStyle = fill;
     ctx.fillText(glyph, slotX(k), mouth.y + 9);
@@ -126,6 +138,8 @@ function frame(t) {
   return canvas.toDataURL("image/png");
 }
 window.frameAt = frame;
+window.LOOP = LOOP;
+window.ONCE = Boolean(CFG.once);
 window.ready = true;
 </script>
 </body></html>
