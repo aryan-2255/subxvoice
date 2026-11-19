@@ -62,3 +62,9 @@ to the Amplify app with the command at its top.
 Two hosting rules are set on the Amplify app (`aws amplify update-app --custom-rules`), in this
 order: `https://www.subxvoice.app` → `https://subxvoice.app` (301, so search engines see one site,
 not two), then `/<*>` → `/404.html` (404) for anything else that does not exist.
+
+## IndexNow
+
+`site/9c7fa96a99343417cd8c57b22870ffd9.txt` is the site's IndexNow key (public by design: it proves the site is ours). After
+changing pages, tell Bing and the other IndexNow engines:
+`~/.claude/skills/seo/scripts/claude-seo run indexnow_submit.py --host subxvoice.app --key 9c7fa96a99343417cd8c57b22870ffd9 --key-location https://subxvoice.app/9c7fa96a99343417cd8c57b22870ffd9.txt --urls https://subxvoice.app/ …`
