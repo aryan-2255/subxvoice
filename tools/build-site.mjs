@@ -9,7 +9,7 @@ import { fileURLToPath } from "node:url";
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
 const SITE = "https://subxvoice.app";
-const MAC_DMG = "https://github.com/aryan-2255/subxvoice_mack/releases/latest/download/SUBXVoice-mac.dmg";
+const MAC_DMG = "https://github.com/aryan-2255/subxvoice-releases/releases/latest/download/SUBXVoice-mac.dmg";
 const WIN_EXE =
   "https://github.com/voldemort9999/subxvoice-releases/releases/latest/download/SUBXVoice-windows-setup.exe";
 const UPDATED = "2026-11-19";

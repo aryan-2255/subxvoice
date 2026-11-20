@@ -40,7 +40,7 @@ and `www` point at Amplify, `api.` at the server and `auth.` at sign-in.
 
 The buttons link to each app's latest GitHub release, so a new release needs no change here:
 
-- Mac: `aryan-2255/subxvoice_mack` → `releases/latest/download/SUBXVoice-mac.dmg`
+- Mac: `aryan-2255/subxvoice-releases` → `releases/latest/download/SUBXVoice-mac.dmg`
 - Windows: `voldemort9999/subxvoice-releases` (the Windows app publishes its installers there) →
   `releases/latest/download/SUBXVoice-windows-setup.exe`
 
