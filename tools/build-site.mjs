@@ -19,10 +19,13 @@ const UPDATED = "2026-11-19";
 const APPLE = `<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M16.37 12.73c-.02-2.2 1.8-3.26 1.88-3.31-1.03-1.5-2.62-1.7-3.18-1.73-1.35-.14-2.64.8-3.33.8-.69 0-1.74-.78-2.87-.76-1.47.02-2.83.86-3.59 2.18-1.53 2.66-.39 6.59 1.1 8.75.73 1.05 1.6 2.24 2.73 2.2 1.1-.05 1.51-.71 2.84-.71 1.32 0 1.7.71 2.86.69 1.18-.02 1.93-1.07 2.65-2.13.84-1.22 1.18-2.41 1.2-2.47-.03-.01-2.3-.88-2.33-3.5zM14.2 6.27c.6-.73 1.01-1.75.9-2.77-.87.04-1.92.58-2.54 1.31-.56.64-1.05 1.68-.92 2.67.97.08 1.96-.49 2.56-1.21z"/></svg>`;
 const WINDOWS = `<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M3 5.1 10.4 4v7.1H3V5.1zm8.3-1.2L21 2.5v8.6h-9.7V3.9zM3 12.9h7.4V20L3 18.9v-6zm8.3 0H21v8.6l-9.7-1.4v-7.2z"/></svg>`;
 
-const macButton = (style = "cream") =>
-  `<a class="btn ${style}" data-os="mac" href="${MAC_DMG}">${APPLE}Download for Mac</a>`;
-const winButton = (style = "ghost") =>
-  `<a class="btn ${style}" data-os="windows" href="${WIN_EXE}">${WINDOWS}Download for Windows</a>`;
+// The files themselves are linked only on /download/, next to the install steps (the user's call,
+// 2026-11-21: a button on the home page started a 230 MB download straight away). Every other page's
+// buttons open that page at the right section.
+const macButton = (style = "cream", href = "/download/#mac") =>
+  `<a class="btn ${style}" data-os="mac" href="${href}">${APPLE}Download for Mac</a>`;
+const winButton = (style = "ghost", href = "/download/#windows") =>
+  `<a class="btn ${style}" data-os="windows" href="${href}">${WINDOWS}Download for Windows</a>`;
 /** Both buttons; the site script puts the visitor's own computer first. */
 const downloads = () => `<div class="ctas" data-downloads>${macButton()}${winButton()}</div>`;
 
@@ -471,7 +474,7 @@ const download = page({
           <article class="install-card" id="mac">
             <h2>${APPLE}Mac</h2>
             <p class="req">macOS 13 or later · Apple silicon or Intel</p>
-            ${macButton()}
+            ${macButton("cream", MAC_DMG)}
             <ol>
               <li>Open <b>SUBXVoice-mac.dmg</b> and drag SUBXVoice into <b>Applications</b>.</li>
               <li>Open SUBXVoice. The first time, macOS says it can't check it for malicious software, because this early version is not yet signed by Apple. Click <b>Done</b>.</li>
@@ -484,7 +487,7 @@ const download = page({
           <article class="install-card" id="windows">
             <h2>${WINDOWS}Windows</h2>
             <p class="req">Windows 10 or 11</p>
-            ${winButton("cream")}
+            ${winButton("cream", WIN_EXE)}
             <ol>
               <li>Run <b>SUBXVoice-windows-setup.exe</b>.</li>
               <li>If Windows says it protected your PC, click <b>More info</b>, then <b>Run anyway</b>.</li>
@@ -733,6 +736,56 @@ for (const [path, html] of PAGES) {
   writeFileSync(file, html);
 }
 
+// Where the Mac app sends the browser after Google sign-in (it used to answer from
+// http://localhost:47821/callback?code=…, which people should not have to look at). Not a page for
+// search: noindex, out of the sitemap and robots.txt. "?r=linking" and "?r=failed" pick the message;
+// the address is cleaned to /signed-in/ right away.
+const SIGNED_IN = `<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex, nofollow" />
+    <title>Signed in - SUBXVoice</title>
+    <link rel="icon" href="/favicon.ico" />
+    <style>
+      body{margin:0;min-height:100vh;display:grid;place-items:center;background:#161412;color:#f2e8c8;font:16px/1.55 -apple-system,BlinkMacSystemFont,"Segoe UI",system-ui,sans-serif}
+      main{width:min(440px,calc(100vw - 48px))}
+      .brand{display:flex;align-items:center;gap:10px;font-weight:600;font-size:17px;margin-bottom:34px;color:#f2e8c8;text-decoration:none}
+      .brand img{width:28px;height:28px;border-radius:7px}
+      .rule{width:44px;height:3px;border-radius:2px;background:#6b7cff;margin-bottom:22px}
+      h1{font-size:30px;letter-spacing:-.02em;margin:0 0 10px}
+      p{margin:0;color:rgba(242,232,200,.68)}
+      .small{font-size:14px;margin-top:24px;padding-top:18px;border-top:1px solid rgba(242,232,200,.09)}
+    </style>
+  </head>
+  <body>
+    <main>
+      <a class="brand" href="/"><img src="/assets/img/icon-256.png" alt="" />SUBXVoice</a>
+      <div class="rule"></div>
+      <h1 id="title">You're signed in</h1>
+      <p id="body">Go back to SUBXVoice. You can close this tab.</p>
+      <p class="small" id="note">Not the right account? In SUBXVoice, sign out, then continue with Google again and pick another.</p>
+    </main>
+    <script>
+      var r = new URLSearchParams(location.search).get("r");
+      var text = {
+        linking: ["Almost there", "Your Google account is now linked. Finishing in a new tab...", ""],
+        failed: ["Sign-in didn't finish", "Go back to SUBXVoice and try again.", ""],
+      }[r];
+      if (text) {
+        document.getElementById("title").textContent = text[0];
+        document.getElementById("body").textContent = text[1];
+        document.getElementById("note").remove();
+      }
+      history.replaceState(null, "", "/signed-in/");
+    </script>
+  </body>
+</html>
+`;
+mkdirSync(join(root, "site/signed-in"), { recursive: true });
+writeFileSync(join(root, "site/signed-in/index.html"), SIGNED_IN);
+
 writeFileSync(
   join(root, "site/sitemap.xml"),
   `<?xml version="1.0" encoding="UTF-8"?>
@@ -748,6 +801,7 @@ writeFileSync(
   `User-agent: *
 Allow: /
 Disallow: /email/
+Disallow: /signed-in/
 
 Sitemap: ${SITE}/sitemap.xml
 `,
