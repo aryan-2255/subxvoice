@@ -192,6 +192,7 @@ ${body}
 
 /** The dark band at the top of every page but the home page: quiet, with a handwritten note. */
 const pageHero = ({ eyebrow, h1, lede, ctas = "" }) => `      <section class="page-hero">
+        <canvas data-field="drift" aria-hidden="true"></canvas>
         <div class="wrap">
           <p class="hand page-note">${eyebrow}</p>
           <h1>${h1}</h1>
@@ -252,8 +253,10 @@ const home = page({
     APP,
     faqSchema(HOME_FAQ),
   ],
-  body: `      <!-- Hero: just the words. The voice itself plays further down, in the demo. -->
+  body: `      <!-- The stage: the same character field as the app's launch and sign-in screens. A person
+           speaks on the left; the rings of their voice travel to the words on the right. -->
       <section class="hero" aria-labelledby="hero-title">
+        <canvas id="stage" aria-hidden="true"></canvas>
         <div class="wrap">
           <div class="hero-copy">
             <p class="hand hero-note">voice typing for Mac &amp; Windows</p>
@@ -270,21 +273,6 @@ const home = page({
               <p class="hand cta-note" aria-hidden="true">${ARROW}free to start, set up in a minute</p>
             </div>
             <p class="fineprint">macOS 13 or later, Windows 10 and 11. <a href="/download/">Install guide</a></p>
-          </div>
-          <!-- The product, at rest: a message that was just spoken, and the pill that took it down. -->
-          <div class="hero-scene" aria-hidden="true">
-            <div class="mail">
-              <div class="mail-bar"><i></i><i></i><i></i><span>New message</span></div>
-              <div class="mail-head"><span>To</span> Sam</div>
-              <div class="mail-head"><span>Subject</span> The report</div>
-              <p class="mail-body">Hi Sam,<br /><br />The report is done. I'll send it tonight, once the last numbers are in.<span class="mail-caret"></span></p>
-            </div>
-            <div class="pill-mock">
-              <span class="pill-wave"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span>
-              <span class="pill-text">Listening</span>
-              <span class="pill-key">fn</span>
-            </div>
-            <p class="hand scene-note">said out loud, sent as written</p>
           </div>
         </div>
         <span class="scrollcue" aria-hidden="true"></span>
@@ -315,10 +303,9 @@ const home = page({
         </div>
       </section>
 
-      <!-- Said, then written: the character-field person from the app's launch screen speaks, and the
-           rings of their voice travel to the words on the right. -->
+      <!-- Said, then written: behind it, speech as a waveform of characters, flowing toward the words. -->
       <section class="voice-stage" aria-labelledby="demo-title">
-        <canvas id="stage" aria-hidden="true"></canvas>
+        <canvas data-field="wave" aria-hidden="true"></canvas>
         <div class="wrap">
           <p class="hand stage-note reveal">what it fixes</p>
           <h2 id="demo-title" class="reveal">Say it the way you think it. Read it the way you meant it.</h2>
@@ -368,6 +355,7 @@ const home = page({
 
       <!-- Languages. -->
       <section class="langs" id="languages" aria-labelledby="lang-title">
+        <canvas data-field="scripts" aria-hidden="true"></canvas>
         <div class="wrap">
           <p class="kicker reveal">Languages</p>
           <h2 id="lang-title" class="reveal">Sixty languages. Switch in the middle of a sentence.</h2>
@@ -489,6 +477,7 @@ const home = page({
 
       <!-- Download. -->
       <section class="final" id="download" aria-labelledby="final-title">
+        <canvas data-field="key" aria-hidden="true"></canvas>
         <div class="wrap">
           <div class="bigmark" data-motion style="color: #f2e8c8"></div>
           <h2 id="final-title" class="reveal">Stop typing. Start talking.</h2>

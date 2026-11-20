@@ -1,3 +1,4 @@
+import { startField } from "./field.js";
 import { startStage } from "./stage.js";
 
 const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -27,6 +28,7 @@ for (const el of $$("[data-motion]")) el.innerHTML = motionSvg();
 
 const stage = $("#stage");
 if (stage) startStage(stage);
+for (const canvas of $$("canvas[data-field]")) startField(canvas, canvas.dataset.field);
 
 const bar = $(".bar");
 const onScroll = () => bar?.classList.toggle("scrolled", scrollY > 40);

@@ -1843,148 +1843,6 @@ footer .foot-base {
   }
 }
 
-/* ---------- Hero scene: a spoken message and the pill ---------- */
-
-.hero .wrap {
-  grid-template-columns: minmax(0, 1.25fr) minmax(0, 0.75fr);
-  align-items: center;
-  column-gap: clamp(32px, 5vw, 72px);
-}
-.hero-scene {
-  position: relative;
-  justify-self: end;
-  width: min(100%, 420px);
-}
-.mail {
-  border-radius: 18px;
-  background: linear-gradient(180deg, rgb(242 232 200 / 7%), rgb(242 232 200 / 3%));
-  border: 1px solid rgb(242 232 200 / 11%);
-  box-shadow: 0 60px 120px -60px rgb(0 0 0 / 90%), inset 0 1px 0 rgb(242 232 200 / 6%);
-  padding: 14px 22px 26px;
-  transform: rotate(1.5deg);
-}
-.mail-bar {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  margin: 0 -8px 14px;
-  font: 500 12px/1 var(--text);
-  color: rgb(242 232 200 / 45%);
-}
-.mail-bar i {
-  width: 9px;
-  height: 9px;
-  border-radius: 50%;
-  background: rgb(242 232 200 / 16%);
-}
-.mail-bar span {
-  margin-left: auto;
-  margin-right: auto;
-  transform: translateX(-14px);
-}
-.mail-head {
-  padding: 9px 0;
-  border-bottom: 1px solid rgb(242 232 200 / 8%);
-  font: 400 14px/1.3 var(--text);
-  color: var(--stage-ink);
-}
-.mail-head span {
-  display: inline-block;
-  width: 64px;
-  color: rgb(242 232 200 / 40%);
-}
-.mail-body {
-  margin: 16px 0 0;
-  font: 400 16px/1.6 var(--text);
-  color: rgb(242 232 200 / 86%);
-}
-.mail-caret {
-  display: inline-block;
-  width: 2px;
-  height: 1.05em;
-  margin-left: 2px;
-  vertical-align: -0.18em;
-  background: var(--voice);
-  animation: blink 1.1s steps(1) infinite;
-}
-.pill-mock {
-  position: absolute;
-  left: 50%;
-  bottom: -34px;
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  padding: 10px 16px 10px 14px;
-  border-radius: 999px;
-  background: #0f0e0d;
-  border: 1px solid rgb(242 232 200 / 14%);
-  box-shadow: 0 20px 40px -18px rgb(0 0 0 / 85%), 0 0 0 6px rgb(107 124 255 / 6%);
-  transform: translateX(-50%);
-  white-space: nowrap;
-}
-.pill-wave {
-  display: inline-flex;
-  align-items: center;
-  gap: 3px;
-  height: 18px;
-}
-.pill-wave i {
-  width: 3px;
-  height: 30%;
-  border-radius: 2px;
-  background: var(--voice);
-  animation: speak 1.2s ease-in-out infinite;
-}
-.pill-wave i:nth-child(2) { animation-delay: -0.9s; }
-.pill-wave i:nth-child(3) { animation-delay: -0.3s; }
-.pill-wave i:nth-child(4) { animation-delay: -0.6s; }
-.pill-wave i:nth-child(5) { animation-delay: -0.15s; }
-.pill-wave i:nth-child(6) { animation-delay: -0.75s; }
-.pill-wave i:nth-child(7) { animation-delay: -0.45s; }
-@keyframes speak {
-  0%,
-  100% {
-    height: 25%;
-  }
-  50% {
-    height: 100%;
-  }
-}
-.pill-text {
-  font: 500 13px/1 var(--text);
-  color: var(--stage-ink);
-}
-.pill-key {
-  font: 500 11px/1 var(--mono);
-  color: rgb(242 232 200 / 55%);
-  padding: 4px 7px;
-  border-radius: 6px;
-  border: 1px solid rgb(242 232 200 / 16%);
-}
-.scene-note {
-  position: absolute;
-  right: -6px;
-  bottom: -92px;
-  margin: 0;
-  font-size: 19px;
-  color: rgb(242 232 200 / 56%);
-  transform: rotate(-3deg);
-}
-@media (max-width: 1000px) {
-  .hero .wrap {
-    grid-template-columns: 1fr;
-  }
-  .hero-scene {
-    display: none;
-  }
-}
-@media (prefers-reduced-motion: reduce) {
-  .pill-wave i {
-    animation: none;
-    height: 60%;
-  }
-}
-
 /* ---------- Corrections ---------- */
 
 /* The inner pages' text used to start halfway across, beside the moving field: it starts at the left now. */
@@ -2020,4 +1878,97 @@ footer .foot-base {
 }
 .langs .kicker {
   color: var(--voice);
+}
+
+/* =====================================================================================
+   The speaking person is back in the hero (the user's call, 2026-11-21: keep it, and give other
+   sections animations of the same kind). Each section has its own character field (field.js).
+   ===================================================================================== */
+
+.hero::after {
+  display: block;
+}
+.hero .wrap {
+  grid-template-columns: 1fr 1fr;
+  padding-block: 120px 80px;
+}
+.hero-copy {
+  grid-column: 2;
+  max-width: none;
+}
+.hero h1 {
+  font-size: clamp(46px, 6.6vw, 96px);
+  line-height: 0.96;
+  letter-spacing: -0.04em;
+}
+.hero .lede {
+  max-width: 32ch;
+  margin: 28px 0 36px;
+}
+@media (max-width: 860px) {
+  .hero .wrap {
+    grid-template-columns: 1fr;
+    padding-block: 52vh 64px;
+  }
+  .hero-copy {
+    grid-column: 1;
+  }
+}
+
+/* Fields behind the dark sections. */
+.langs {
+  position: relative;
+}
+.langs > canvas,
+.final > canvas,
+.page-hero > canvas[data-field] {
+  display: block;
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.langs .wrap,
+.final .wrap {
+  position: relative;
+  z-index: 2;
+}
+/* Languages: the heading reads over a darker top; the sweep shows best lower down. */
+.langs::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  background: linear-gradient(180deg, var(--stage) 0%, rgb(22 20 18 / 72%) 30%, rgb(22 20 18 / 30%) 100%);
+}
+/* The closing call: room under the buttons for the key, and the words over a dark centre. */
+.final {
+  padding-bottom: calc(clamp(90px, 13vw, 160px) + min(32vw, 280px));
+}
+.final::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  background: radial-gradient(ellipse 60% 55% at 50% 38%, rgb(22 20 18 / 88%), transparent 75%);
+}
+/* Inner pages: text on the left over dark, the field showing on the right. */
+.page-hero::after {
+  display: block;
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  background: linear-gradient(90deg, var(--stage) 0%, rgb(22 20 18 / 85%) 40%, rgb(22 20 18 / 20%) 80%);
+}
+
+
+/* Footer headings: plain words, like the rest, not tracked capitals. */
+.foot-title {
+  font: 600 14px/1.4 var(--text);
+  letter-spacing: 0;
+  text-transform: none;
 }
