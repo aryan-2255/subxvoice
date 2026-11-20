@@ -262,3 +262,102 @@ if (seg && bubble) {
 /* ---------- Year in the footer ---------- */
 
 for (const el of $$("[data-year]")) el.textContent = String(new Date().getFullYear());
+
+/* ---------- What people say: real, approved feedback only ---------- */
+
+// Feedback lives on our server (subx.feedback). Only what we approved comes back; until there is
+// some, the page keeps its invitation. Everything a person wrote goes in as text, never as HTML.
+const API = "https://api.subxvoice.app";
+const STAR = "M12 2.6l2.9 6 6.6.8-4.9 4.5 1.3 6.5L12 17.2l-5.9 3.2 1.3-6.5L2.5 9.4l6.6-.8z";
+
+const card = (item) => {
+  const figure = document.createElement("figure");
+  figure.className = "voice-card";
+  const stars = document.createElement("div");
+  stars.className = "rating";
+  stars.setAttribute("aria-label", `${item.rating} out of 5 stars`);
+  for (let i = 1; i <= 5; i++) {
+    const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+    svg.setAttribute("viewBox", "0 0 24 24");
+    svg.setAttribute("aria-hidden", "true");
+    if (i > item.rating) svg.classList.add("off");
+    const path = document.createElementNS("http://www.w3.org/2000/svg", "path");
+    path.setAttribute("d", STAR);
+    svg.append(path);
+    stars.append(svg);
+  }
+  const quote = document.createElement("blockquote");
+  quote.textContent = item.text;
+  const who = document.createElement("figcaption");
+  const where = { mac: "on Mac", windows: "on Windows", other: "on Mac and Windows" }[item.platform] ?? "";
+  who.textContent = [item.name || "Someone using SUBXVoice", where].filter(Boolean).join(", ");
+  figure.append(stars, quote, who);
+  return figure;
+};
+
+const walls = $$("[data-voices-wall]");
+if (walls.length) {
+  fetch(`${API}/public/feedback`)
+    .then((response) => (response.ok ? response.json() : { items: [] }))
+    .then(({ items }) => {
+      if (!Array.isArray(items) || items.length === 0) return;
+      for (const wall of walls) {
+        const track = $("[data-voices-track]", wall);
+        if (!track) continue;
+        // Enough cards to move: shown twice, so the loop has no seam. A few: they just sit there.
+        const moving = items.length >= 4 && !still;
+        for (const item of moving ? [...items, ...items] : items) track.append(card(item));
+        if (moving) {
+          track.style.setProperty("--drift", `${items.length * 9}s`);
+          for (const copy of [...track.children].slice(items.length)) copy.setAttribute("aria-hidden", "true");
+        } else track.classList.add("still");
+        wall.hidden = false;
+      }
+      $("[data-voices-empty]")?.setAttribute("hidden", "");
+      $("[data-voices-more]")?.removeAttribute("hidden");
+    })
+    .catch(() => {});
+}
+
+/* ---------- The feedback form ---------- */
+
+const form = $("[data-feedback-form]");
+if (form) {
+  const status = $("[data-feedback-status]", form);
+  const button = $("button[type=submit]", form);
+  const say = (text, kind = "") => {
+    status.textContent = text;
+    status.className = `form-status ${kind}`;
+  };
+  form.addEventListener("submit", async (event) => {
+    event.preventDefault();
+    const data = new FormData(form);
+    const rating = Number(data.get("rating"));
+    const text = String(data.get("text") ?? "").trim();
+    if (!rating) return say("Choose a rating from 1 to 5 stars.", "error");
+    if (text.length < 10) return say("Write a few words about how it went.", "error");
+    button.disabled = true;
+    say("Sending...");
+    try {
+      const response = await fetch(`${API}/public/feedback`, {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({
+          rating,
+          text,
+          name: String(data.get("name") ?? ""),
+          platform: String(data.get("platform") ?? ""),
+          website: String(data.get("website") ?? ""),
+        }),
+      });
+      const reply = await response.json().catch(() => ({}));
+      if (!response.ok) throw new Error(reply.message || "That didn't go through. Try again in a moment.");
+      form.reset();
+      say("Thank you. We read every message, and the ones we approve appear on this site.", "ok");
+    } catch (error) {
+      say(error instanceof Error && error.message ? error.message : "That didn't go through. Try again in a moment.", "error");
+    } finally {
+      button.disabled = false;
+    }
+  });
+}

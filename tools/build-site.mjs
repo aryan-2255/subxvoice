@@ -29,6 +29,10 @@ const winButton = (style = "ghost", href = "/download/#windows") =>
 /** Both buttons; the site script puts the visitor's own computer first. */
 const downloads = () => `<div class="ctas" data-downloads>${macButton()}${winButton()}</div>`;
 
+// Hand-drawn marks (one stroke each), drawn in when the page opens; static with reduced motion.
+const UNDERLINE = `<svg class="ink-line" viewBox="0 0 320 22" aria-hidden="true"><path pathLength="1" d="M4 15 C 60 7, 120 6, 178 9 S 280 15, 316 6" /></svg>`;
+const ARROW = `<svg class="ink-arrow" viewBox="0 0 64 40" aria-hidden="true"><path pathLength="1" d="M60 30 C 44 34, 22 30, 10 14" /><path pathLength="1" d="M6 24 L 9 12 L 20 16" /></svg>`;
+
 const NAV = [
   ["/#how", "How it works"],
   ["/languages/", "Languages"],
@@ -72,6 +76,7 @@ function footer() {
           ["/download/", "Download"],
         ])}
         ${col("Company", [
+          ["/feedback/", "Share feedback"],
           ["/privacy/", "Privacy policy"],
           ["/terms/", "Terms of service"],
           ["mailto:support@subxvoice.app", "support@subxvoice.app"],
@@ -185,11 +190,10 @@ ${body}
 `;
 }
 
-/** The dark band at the top of every page but the home page: a slice of the same stage. */
+/** The dark band at the top of every page but the home page: quiet, with a handwritten note. */
 const pageHero = ({ eyebrow, h1, lede, ctas = "" }) => `      <section class="page-hero">
-        <canvas id="stage" aria-hidden="true"></canvas>
         <div class="wrap">
-          <p class="eyebrow">${eyebrow}</p>
+          <p class="hand page-note">${eyebrow}</p>
           <h1>${h1}</h1>
           <p class="lede">${lede}</p>
           ${ctas}
@@ -248,22 +252,39 @@ const home = page({
     APP,
     faqSchema(HOME_FAQ),
   ],
-  body: `      <!-- The stage: the same character field as the app's launch and sign-in screens. -->
+  body: `      <!-- Hero: just the words. The voice itself plays further down, in the demo. -->
       <section class="hero" aria-labelledby="hero-title">
-        <canvas id="stage" aria-hidden="true"></canvas>
         <div class="wrap">
           <div class="hero-copy">
-            <p class="eyebrow">Voice typing for Mac and Windows</p>
+            <p class="hand hero-note">voice typing for Mac &amp; Windows</p>
             <h1 id="hero-title">
               Just talk.<br />
-              <span class="typed">It writes.</span><span class="caret" aria-hidden="true"></span>
+              <span class="inked"><span class="typed">It writes.</span><span class="caret" aria-hidden="true"></span>${UNDERLINE}</span>
             </h1>
             <p class="lede">
               Hold one key and speak, in any of 60 languages. SUBXVoice turns it into clean, ready-to-send
               text, right where your cursor is, in any app.
             </p>
-            ${downloads()}
-            <p class="fineprint">Free to start · macOS 13+ and Windows 10/11 · <a href="/download/">Install guide</a></p>
+            <div class="cta-row">
+              ${downloads()}
+              <p class="hand cta-note" aria-hidden="true">${ARROW}free to start, set up in a minute</p>
+            </div>
+            <p class="fineprint">macOS 13 or later, Windows 10 and 11. <a href="/download/">Install guide</a></p>
+          </div>
+          <!-- The product, at rest: a message that was just spoken, and the pill that took it down. -->
+          <div class="hero-scene" aria-hidden="true">
+            <div class="mail">
+              <div class="mail-bar"><i></i><i></i><i></i><span>New message</span></div>
+              <div class="mail-head"><span>To</span> Sam</div>
+              <div class="mail-head"><span>Subject</span> The report</div>
+              <p class="mail-body">Hi Sam,<br /><br />The report is done. I'll send it tonight, once the last numbers are in.<span class="mail-caret"></span></p>
+            </div>
+            <div class="pill-mock">
+              <span class="pill-wave"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span>
+              <span class="pill-text">Listening</span>
+              <span class="pill-key">fn</span>
+            </div>
+            <p class="hand scene-note">said out loud, sent as written</p>
           </div>
         </div>
         <span class="scrollcue" aria-hidden="true"></span>
@@ -294,10 +315,12 @@ const home = page({
         </div>
       </section>
 
-      <!-- Said → written. -->
-      <section class="paper tight" aria-labelledby="demo-title">
+      <!-- Said, then written: the character-field person from the app's launch screen speaks, and the
+           rings of their voice travel to the words on the right. -->
+      <section class="voice-stage" aria-labelledby="demo-title">
+        <canvas id="stage" aria-hidden="true"></canvas>
         <div class="wrap">
-          <p class="kicker reveal">What it fixes</p>
+          <p class="hand stage-note reveal">what it fixes</p>
           <h2 id="demo-title" class="reveal">Say it the way you think it. Read it the way you meant it.</h2>
           <p class="sub reveal">
             People change their minds, repeat themselves and trail off. SUBXVoice writes down what you
@@ -312,12 +335,12 @@ const home = page({
             </div>
             <div class="screen" role="tabpanel" aria-live="polite">
               <div class="label">
-                You said
+                <span class="hand">you said</span>
                 <span class="wave" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span>
               </div>
               <p class="said"></p>
               <div>
-                <div class="label">Typed for you <span class="working" data-motion></span></div>
+                <div class="label"><span class="hand">typed for you</span> <span class="working" data-motion></span></div>
                 <p class="written" style="margin-top: 16px"></p>
               </div>
             </div>
@@ -437,6 +460,25 @@ const home = page({
       </section>
 
       <!-- Questions. -->
+      <section class="paper voices" aria-labelledby="voices-title" data-voices>
+        <div class="wrap">
+          <p class="hand voices-note reveal">from people who use it</p>
+          <h2 id="voices-title" class="reveal">What people say.</h2>
+          <div class="voices-empty reveal" data-voices-empty>
+            <p>
+              SUBXVoice is new, and the first reviews are still on their way. Used it already? Tell us
+              how it went, in a line or two: it shapes what we build next.
+            </p>
+            <a class="btn ink" href="/feedback/">Share your feedback</a>
+            <p class="hand voices-scribble" aria-hidden="true">yours could be the first one here</p>
+          </div>
+          <div class="voices-wall" data-voices-wall hidden>
+            <div class="voices-track" data-voices-track></div>
+          </div>
+          <p class="voices-more" data-voices-more hidden><a href="/feedback/">Share your feedback</a></p>
+        </div>
+      </section>
+
       <section class="paper" id="faq" style="padding-top: 0" aria-labelledby="faq-title">
         <div class="wrap">
           <p class="kicker reveal">Questions</p>
@@ -717,6 +759,70 @@ const terms = legal(
   "Terms of service",
 );
 
+// ---- Feedback --------------------------------------------------------------------------------
+
+const feedback = page({
+  path: "/feedback/",
+  title: "Share feedback - SUBXVoice",
+  description:
+    "Tell us how SUBXVoice works for you: a rating and a few words. We read every message, and approved feedback appears on the site.",
+  body: `${pageHero({
+    eyebrow: "We read every one",
+    h1: "Tell us how it went.",
+    lede: "A rating and a line or two is enough. What works, what got in your way, what you wish it did.",
+  })}
+
+      <section class="paper feedback-page">
+        <div class="wrap feedback-grid">
+          <form class="feedback-form" data-feedback-form novalidate>
+            <fieldset class="stars">
+              <legend>Your rating</legend>
+              <div class="star-row">${[5, 4, 3, 2, 1]
+                .map(
+                  (n) =>
+                    `<input type="radio" name="rating" id="star-${n}" value="${n}" required /><label for="star-${n}" title="${n} star${n > 1 ? "s" : ""}"><span class="visually-hidden">${n} star${n > 1 ? "s" : ""}</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.6l2.9 6 6.6.8-4.9 4.5 1.3 6.5L12 17.2l-5.9 3.2 1.3-6.5L2.5 9.4l6.6-.8z"/></svg></label>`,
+                )
+                .join("")}</div>
+            </fieldset>
+            <label class="field">
+              <span>How did it go?</span>
+              <textarea name="text" rows="5" maxlength="800" required placeholder="What you used it for, what worked, what didn't."></textarea>
+            </label>
+            <div class="field-row">
+              <label class="field">
+                <span>Your name <em>(optional)</em></span>
+                <input name="name" maxlength="60" autocomplete="given-name" />
+              </label>
+              <label class="field">
+                <span>You use it on <em>(optional)</em></span>
+                <select name="platform">
+                  <option value="">Choose</option>
+                  <option value="mac">Mac</option>
+                  <option value="windows">Windows</option>
+                  <option value="other">Both</option>
+                </select>
+              </label>
+            </div>
+            <label class="trap" aria-hidden="true">Leave this empty <input name="website" tabindex="-1" autocomplete="off" /></label>
+            <button class="btn ink" type="submit">Send feedback</button>
+            <p class="form-status" role="status" data-feedback-status></p>
+            <p class="fineprint">Approved feedback may appear on this site with the name you give. No email needed.</p>
+          </form>
+          <aside class="feedback-side">
+            <p class="hand side-note">a note from us</p>
+            <p>
+              We are a small team building SUBXVoice. Every message lands with us, and the useful ones
+              turn into fixes. If something is broken, write to
+              <a href="mailto:support@subxvoice.app">support@subxvoice.app</a> and we will reply.
+            </p>
+            <div class="voices-column" data-voices-wall hidden>
+              <div class="voices-track vertical" data-voices-track></div>
+            </div>
+          </aside>
+        </div>
+      </section>`,
+});
+
 // ---- Write -----------------------------------------------------------------------------------
 
 const PAGES = [
@@ -726,6 +832,7 @@ const PAGES = [
   ["/windows/", windows, "0.9"],
   ["/hinglish/", hinglish, "0.8"],
   ["/languages/", languages, "0.7"],
+  ["/feedback/", feedback, "0.4"],
   ["/privacy/", privacy, "0.3"],
   ["/terms/", terms, "0.3"],
 ];
