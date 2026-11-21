@@ -380,12 +380,9 @@ if (pricingRoot) {
     ],
   };
   const money = (n, r) => (r === "in" ? `₹${n.toLocaleString("en-IN")}` : `$${n.toLocaleString("en-US")}`);
+  // Only whether a plan has a limit: how many free words there are is never shown.
   const wordsLine = (plan) =>
-    plan.words === null || plan.words === undefined
-      ? plan.id === "power"
-        ? "No word limit, per person"
-        : "No word limit"
-      : `${plan.words.toLocaleString("en-US")} words a ${plan.per}`;
+    plan.unlimited ? (plan.id === "power" ? "Unlimited words, per person" : "Unlimited words") : "Free words every week";
 
   const draw = () => {
     for (const b of $$("[data-interval]", pricingRoot))
@@ -401,7 +398,7 @@ if (pricingRoot) {
         const head = $(`[data-plan-head="${plan.id}"]`);
         if (head) head.textContent = plan.name;
       }
-      if (plan.words !== undefined) $("[data-words]", card).textContent = wordsLine(plan);
+      if (plan.unlimited !== undefined) $("[data-words]", card).textContent = wordsLine(plan);
       if (!plan.prices) continue;
       const p = plan.prices[region];
       const per = plan.id === "power" ? ", per person" : "";
@@ -410,6 +407,8 @@ if (pricingRoot) {
         interval === "year" ? `a month${per}, billed yearly (${money(p.year * 12, region)})` : `a month${per}`;
       if (p.month > 0) best = Math.max(best, Math.round((1 - p.year / p.month) * 100));
     }
+    const zero = $("[data-zero]", pricingRoot);
+    if (zero) zero.textContent = money(0, region);
     const save = $("[data-save]", pricingRoot);
     if (save) save.textContent = best > 0 ? `save up to ${best}%` : "";
   };
@@ -436,7 +435,7 @@ if (pricingRoot) {
         if (!live.trial) el.textContent = el.textContent.replace("Start 14 days free", "Download free");
         else
           el.textContent = el.textContent
-            .replace("14 days of Speak", `${live.trial.days} days of ${trialName}`)
+            .replace("14 days of Plus", `${live.trial.days} days of ${trialName}`)
             .replace("Start 14 days free", `Start ${live.trial.days} days free`);
       }
       for (const card of $$("[data-plan]", pricingRoot)) {

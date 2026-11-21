@@ -239,7 +239,7 @@ const HOME_FAQ = [
   ],
   [
     "Is it free?",
-    'Yes, to start. Every new account gets 14 days of Speak with no word limit, then Whisper stays free with 2,500 words a week. <a href="/pricing/">See the plans</a>.',
+    'Yes, to start. Every new account gets 14 days of Plus with unlimited words, then the Free plan keeps giving you free words every week. <a href="/pricing/">See the plans</a>.',
   ],
   [
     "What do I need to run it?",
@@ -832,39 +832,39 @@ const SOON = '<span class="soon">coming soon</span>';
 const PLAN_CARDS = [
   {
     id: "free",
-    name: "Whisper",
+    name: "Free",
     for: "To try it, and for light use.",
-    price: "Free",
-    words: "2,500 words a week",
+    price: '<b data-zero>₹0</b><span>forever</span>',
+    words: "Free words every week",
     points: ["Every language and every feature", "Mac and Windows", "Learns your names and words"],
     cta: ["Download free", "/download/"],
   },
   {
     id: "pro",
-    name: "Speak",
+    name: "Plus",
     for: "For writing by voice every day.",
-    words: "No word limit",
-    points: ["Everything in Whisper", "No word limit", "Priority support", "New features first"],
+    words: "Unlimited words",
+    points: ["Everything in Free", "Unlimited words", "Priority support", "New features first"],
     cta: ["Start 14 days free", "/download/"],
     note: "No card needed. Upgrade any time in the app.",
   },
   {
     id: "power",
-    name: "Broadcast",
+    name: "Team",
     for: "For teams who write together.",
-    words: "No word limit, per person",
-    points: ["Everything in Speak, for each person", `One shared team dictionary ${SOON}`, `One bill for the team ${SOON}`, `Add and remove people ${SOON}`],
-    cta: ["Ask about teams", "mailto:support@subxvoice.app?subject=Broadcast%20for%20my%20team"],
+    words: "Unlimited words, per person",
+    points: ["Everything in Plus, for each person", `One shared team dictionary ${SOON}`, `One bill for the team ${SOON}`, `Add and remove people ${SOON}`],
+    cta: ["Ask about teams", "mailto:support@subxvoice.app?subject=SUBXVoice%20Team%20plan"],
     per: "per person",
   },
   {
     id: "team",
-    name: "Chorus",
+    name: "Enterprise",
     for: "For companies.",
     price: "Let's talk",
-    words: "No word limit",
-    points: ["Everything in Broadcast", "Help setting it up for everyone", "Invoices and terms that fit your company"],
-    cta: ["Talk to us", "mailto:support@subxvoice.app?subject=Chorus%20for%20our%20company"],
+    words: "Unlimited words",
+    points: ["Everything in Team", "Help setting it up for everyone", "Invoices and terms that fit your company"],
+    cta: ["Talk to us", "mailto:support@subxvoice.app?subject=SUBXVoice%20Enterprise"],
   },
 ];
 const COMPARE = [
@@ -872,7 +872,7 @@ const COMPARE = [
     ["Works in any app, on Mac and Windows", 1, 1, 1, 1],
     ["60 languages, mixed in one sentence", 1, 1, 1, 1],
     ["Hindi in English letters, or in Devanagari", 1, 1, 1, 1],
-    ["Words per week", "2,500", "No limit", "No limit", "No limit"],
+    ["Words", "Free words every week", "Unlimited", "Unlimited", "Unlimited"],
   ]],
   ["Writing", [
     ["Fillers removed, self-corrections fixed", 1, 1, 1, 1],
@@ -893,8 +893,8 @@ const COMPARE = [
   ]],
 ];
 const PRICING_FAQ = [
-  ["How does the free trial work?", "Every new account gets 14 days of Speak, starting the first time you use the app. No card is needed. When it ends you move to Whisper, which stays free, unless you choose a plan."],
-  ["What happens when my free words run out?", "Dictation pauses until Monday, when your 2,500 words come back. Nothing you wrote is lost, and you can upgrade from the app at any time."],
+  ["How does the free trial work?", "Every new account gets 14 days of Plus, starting the first time you use the app. No card is needed. When it ends you move to the Free plan, unless you choose another."],
+  ["What happens when my free words run out?", "Dictation pauses until Monday, when your free words come back. Nothing you wrote is lost, and you can upgrade from the app at any time."],
   ["How do I pay?", "In the app, from Settings. In India you pay in rupees, with UPI or a card; everywhere else in dollars, by card. Payments and invoices are handled by our payment partner, Dodo Payments."],
   ["Can I cancel?", "Yes, at any time, from the app. You keep your plan until the end of the period you paid for, and you are not charged again."],
   ["Why is the price different in India?", "Prices are set for each region so they are fair where you live. In India you see and pay rupees."],
@@ -908,12 +908,12 @@ const pricing = page({
   path: "/pricing/",
   title: "Pricing - SUBXVoice voice typing for Mac and Windows",
   description:
-    "SUBXVoice plans: Whisper free with 2,500 words a week, Speak with no word limit from ₹249 or $6 a month, and plans for teams. 14 days of Speak free, no card.",
+    "SUBXVoice plans: Free with free words every week, Plus with unlimited words from ₹249 or $6 a month, and plans for teams and companies. 14 days of Plus free, no card.",
   schema: [crumbs([["/pricing/", "Pricing"]]), faqSchema(PRICING_FAQ)],
   body: `${pageHero({
     eyebrow: "fair prices, in your currency",
     h1: "Talk more. Pay less.",
-    lede: "Start with 14 days of Speak, no card. Then keep Whisper for free, or pick the plan that fits how much you write.",
+    lede: "Start with 14 days of Plus, no card. Then stay on Free, or pick the plan that fits how much you write.",
   })}
 
       <section class="paper pricing" data-pricing>
@@ -936,7 +936,7 @@ ${PLAN_CARDS.map(
               <p class="plan-for">${plan.for}</p>
               <p class="plan-price">${
                 plan.price
-                  ? `<b>${plan.price}</b>`
+                  ? plan.price.startsWith("<") ? plan.price : `<b>${plan.price}</b>`
                   : `<b data-amount>${money(PRICES[plan.id].in.year, "in")}</b><span data-unit>a month${plan.per ? `, ${plan.per}` : ""}, billed yearly</span>`
               }</p>
               <p class="plan-words" data-words>${plan.words}</p>
