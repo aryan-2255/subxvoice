@@ -830,7 +830,6 @@ const PRICES = {
   pro: { in: { month: 299, year: 249 }, intl: { month: 8, year: 6 } },
   power: { in: { month: 449, year: 399 }, intl: { month: 12, year: 10 } },
 };
-const SOON = '<span class="soon">coming soon</span>';
 const PLAN_CARDS = [
   {
     id: "free",
@@ -855,8 +854,9 @@ const PLAN_CARDS = [
     name: "Team",
     for: "For teams who write together.",
     words: "Unlimited words, per person",
-    points: ["Everything in Plus, for each person", `One shared team dictionary ${SOON}`, `One bill for the team ${SOON}`, `Add and remove people ${SOON}`],
-    cta: ["Ask about teams", "mailto:support@subxvoice.app?subject=SUBXVoice%20Team%20plan"],
+    points: ["Everything in Plus, for each person", "One shared team dictionary", "One bill for the whole team", "Add and remove people any time"],
+    cta: ["Start a team", "/download/"],
+    note: "Choose Team in the app, under Settings, Plan.",
     per: "per person",
   },
   {
@@ -889,8 +889,8 @@ const COMPARE = [
   ["Support and teams", [
     ["Help by email", 1, 1, 1, 1],
     ["Priority support", 0, 1, 1, 1],
-    ["Shared team dictionary", 0, 0, "Soon", "Soon"],
-    ["One bill, people managed in one place", 0, 0, "Soon", "Soon"],
+    ["Shared team dictionary", 0, 0, 1, 1],
+    ["One bill, people managed in one place", 0, 0, 1, 1],
     ["Setup help, invoices, company terms", 0, 0, 0, 1],
   ]],
 ];
