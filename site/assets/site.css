@@ -1972,3 +1972,61 @@ footer .foot-base {
   letter-spacing: 0;
   text-transform: none;
 }
+
+/* ---------- Pricing ---------- */
+
+.pricing { padding-top: clamp(40px, 6vw, 72px); }
+.price-switches { display: flex; flex-wrap: wrap; gap: 12px; justify-content: center; margin-bottom: 36px; }
+.seg { display: inline-flex; padding: 4px; border-radius: 999px; background: var(--sunk); border: 1px solid var(--rule); }
+.seg button {
+  border: 0; background: none; font: 500 15px/1 var(--text); color: var(--ink-soft);
+  padding: 10px 18px; border-radius: 999px; cursor: pointer;
+}
+.seg button[aria-pressed="true"] { background: var(--ink); color: var(--stage-ink); }
+.seg button em { font-style: normal; font-size: 12.5px; color: var(--accent); margin-left: 4px; }
+.seg button[aria-pressed="true"] em { color: #b9c1ff; }
+.seg button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+.plan-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; align-items: stretch; }
+@media (max-width: 1080px) { .plan-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 620px) { .plan-grid { grid-template-columns: 1fr; } }
+
+.plan-card {
+  position: relative; display: flex; flex-direction: column; gap: 10px;
+  padding: 28px 24px 24px; border: 1px solid var(--rule); border-radius: 18px; background: var(--page);
+}
+.plan-card h2 { font: 600 26px/1.1 var(--display); letter-spacing: -0.02em; margin: 0; }
+.plan-for { margin: 0; color: var(--ink-faint); min-height: 2.9em; }
+.plan-price { margin: 8px 0 0; display: flex; flex-direction: column; gap: 2px; }
+.plan-price b { font: 600 40px/1 var(--display); letter-spacing: -0.03em; }
+.plan-price span { font-size: 14px; color: var(--ink-faint); }
+.plan-words { margin: 4px 0 6px; font-weight: 600; }
+.plan-card ul { list-style: none; margin: 0 0 18px; padding: 14px 0 0; border-top: 1px solid var(--rule); display: grid; gap: 9px; flex: 1; align-content: start; }
+.plan-card li { padding-left: 22px; position: relative; font-size: 15px; line-height: 1.4; }
+.plan-card li::before { content: ""; position: absolute; left: 2px; top: 0.5em; width: 9px; height: 5px; border-left: 2px solid currentColor; border-bottom: 2px solid currentColor; transform: rotate(-45deg); opacity: 0.7; }
+.plan-card .btn { justify-content: center; width: 100%; }
+.plan-note { margin: 4px 0 0; font-size: 13px; color: var(--ink-faint); text-align: center; }
+.soon { display: inline-block; font-size: 11.5px; padding: 1px 7px; margin-left: 4px; border-radius: 99px; border: 1px solid var(--rule); color: var(--ink-faint); vertical-align: 1px; }
+
+.plan-card.popular { background: var(--stage); color: var(--stage-ink); border-color: var(--stage); box-shadow: 0 24px 60px -30px rgb(22 20 18 / 55%); }
+.plan-card.popular .plan-for,
+.plan-card.popular .plan-price span,
+.plan-card.popular .plan-note { color: var(--stage-soft); }
+.plan-card.popular ul { border-top-color: rgb(242 232 200 / 14%); }
+.plan-flag { position: absolute; top: -30px; right: 16px; margin: 0; color: var(--accent); font-size: 21px; transform: rotate(-3deg); }
+.plan-card.unavailable .btn { opacity: 0.55; pointer-events: none; }
+
+.pricing .fineprint.center { text-align: center; margin-top: 28px; color: var(--ink-faint); }
+.pricing .fineprint a { color: var(--ink); }
+section.paper.pricing { padding-bottom: 24px; }
+
+.compare-scroll { overflow-x: auto; margin-top: 26px; border: 1px solid var(--rule); border-radius: 16px; background: var(--page); }
+.compare { width: 100%; min-width: 680px; border-collapse: collapse; font-size: 15px; }
+.compare th, .compare td { padding: 12px 16px; border-bottom: 1px solid var(--rule); text-align: center; }
+.compare thead th { font: 600 17px/1.2 var(--display); position: sticky; top: 0; background: var(--page); }
+.compare tbody th[scope="row"] { text-align: left; font-weight: 400; color: var(--ink-soft); }
+.compare tr:last-child td, .compare tr:last-child th { border-bottom: 0; }
+.compare-section th { text-align: left; font: 600 13px/1 var(--text); color: var(--ink-faint); background: var(--sunk); padding: 10px 16px; }
+.compare .yes { color: var(--accent); font-weight: 700; }
+.compare .no { color: var(--ink-faint); }
+section.paper.tight.compare-wrap { padding-top: 32px; padding-bottom: clamp(48px, 7vw, 88px); }

@@ -363,3 +363,93 @@ if (form) {
     }
   });
 }
+
+/* ---------- Pricing: monthly or yearly, rupees or dollars, live prices ---------- */
+
+// The page is built with the starting prices; the live ones (names, words, prices, trial) come from
+// the server, set on our dashboard, so a change needs no new build. India sees rupees first.
+const pricingRoot = $("[data-pricing]");
+if (pricingRoot) {
+  const zone = Intl.DateTimeFormat().resolvedOptions().timeZone ?? "";
+  let region = zone === "Asia/Kolkata" || zone === "Asia/Calcutta" ? "in" : "intl";
+  let interval = "year";
+  let data = {
+    plans: [
+      { id: "pro", prices: { in: { month: 299, year: 249 }, intl: { month: 8, year: 6 } } },
+      { id: "power", prices: { in: { month: 449, year: 399 }, intl: { month: 12, year: 10 } } },
+    ],
+  };
+  const money = (n, r) => (r === "in" ? `₹${n.toLocaleString("en-IN")}` : `$${n.toLocaleString("en-US")}`);
+  const wordsLine = (plan) =>
+    plan.words === null || plan.words === undefined
+      ? plan.id === "power"
+        ? "No word limit, per person"
+        : "No word limit"
+      : `${plan.words.toLocaleString("en-US")} words a ${plan.per}`;
+
+  const draw = () => {
+    for (const b of $$("[data-interval]", pricingRoot))
+      b.setAttribute("aria-pressed", String(b.dataset.interval === interval));
+    for (const b of $$("[data-region]", pricingRoot))
+      b.setAttribute("aria-pressed", String(b.dataset.region === region));
+    let best = 0;
+    for (const plan of data.plans) {
+      const card = $(`[data-plan="${plan.id}"]`, pricingRoot);
+      if (!card) continue;
+      if (plan.name) {
+        $("[data-name]", card).textContent = plan.name;
+        const head = $(`[data-plan-head="${plan.id}"]`);
+        if (head) head.textContent = plan.name;
+      }
+      if (plan.words !== undefined) $("[data-words]", card).textContent = wordsLine(plan);
+      if (!plan.prices) continue;
+      const p = plan.prices[region];
+      const per = plan.id === "power" ? ", per person" : "";
+      $("[data-amount]", card).textContent = money(p[interval], region);
+      $("[data-unit]", card).textContent =
+        interval === "year" ? `a month${per}, billed yearly (${money(p.year * 12, region)})` : `a month${per}`;
+      if (p.month > 0) best = Math.max(best, Math.round((1 - p.year / p.month) * 100));
+    }
+    const save = $("[data-save]", pricingRoot);
+    if (save) save.textContent = best > 0 ? `save up to ${best}%` : "";
+  };
+
+  for (const b of $$("[data-interval]", pricingRoot))
+    b.addEventListener("click", () => {
+      interval = b.dataset.interval;
+      draw();
+    });
+  for (const b of $$("[data-region]", pricingRoot))
+    b.addEventListener("click", () => {
+      region = b.dataset.region;
+      draw();
+    });
+  draw();
+
+  fetch(`${API}/public/pricing`)
+    .then((response) => (response.ok ? response.json() : null))
+    .then((live) => {
+      if (!live || !Array.isArray(live.plans)) return;
+      data = live;
+      const trialName = live.trial ? (live.plans.find((p) => p.id === live.trial.plan)?.name ?? "") : "";
+      for (const el of $$(".page-hero .lede, [data-cta]")) {
+        if (!live.trial) el.textContent = el.textContent.replace("Start 14 days free", "Download free");
+        else
+          el.textContent = el.textContent
+            .replace("14 days of Speak", `${live.trial.days} days of ${trialName}`)
+            .replace("Start 14 days free", `Start ${live.trial.days} days free`);
+      }
+      for (const card of $$("[data-plan]", pricingRoot)) {
+        const isPopular = card.dataset.plan === live.popular;
+        card.classList.toggle("popular", isPopular);
+        const cta = $("[data-cta]", card);
+        cta?.classList.toggle("cream", isPopular);
+        cta?.classList.toggle("ink", !isPopular);
+      }
+      const flag = $("[data-flag]", pricingRoot);
+      const popular = $(`[data-plan="${live.popular}"]`, pricingRoot);
+      if (flag && popular && !popular.contains(flag)) popular.prepend(flag);
+      draw();
+    })
+    .catch(() => {});
+}

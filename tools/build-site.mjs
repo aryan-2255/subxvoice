@@ -36,6 +36,7 @@ const ARROW = `<svg class="ink-arrow" viewBox="0 0 64 40" aria-hidden="true"><pa
 const NAV = [
   ["/#how", "How it works"],
   ["/languages/", "Languages"],
+  ["/pricing/", "Pricing"],
   ["/#faq", "FAQ"],
 ];
 
@@ -73,6 +74,7 @@ function footer() {
           ["/windows/", "SUBXVoice for Windows"],
           ["/hinglish/", "Hinglish voice typing"],
           ["/languages/", "All 60 languages"],
+          ["/pricing/", "Pricing"],
           ["/download/", "Download"],
         ])}
         ${col("Company", [
@@ -235,7 +237,10 @@ const HOME_FAQ = [
     "Are my recordings stored?",
     'Your recordings and your history stay on your computer. Your voice goes to our server only to be written down, and what you said is not kept there or written to our logs. <a href="/privacy/">Privacy policy</a>.',
   ],
-  ["Is it free?", "SUBXVoice is free to start, with a daily allowance of dictation time shown in the app."],
+  [
+    "Is it free?",
+    'Yes, to start. Every new account gets 14 days of Speak with no word limit, then Whisper stays free with 2,500 words a week. <a href="/pricing/">See the plans</a>.',
+  ],
   [
     "What do I need to run it?",
     "A Mac with macOS 13 or later (Apple silicon or Intel), or a PC with Windows 10 or 11, a microphone and an internet connection.",
@@ -815,6 +820,199 @@ const feedback = page({
       </section>`,
 });
 
+// ---- Pricing ---------------------------------------------------------------------------------
+
+// What the page shows before the live prices arrive (and if they never do). The live ones come
+// from GET /public/pricing, set on the admin dashboard, so a price change needs no new build.
+const PRICES = {
+  pro: { in: { month: 299, year: 249 }, intl: { month: 8, year: 6 } },
+  power: { in: { month: 449, year: 399 }, intl: { month: 12, year: 10 } },
+};
+const SOON = '<span class="soon">coming soon</span>';
+const PLAN_CARDS = [
+  {
+    id: "free",
+    name: "Whisper",
+    for: "To try it, and for light use.",
+    price: "Free",
+    words: "2,500 words a week",
+    points: ["Every language and every feature", "Mac and Windows", "Learns your names and words"],
+    cta: ["Download free", "/download/"],
+  },
+  {
+    id: "pro",
+    name: "Speak",
+    for: "For writing by voice every day.",
+    words: "No word limit",
+    points: ["Everything in Whisper", "No word limit", "Priority support", "New features first"],
+    cta: ["Start 14 days free", "/download/"],
+    note: "No card needed. Upgrade any time in the app.",
+  },
+  {
+    id: "power",
+    name: "Broadcast",
+    for: "For teams who write together.",
+    words: "No word limit, per person",
+    points: ["Everything in Speak, for each person", `One shared team dictionary ${SOON}`, `One bill for the team ${SOON}`, `Add and remove people ${SOON}`],
+    cta: ["Ask about teams", "mailto:support@subxvoice.app?subject=Broadcast%20for%20my%20team"],
+    per: "per person",
+  },
+  {
+    id: "team",
+    name: "Chorus",
+    for: "For companies.",
+    price: "Let's talk",
+    words: "No word limit",
+    points: ["Everything in Broadcast", "Help setting it up for everyone", "Invoices and terms that fit your company"],
+    cta: ["Talk to us", "mailto:support@subxvoice.app?subject=Chorus%20for%20our%20company"],
+  },
+];
+const COMPARE = [
+  ["Dictation", [
+    ["Works in any app, on Mac and Windows", 1, 1, 1, 1],
+    ["60 languages, mixed in one sentence", 1, 1, 1, 1],
+    ["Hindi in English letters, or in Devanagari", 1, 1, 1, 1],
+    ["Words per week", "2,500", "No limit", "No limit", "No limit"],
+  ]],
+  ["Writing", [
+    ["Fillers removed, self-corrections fixed", 1, 1, 1, 1],
+    ["A style for chats, work and email", 1, 1, 1, 1],
+    ["A dictionary that learns your words", 1, 1, 1, 1],
+    ["Your own instructions", 1, 1, 1, 1],
+  ]],
+  ["Privacy", [
+    ["Recordings stay on your computer", 1, 1, 1, 1],
+    ["Nothing you say is stored on our server", 1, 1, 1, 1],
+  ]],
+  ["Support and teams", [
+    ["Help by email", 1, 1, 1, 1],
+    ["Priority support", 0, 1, 1, 1],
+    ["Shared team dictionary", 0, 0, "Soon", "Soon"],
+    ["One bill, people managed in one place", 0, 0, "Soon", "Soon"],
+    ["Setup help, invoices, company terms", 0, 0, 0, 1],
+  ]],
+];
+const PRICING_FAQ = [
+  ["How does the free trial work?", "Every new account gets 14 days of Speak, starting the first time you use the app. No card is needed. When it ends you move to Whisper, which stays free, unless you choose a plan."],
+  ["What happens when my free words run out?", "Dictation pauses until Monday, when your 2,500 words come back. Nothing you wrote is lost, and you can upgrade from the app at any time."],
+  ["How do I pay?", "In the app, from Settings. In India you pay in rupees, with UPI or a card; everywhere else in dollars, by card. Payments and invoices are handled by our payment partner, Dodo Payments."],
+  ["Can I cancel?", "Yes, at any time, from the app. You keep your plan until the end of the period you paid for, and you are not charged again."],
+  ["Why is the price different in India?", "Prices are set for each region so they are fair where you live. In India you see and pay rupees."],
+  ["Is what I say stored anywhere?", "Recordings stay on your computer. Our server turns your speech into text and keeps none of it."],
+];
+const money = (n, region) => (region === "in" ? `₹${n.toLocaleString("en-IN")}` : `$${n}`);
+const tick = (v) =>
+  v === 1 ? '<span class="yes" aria-label="Included">✓</span>' : v === 0 ? '<span class="no" aria-label="Not included">-</span>' : `<span>${v}</span>`;
+
+const pricing = page({
+  path: "/pricing/",
+  title: "Pricing - SUBXVoice voice typing for Mac and Windows",
+  description:
+    "SUBXVoice plans: Whisper free with 2,500 words a week, Speak with no word limit from ₹249 or $6 a month, and plans for teams. 14 days of Speak free, no card.",
+  schema: [crumbs([["/pricing/", "Pricing"]]), faqSchema(PRICING_FAQ)],
+  body: `${pageHero({
+    eyebrow: "fair prices, in your currency",
+    h1: "Talk more. Pay less.",
+    lede: "Start with 14 days of Speak, no card. Then keep Whisper for free, or pick the plan that fits how much you write.",
+  })}
+
+      <section class="paper pricing" data-pricing>
+        <div class="wrap">
+          <div class="price-switches">
+            <div class="seg" role="group" aria-label="Billing">
+              <button type="button" data-interval="month" aria-pressed="false">Monthly</button>
+              <button type="button" data-interval="year" aria-pressed="true">Yearly <em data-save>save up to 25%</em></button>
+            </div>
+            <div class="seg" role="group" aria-label="Currency">
+              <button type="button" data-region="in" aria-pressed="true">₹ India</button>
+              <button type="button" data-region="intl" aria-pressed="false">$ Everywhere else</button>
+            </div>
+          </div>
+          <div class="plan-grid">
+${PLAN_CARDS.map(
+  (plan) => `            <article class="plan-card${plan.id === "pro" ? " popular" : ""}" data-plan="${plan.id}">
+              ${plan.id === "pro" ? '<p class="hand plan-flag" data-flag>most people pick this</p>' : ""}
+              <h2 data-name>${plan.name}</h2>
+              <p class="plan-for">${plan.for}</p>
+              <p class="plan-price">${
+                plan.price
+                  ? `<b>${plan.price}</b>`
+                  : `<b data-amount>${money(PRICES[plan.id].in.year, "in")}</b><span data-unit>a month${plan.per ? `, ${plan.per}` : ""}, billed yearly</span>`
+              }</p>
+              <p class="plan-words" data-words>${plan.words}</p>
+              <ul>${plan.points.map((point) => `<li>${point}</li>`).join("")}</ul>
+              <a class="btn ${plan.id === "pro" ? "cream" : "ink"}" href="${plan.cta[1]}" data-cta>${plan.cta[0]}</a>
+              ${plan.note ? `<p class="plan-note">${plan.note}</p>` : ""}
+            </article>`,
+).join("\n")}
+          </div>
+          <p class="fineprint center"><a href="/download/">Download the app</a> to start. You choose a plan inside it, under Settings, and can cancel any time.</p>
+        </div>
+      </section>
+
+      <section class="paper tight compare-wrap">
+        <div class="wrap">
+          <p class="kicker reveal">Side by side</p>
+          <h2 class="reveal">Every plan, every feature</h2>
+          <div class="compare-scroll">
+            <table class="compare">
+              <thead><tr><th scope="col"><span class="visually-hidden">Feature</span></th>${PLAN_CARDS.map((plan) => `<th scope="col" data-plan-head="${plan.id}">${plan.name}</th>`).join("")}</tr></thead>
+              ${COMPARE.map(
+                ([section, rows]) => `<tbody><tr class="compare-section"><th scope="rowgroup" colspan="5">${section}</th></tr>${rows
+                  .map(([label, ...cells]) => `<tr><th scope="row">${label}</th>${cells.map((v) => `<td>${tick(v)}</td>`).join("")}</tr>`)
+                  .join("")}</tbody>`,
+              ).join("")}
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <section class="paper tight" style="padding-top: 0">
+        <div class="wrap">
+          <p class="kicker reveal">Questions</p>
+          <h2 class="reveal">About plans and paying</h2>
+          ${faqList(PRICING_FAQ)}
+        </div>
+      </section>`,
+});
+
+/** A small page in the look of /signed-in/: a title, a line, and a note under a rule. */
+function SIGNED_IN_SHELL(title, h1, body, note) {
+  return `<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex, nofollow" />
+    <title>${title}</title>
+    <link rel="icon" href="/favicon.ico" />
+    <style>
+      body{margin:0;min-height:100vh;display:grid;place-items:center;background:#161412;color:#f2e8c8;font:16px/1.55 -apple-system,BlinkMacSystemFont,"Segoe UI",system-ui,sans-serif}
+      main{width:min(440px,calc(100vw - 48px))}
+      .brand{display:flex;align-items:center;gap:10px;font-weight:600;font-size:17px;margin-bottom:34px;color:#f2e8c8;text-decoration:none}
+      .brand img{width:28px;height:28px;border-radius:7px}
+      .rule{width:44px;height:3px;border-radius:2px;background:#6b7cff;margin-bottom:22px}
+      h1{font-size:30px;letter-spacing:-.02em;margin:0 0 10px}
+      p{margin:0;color:rgba(242,232,200,.68)}
+      .small{font-size:14px;margin-top:24px;padding-top:18px;border-top:1px solid rgba(242,232,200,.09)}
+    </style>
+  </head>
+  <body>
+    <main>
+      <a class="brand" href="/"><img src="/assets/img/icon-256.png" alt="" />SUBXVoice</a>
+      <div class="rule"></div>
+      <h1>${h1}</h1>
+      <p>${body}</p>
+      <p class="small">${note}</p>
+    </main>
+  </body>
+</html>
+`;
+}
+
+// Where the browser lands after paying (BILLING_RETURN_URL on the server). Not for search.
+const BILLING_DONE = SIGNED_IN_SHELL("Thank you - SUBXVoice", "Thank you", "Your plan is ready. Go back to SUBXVoice: it updates within a few seconds. You can close this tab.", "Your receipt is on its way by email. Manage or cancel your plan any time in SUBXVoice, under Settings.");
+
 // ---- Write -----------------------------------------------------------------------------------
 
 const PAGES = [
@@ -824,6 +1022,7 @@ const PAGES = [
   ["/windows/", windows, "0.9"],
   ["/hinglish/", hinglish, "0.8"],
   ["/languages/", languages, "0.7"],
+  ["/pricing/", pricing, "0.8"],
   ["/feedback/", feedback, "0.4"],
   ["/privacy/", privacy, "0.3"],
   ["/terms/", terms, "0.3"],
@@ -884,6 +1083,8 @@ const SIGNED_IN = `<!doctype html>
 `;
 mkdirSync(join(root, "site/signed-in"), { recursive: true });
 writeFileSync(join(root, "site/signed-in/index.html"), SIGNED_IN);
+mkdirSync(join(root, "site/billing/done"), { recursive: true });
+writeFileSync(join(root, "site/billing/done/index.html"), BILLING_DONE);
 
 writeFileSync(
   join(root, "site/sitemap.xml"),
@@ -901,6 +1102,7 @@ writeFileSync(
 Allow: /
 Disallow: /email/
 Disallow: /signed-in/
+Disallow: /billing/
 
 Sitemap: ${SITE}/sitemap.xml
 `,
