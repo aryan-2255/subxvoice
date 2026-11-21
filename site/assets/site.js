@@ -364,31 +364,33 @@ if (form) {
   });
 }
 
-/* ---------- Pricing: monthly or yearly, rupees or dollars, live prices ---------- */
+/* ---------- Pricing: monthly or yearly, in the visitor's own currency ---------- */
 
-// The page is built with the starting prices; the live ones (names, words, prices, trial) come from
-// the server, set on our dashboard, so a change needs no new build. India sees rupees first.
+// The page is built with the starting dollar prices. The live ones come from our server, which
+// also decides the currency from where the visitor is (rupees in India, dollars everywhere else):
+// there is no switch, and the price shown is the price charged. The amounts stay hidden for a
+// moment until the server answers, so nobody sees one currency flash into another; if it doesn't
+// answer, the dollar prices show.
 const pricingRoot = $("[data-pricing]");
 if (pricingRoot) {
-  const zone = Intl.DateTimeFormat().resolvedOptions().timeZone ?? "";
-  let region = zone === "Asia/Kolkata" || zone === "Asia/Calcutta" ? "in" : "intl";
   let interval = "year";
   let data = {
+    currency: "USD",
     plans: [
-      { id: "pro", prices: { in: { month: 299, year: 249 }, intl: { month: 8, year: 6 } } },
-      { id: "power", prices: { in: { month: 449, year: 399 }, intl: { month: 12, year: 10 } } },
+      { id: "pro", price: { month: 8, year: 6 } },
+      { id: "power", price: { month: 12, year: 10 } },
     ],
   };
-  const money = (n, r) => (r === "in" ? `₹${n.toLocaleString("en-IN")}` : `$${n.toLocaleString("en-US")}`);
+  const money = (n, currency) =>
+    currency === "INR" ? `₹${n.toLocaleString("en-IN")}` : `$${n.toLocaleString("en-US")}`;
   // Only whether a plan has a limit: how many free words there are is never shown.
   const wordsLine = (plan) =>
     plan.unlimited ? (plan.id === "power" ? "Unlimited words, per person" : "Unlimited words") : "Free words every week";
 
   const draw = () => {
+    const { currency } = data;
     for (const b of $$("[data-interval]", pricingRoot))
       b.setAttribute("aria-pressed", String(b.dataset.interval === interval));
-    for (const b of $$("[data-region]", pricingRoot))
-      b.setAttribute("aria-pressed", String(b.dataset.region === region));
     let best = 0;
     for (const plan of data.plans) {
       const card = $(`[data-plan="${plan.id}"]`, pricingRoot);
@@ -399,31 +401,30 @@ if (pricingRoot) {
         if (head) head.textContent = plan.name;
       }
       if (plan.unlimited !== undefined) $("[data-words]", card).textContent = wordsLine(plan);
-      if (!plan.prices) continue;
-      const p = plan.prices[region];
+      const p = plan.price;
+      if (!p) continue;
       const per = plan.id === "power" ? ", per person" : "";
-      $("[data-amount]", card).textContent = money(p[interval], region);
+      $("[data-amount]", card).textContent = money(p[interval], currency);
       $("[data-unit]", card).textContent =
-        interval === "year" ? `a month${per}, billed yearly (${money(p.year * 12, region)})` : `a month${per}`;
+        interval === "year" ? `a month${per}, billed yearly (${money(p.year * 12, currency)})` : `a month${per}`;
       if (p.month > 0) best = Math.max(best, Math.round((1 - p.year / p.month) * 100));
     }
     const zero = $("[data-zero]", pricingRoot);
-    if (zero) zero.textContent = money(0, region);
+    if (zero) zero.textContent = money(0, currency);
+    const note = $("[data-currency-note]", pricingRoot);
+    if (note) note.textContent = currency === "INR" ? "Prices in Indian rupees." : "Prices in US dollars.";
     const save = $("[data-save]", pricingRoot);
     if (save) save.textContent = best > 0 ? `save up to ${best}%` : "";
   };
 
+  const ready = () => pricingRoot.classList.add("priced");
   for (const b of $$("[data-interval]", pricingRoot))
     b.addEventListener("click", () => {
       interval = b.dataset.interval;
       draw();
     });
-  for (const b of $$("[data-region]", pricingRoot))
-    b.addEventListener("click", () => {
-      region = b.dataset.region;
-      draw();
-    });
   draw();
+  const fallback = setTimeout(ready, 1500);
 
   fetch(`${API}/public/pricing`)
     .then((response) => (response.ok ? response.json() : null))
@@ -450,5 +451,9 @@ if (pricingRoot) {
       if (flag && popular && !popular.contains(flag)) popular.prepend(flag);
       draw();
     })
-    .catch(() => {});
+    .catch(() => {})
+    .finally(() => {
+      clearTimeout(fallback);
+      ready();
+    });
 }

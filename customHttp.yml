@@ -1,7 +1,10 @@
 # Response headers for subxvoice.app, applied to the Amplify app (subxvoice-website) with:
 #   aws amplify update-app --region ap-south-1 --app-id d2kd71aay7tgfd --custom-headers "$(cat customHttp.yml)"
 # The site is static: its own scripts, styles, fonts and images, inline style attributes, and one
-# inline JSON-LD block (data, never run, so script-src stays 'self'). Downloads are links to
+# inline JSON-LD block (data, never run). One inline script is allowed by its hash (it marks the
+# page as scripted before it draws; tools/build-site.mjs, page head): change that line and the hash
+# must change too. connect-src allows our API: the feedback form, approved feedback and live prices
+# (it was 'self' only until 2026-11-21, which blocked the feedback form). Downloads are links to
 # github.com, which are navigations and need no allowance here. Nothing may frame the site.
 customHeaders:
   - pattern: "**"
@@ -9,7 +12,7 @@ customHeaders:
       - key: Strict-Transport-Security
         value: max-age=31536000; includeSubDomains
       - key: Content-Security-Policy
-        value: "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'; upgrade-insecure-requests"
+        value: "default-src 'self'; script-src 'self' 'sha256-qOhFsq0QMV2REqNwk5hGH5bZE9SkX6gt6yeyKdYPv+U='; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self' https://api.subxvoice.app; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'; upgrade-insecure-requests"
       - key: X-Content-Type-Options
         value: nosniff
       - key: X-Frame-Options

@@ -84,7 +84,7 @@ function footer() {
           ["mailto:support@subxvoice.app", "support@subxvoice.app"],
         ])}
       </div>
-      <div class="wrap foot-base"><span>© <span data-year>2026</span> SUBXVoice</span></div>
+      <div class="wrap foot-base"><span>© <span data-year>2026</span> SUBXVoice</span><span class="foot-credit"><a href="https://db-ip.com" rel="noopener">IP Geolocation by DB-IP</a></span></div>
     </footer>`;
 }
 
@@ -158,6 +158,8 @@ function page({ path, title, description, body, schema = [], dark = false }) {
     <meta name="description" content="${description}" />
     <link rel="canonical" href="${url}" />
     <meta name="theme-color" content="#161412" />
+    <!-- Before anything draws: lets the pricing page hold its amounts until the visitor's currency is known. -->
+    <script>document.documentElement.classList.add("js")</script>
     <!-- Square, filled edge to edge: search results and phones cut icons into circles or rounded
          squares, and the rounded, transparent-edged app icon showed there as a box in a white ring. -->
     <link rel="icon" href="/favicon.ico" sizes="48x48" />
@@ -834,7 +836,7 @@ const PLAN_CARDS = [
     id: "free",
     name: "Free",
     for: "To try it, and for light use.",
-    price: '<b data-zero>₹0</b><span>forever</span>',
+    price: '<b data-zero>$0</b><span>forever</span>',
     words: "Free words every week",
     points: ["Every language and every feature", "Mac and Windows", "Learns your names and words"],
     cta: ["Download free", "/download/"],
@@ -895,9 +897,9 @@ const COMPARE = [
 const PRICING_FAQ = [
   ["How does the free trial work?", "Every new account gets 14 days of Plus, starting the first time you use the app. No card is needed. When it ends you move to the Free plan, unless you choose another."],
   ["What happens when my free words run out?", "Dictation pauses until Monday, when your free words come back. Nothing you wrote is lost, and you can upgrade from the app at any time."],
-  ["How do I pay?", "In the app, from Settings. In India you pay in rupees, with UPI or a card; everywhere else in dollars, by card. Payments and invoices are handled by our payment partner, Dodo Payments."],
+  ["How do I pay?", "In the app, from Settings, by card, or with UPI in India. Payments and invoices are handled by our payment partner, Dodo Payments."],
   ["Can I cancel?", "Yes, at any time, from the app. You keep your plan until the end of the period you paid for, and you are not charged again."],
-  ["Why is the price different in India?", "Prices are set for each region so they are fair where you live. In India you see and pay rupees."],
+  ["Why are prices different in some countries?", "Prices are set so they are fair where you live, and shown in your currency. You see the prices for where you are, and you pay the same price you see."],
   ["Is what I say stored anywhere?", "Recordings stay on your computer. Our server turns your speech into text and keeps none of it."],
 ];
 const money = (n, region) => (region === "in" ? `₹${n.toLocaleString("en-IN")}` : `$${n}`);
@@ -923,11 +925,8 @@ const pricing = page({
               <button type="button" data-interval="month" aria-pressed="false">Monthly</button>
               <button type="button" data-interval="year" aria-pressed="true">Yearly <em data-save>save up to 25%</em></button>
             </div>
-            <div class="seg" role="group" aria-label="Currency">
-              <button type="button" data-region="in" aria-pressed="true">₹ India</button>
-              <button type="button" data-region="intl" aria-pressed="false">$ Everywhere else</button>
-            </div>
           </div>
+          <p class="currency-note" data-currency-note>Prices in US dollars.</p>
           <div class="plan-grid">
 ${PLAN_CARDS.map(
   (plan) => `            <article class="plan-card${plan.id === "pro" ? " popular" : ""}" data-plan="${plan.id}">
@@ -937,7 +936,7 @@ ${PLAN_CARDS.map(
               <p class="plan-price">${
                 plan.price
                   ? plan.price.startsWith("<") ? plan.price : `<b>${plan.price}</b>`
-                  : `<b data-amount>${money(PRICES[plan.id].in.year, "in")}</b><span data-unit>a month${plan.per ? `, ${plan.per}` : ""}, billed yearly</span>`
+                  : `<b data-amount>${money(PRICES[plan.id].intl.year, "intl")}</b><span data-unit>a month${plan.per ? `, ${plan.per}` : ""}, billed yearly</span>`
               }</p>
               <p class="plan-words" data-words>${plan.words}</p>
               <ul>${plan.points.map((point) => `<li>${point}</li>`).join("")}</ul>

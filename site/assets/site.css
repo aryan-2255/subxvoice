@@ -2030,3 +2030,13 @@ section.paper.pricing { padding-bottom: 24px; }
 .compare .yes { color: var(--accent); font-weight: 700; }
 .compare .no { color: var(--ink-faint); }
 section.paper.tight.compare-wrap { padding-top: 32px; padding-bottom: clamp(48px, 7vw, 88px); }
+
+/* One currency, chosen by the server: amounts wait for its answer (at most 1.5 s) so no currency
+   flashes into another. Without scripts they show as built. */
+.currency-note { text-align: center; margin: -22px 0 30px; font-size: 13.5px; color: var(--ink-faint); }
+html.js .pricing:not(.priced) [data-amount],
+html.js .pricing:not(.priced) [data-unit],
+html.js .pricing:not(.priced) [data-zero],
+html.js .pricing:not(.priced) [data-currency-note] { visibility: hidden; }
+.foot-credit { margin-left: auto; font-size: 12px; opacity: 0.7; }
+.foot-credit a { color: inherit; }
