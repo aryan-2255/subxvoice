@@ -91,7 +91,7 @@ const ORGANIZATION = {
   "@id": `${SITE}/#organization`,
   name: "SUBXVoice",
   url: `${SITE}/`,
-  logo: `${SITE}/assets/img/icon-256.png`,
+  logo: `${SITE}/assets/img/favicon-192.png`,
   email: "support@subxvoice.app",
 };
 
@@ -156,9 +156,12 @@ function page({ path, title, description, body, schema = [], dark = false }) {
     <meta name="description" content="${description}" />
     <link rel="canonical" href="${url}" />
     <meta name="theme-color" content="#161412" />
-    <link rel="icon" href="/favicon.ico" sizes="any" />
-    <link rel="icon" href="/assets/img/subx-icon.svg" type="image/svg+xml" />
-    <link rel="apple-touch-icon" href="/assets/img/icon-256.png" />
+    <!-- Square, filled edge to edge: search results and phones cut icons into circles or rounded
+         squares, and the rounded, transparent-edged app icon showed there as a box in a white ring. -->
+    <link rel="icon" href="/favicon.ico" sizes="48x48" />
+    <link rel="icon" href="/assets/img/favicon.svg" type="image/svg+xml" />
+    <link rel="icon" href="/assets/img/favicon-192.png" type="image/png" sizes="192x192" />
+    <link rel="apple-touch-icon" href="/assets/img/favicon-180.png" />
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content="SUBXVoice" />
     <meta property="og:title" content="${title}" />
