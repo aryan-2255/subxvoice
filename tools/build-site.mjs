@@ -30,8 +30,6 @@ const winButton = (style = "ghost", href = "/download/#windows") =>
 const downloads = () => `<div class="ctas" data-downloads>${macButton()}${winButton()}</div>`;
 
 // Hand-drawn marks (one stroke each), drawn in when the page opens; static with reduced motion.
-const UNDERLINE = `<svg class="ink-line" viewBox="0 0 320 22" aria-hidden="true"><path pathLength="1" d="M4 15 C 60 7, 120 6, 178 9 S 280 15, 316 6" /></svg>`;
-const ARROW = `<svg class="ink-arrow" viewBox="0 0 64 40" aria-hidden="true"><path pathLength="1" d="M60 30 C 44 34, 22 30, 10 14" /><path pathLength="1" d="M6 24 L 9 12 L 20 16" /></svg>`;
 
 const NAV = [
   ["/#how", "How it works"],
@@ -197,11 +195,11 @@ ${body}
 `;
 }
 
-/** The dark band at the top of every page but the home page: quiet, with a handwritten note. */
+/** The dark band at the top of every page but the home page: quiet, its name in small type above. */
 const pageHero = ({ eyebrow, h1, lede, ctas = "" }) => `      <section class="page-hero">
         <canvas data-field="drift" aria-hidden="true"></canvas>
         <div class="wrap">
-          <p class="hand page-note">${eyebrow}</p>
+          <p class="page-note">${eyebrow.charAt(0).toUpperCase()}${eyebrow.slice(1)}</p>
           <h1>${h1}</h1>
           <p class="lede">${lede}</p>
           ${ctas}
@@ -269,10 +267,9 @@ const home = page({
         <canvas id="stage" aria-hidden="true"></canvas>
         <div class="wrap">
           <div class="hero-copy">
-            <p class="hand hero-note">voice typing for Mac &amp; Windows</p>
             <h1 id="hero-title">
               Just talk.<br />
-              <span class="inked"><span class="typed">It writes.</span><span class="caret" aria-hidden="true"></span>${UNDERLINE}</span>
+              <span class="typed">It writes.</span><span class="caret" aria-hidden="true"></span>
             </h1>
             <p class="lede">
               Hold one key and speak, in any of 60 languages. SUBXVoice turns it into clean, ready-to-send
@@ -280,9 +277,8 @@ const home = page({
             </p>
             <div class="cta-row">
               ${downloads()}
-              <p class="hand cta-note" aria-hidden="true">${ARROW}free to start, set up in a minute</p>
             </div>
-            <p class="fineprint">macOS 13 or later, Windows 10 and 11. <a href="/download/">Install guide</a></p>
+            <p class="fineprint">Free to start. macOS 13 or later, Windows 10 and 11. <a href="/download/">Install guide</a></p>
           </div>
         </div>
         <span class="scrollcue" aria-hidden="true"></span>
@@ -317,7 +313,6 @@ const home = page({
       <section class="voice-stage" aria-labelledby="demo-title">
         <canvas data-field="wave" aria-hidden="true"></canvas>
         <div class="wrap">
-          <p class="hand stage-note reveal">what it fixes</p>
           <h2 id="demo-title" class="reveal">Say it the way you think it. Read it the way you meant it.</h2>
           <p class="sub reveal">
             People change their minds, repeat themselves and trail off. SUBXVoice writes down what you
@@ -332,12 +327,12 @@ const home = page({
             </div>
             <div class="screen" role="tabpanel" aria-live="polite">
               <div class="label">
-                <span class="hand">you said</span>
+                <span>You said</span>
                 <span class="wave" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span>
               </div>
               <p class="said"></p>
               <div>
-                <div class="label"><span class="hand">typed for you</span> <span class="working" data-motion></span></div>
+                <div class="label"><span>Typed for you</span> <span class="working" data-motion></span></div>
                 <p class="written" style="margin-top: 16px"></p>
               </div>
             </div>
@@ -460,7 +455,6 @@ const home = page({
       <!-- Questions. -->
       <section class="paper voices" aria-labelledby="voices-title" data-voices>
         <div class="wrap">
-          <p class="hand voices-note reveal">from people who use it</p>
           <h2 id="voices-title" class="reveal">What people say.</h2>
           <div class="voices-empty reveal" data-voices-empty>
             <p>
@@ -468,7 +462,6 @@ const home = page({
               how it went, in a line or two: it shapes what we build next.
             </p>
             <a class="btn ink" href="/feedback/">Share your feedback</a>
-            <p class="hand voices-scribble" aria-hidden="true">yours could be the first one here</p>
           </div>
           <div class="voices-wall" data-voices-wall hidden>
             <div class="voices-track" data-voices-track></div>
@@ -808,7 +801,6 @@ const feedback = page({
             <p class="fineprint">Approved feedback may appear on this site with the name you give. No email needed.</p>
           </form>
           <aside class="feedback-side">
-            <p class="hand side-note">a note from us</p>
             <p>
               We are a small team building SUBXVoice. Every message lands with us, and the useful ones
               turn into fixes. If something is broken, write to
@@ -932,7 +924,7 @@ const pricing = page({
           <div class="plan-grid">
 ${PLAN_CARDS.map(
   (plan) => `            <article class="plan-card${plan.id === "pro" ? " popular" : ""}" data-plan="${plan.id}">
-              ${plan.id === "pro" ? '<p class="hand plan-flag" data-flag>most people pick this</p>' : ""}
+              ${plan.id === "pro" ? '<p class="plan-flag" data-flag>Recommended</p>' : ""}
               <h2 data-name>${plan.name}</h2>
               <p class="plan-for">${plan.for}</p>
               <p class="plan-price">${
@@ -992,7 +984,7 @@ function SIGNED_IN_SHELL(title, h1, body, note) {
       main{width:min(440px,calc(100vw - 48px))}
       .brand{display:flex;align-items:center;gap:10px;font-weight:600;font-size:17px;margin-bottom:34px;color:#f2e8c8;text-decoration:none}
       .brand img{width:28px;height:28px;border-radius:7px}
-      .rule{width:44px;height:3px;border-radius:2px;background:#6b7cff;margin-bottom:22px}
+      .rule{width:44px;height:3px;border-radius:2px;background:#6fa6f0;margin-bottom:22px}
       h1{font-size:30px;letter-spacing:-.02em;margin:0 0 10px}
       p{margin:0;color:rgba(242,232,200,.68)}
       .small{font-size:14px;margin-top:24px;padding-top:18px;border-top:1px solid rgba(242,232,200,.09)}
@@ -1052,7 +1044,7 @@ const SIGNED_IN = `<!doctype html>
       main{width:min(440px,calc(100vw - 48px))}
       .brand{display:flex;align-items:center;gap:10px;font-weight:600;font-size:17px;margin-bottom:34px;color:#f2e8c8;text-decoration:none}
       .brand img{width:28px;height:28px;border-radius:7px}
-      .rule{width:44px;height:3px;border-radius:2px;background:#6b7cff;margin-bottom:22px}
+      .rule{width:44px;height:3px;border-radius:2px;background:#6fa6f0;margin-bottom:22px}
       h1{font-size:30px;letter-spacing:-.02em;margin:0 0 10px}
       p{margin:0;color:rgba(242,232,200,.68)}
       .small{font-size:14px;margin-top:24px;padding-top:18px;border-top:1px solid rgba(242,232,200,.09)}

@@ -7,7 +7,7 @@
 const SET = '!"#$%&()*+,-./0123456789:;<=>?@ABCDEFGHIJKLMNOPQRSTUVWXYZ[\\]^_abcdefghijklmnopqrstuvwxyz{|}~';
 const MONO = '"JetBrains Mono", ui-monospace, monospace';
 const CREAM = "242 232 200";
-const VOICE = "107 124 255";
+const VOICE = "111 166 240";
 
 /** A head and shoulders in profile, facing right, in a unit box. The mouth is at (0.765, 0.575). */
 const BUST =

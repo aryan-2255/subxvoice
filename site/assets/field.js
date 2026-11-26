@@ -13,7 +13,7 @@
 
 const MONO = '"JetBrains Mono", ui-monospace, monospace';
 const CREAM = "242 232 200";
-const VOICE = "107 124 255";
+const VOICE = "111 166 240";
 const LATIN = '!"#$%&()*+,-./0123456789:;<=>?@ABCDEFGHIJKLMNOPQRSTUVWXYZ[\\]^_abcdefghijklmnopqrstuvwxyz{|}~';
 const SCRIPTS = [
   "abcdefghijklmnopqrstuvwxyz",

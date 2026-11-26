@@ -20,7 +20,7 @@ function motionSvg() {
     d += `${i ? "L" : "M"}${x.toFixed(2)} ${(y + v).toFixed(2)} `;
   }
   const [x1, x2, ly] = MOTION.line;
-  return `<svg viewBox="0 0 100 100" aria-hidden="true"><path class="motion-wave" d="${d.trim()}" fill="none" stroke="#6b7cff" stroke-width="${MOTION.stroke}" stroke-linecap="round" stroke-linejoin="round"/><line class="motion-cursor" x1="${x1}" y1="${ly}" x2="${x2}" y2="${ly}" stroke="currentColor" stroke-width="${MOTION.stroke}" stroke-linecap="round"/></svg>`;
+  return `<svg viewBox="0 0 100 100" aria-hidden="true"><path class="motion-wave" d="${d.trim()}" fill="none" stroke="#6fa6f0" stroke-width="${MOTION.stroke}" stroke-linecap="round" stroke-linejoin="round"/><line class="motion-cursor" x1="${x1}" y1="${ly}" x2="${x2}" y2="${ly}" stroke="currentColor" stroke-width="${MOTION.stroke}" stroke-linecap="round"/></svg>`;
 }
 for (const el of $$("[data-motion]")) el.innerHTML = motionSvg();
 

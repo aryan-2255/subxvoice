@@ -1,5 +1,6 @@
 /* SUBXVoice website. The same materials as the app: a soft-black stage where the voice lives, and
-   cream paper where the words land. Ultramarine is the voice; nothing else is blue. */
+   cream paper where the words land. One clear blue is the voice; nothing else is blue, and nothing is
+   purple (the user, 2026-11-26). */
 
 @font-face {
   font-family: "Funnel Display";
@@ -27,11 +28,11 @@
   --ink: #161412;
   --ink-soft: #4a4438;
   --ink-faint: #6c6453;
-  --accent: #3046e8;
+  --accent: #1d5aae;
   --stage: #161412;
   --stage-ink: #f2e8c8;
   --stage-soft: rgb(242 232 200 / 62%);
-  --voice: #6b7cff;
+  --voice: #6fa6f0;
   --rule: rgb(22 20 18 / 12%);
   --display: "Funnel Display", system-ui, sans-serif;
   --text: "Geist", system-ui, -apple-system, sans-serif;
@@ -246,9 +247,7 @@ canvas {
   display: inline-flex;
   align-items: center;
   gap: 10px;
-  font: 500 13px/1 var(--mono);
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
+  font: 600 15px/1.2 var(--text);
   color: var(--voice);
   margin: 0 0 22px;
 }
@@ -360,9 +359,7 @@ section.paper {
   padding-block: clamp(80px, 12vw, 150px);
 }
 .kicker {
-  font: 500 13px/1 var(--mono);
-  letter-spacing: 0.05em;
-  text-transform: uppercase;
+  font: 600 15px/1.2 var(--text);
   color: var(--accent);
   margin: 0 0 18px;
 }
@@ -475,10 +472,8 @@ h3 {
   overflow: hidden;
 }
 .label {
-  font: 500 12px/1 var(--mono);
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
-  color: rgb(242 232 200 / 45%);
+  font: 500 13px/1 var(--text);
+  color: rgb(242 232 200 / 55%);
   display: flex;
   align-items: center;
   gap: 10px;
@@ -1310,22 +1305,10 @@ footer .foot-base {
 
 /* =====================================================================================
    2026-11-21: a quieter, more considered pass. The hero is only words; the voice plays in the
-   demo, where it has something to say. A few handwritten notes (Kalam, an Indian handwriting face
-   that also writes Devanagari) sit on the page like margin notes, never in the reading text.
+   demo, where it has something to say. (The handwritten margin notes of that pass were taken out
+   on 2026-11-26: they read as generated.)
    ===================================================================================== */
 
-@font-face {
-  font-family: "Kalam";
-  src: url("fonts/kalam-400.woff2") format("woff2");
-  font-weight: 400;
-  font-display: swap;
-}
-@font-face {
-  font-family: "Kalam";
-  src: url("fonts/kalam-700.woff2") format("woff2");
-  font-weight: 700;
-  font-display: swap;
-}
 :root {
   --hand: "Kalam", "Bradley Hand", "Segoe Print", cursive;
   --grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 .55 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
@@ -1350,7 +1333,6 @@ footer .foot-base {
 
 .hero {
   background:
-    radial-gradient(1100px 620px at 88% 112%, rgb(107 124 255 / 13%), transparent 62%),
     radial-gradient(800px 480px at 4% -12%, rgb(242 232 200 / 7%), transparent 60%),
     var(--stage);
 }
@@ -1376,15 +1358,12 @@ footer .foot-base {
   grid-column: 1;
   max-width: 900px;
 }
-.hero-note,
-.page-note,
-.stage-note {
-  display: inline-block;
+/* The page's name above its title, in plain small type: no handwriting, no tilt. */
+.page-note {
+  display: block;
   margin: 0 0 18px;
-  font-size: clamp(20px, 2vw, 24px);
+  font: 600 15px/1.2 var(--text);
   color: var(--voice);
-  transform: rotate(-2deg);
-  transform-origin: left center;
 }
 .hero h1 {
   font-size: clamp(58px, 9.4vw, 138px);
@@ -1560,7 +1539,6 @@ footer .foot-base {
 }
 .page-hero {
   background:
-    radial-gradient(900px 420px at 92% 120%, rgb(107 124 255 / 12%), transparent 62%),
     var(--stage);
 }
 .page-hero .wrap {
@@ -1984,7 +1962,7 @@ footer .foot-base {
 }
 .seg button[aria-pressed="true"] { background: var(--ink); color: var(--stage-ink); }
 .seg button em { font-style: normal; font-size: 12.5px; color: var(--accent); margin-left: 4px; }
-.seg button[aria-pressed="true"] em { color: #b9c1ff; }
+.seg button[aria-pressed="true"] em { color: #b7d2f7; }
 .seg button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 
 .plan-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; align-items: stretch; }
@@ -2013,7 +1991,7 @@ footer .foot-base {
 .plan-card.popular .plan-price span,
 .plan-card.popular .plan-note { color: var(--stage-soft); }
 .plan-card.popular ul { border-top-color: rgb(242 232 200 / 14%); }
-.plan-flag { position: absolute; top: -30px; right: 16px; margin: 0; color: var(--accent); font-size: 21px; transform: rotate(-3deg); }
+.plan-flag { position: absolute; top: -12px; right: 16px; margin: 0; padding: 4px 10px; border-radius: 999px; background: var(--accent); color: #fff; font: 600 12px/1.2 var(--text); }
 .plan-card.unavailable .btn { opacity: 0.55; pointer-events: none; }
 
 .pricing .fineprint.center { text-align: center; margin-top: 28px; color: var(--ink-faint); }
