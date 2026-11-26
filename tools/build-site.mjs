@@ -91,7 +91,7 @@ const ORGANIZATION = {
   "@id": `${SITE}/#organization`,
   name: "SUBXVoice",
   url: `${SITE}/`,
-  logo: `${SITE}/assets/img/favicon-192.png`,
+  logo: `${SITE}/assets/img/favicon-192.png?v=2`,
   email: "support@subxvoice.app",
 };
 
@@ -160,23 +160,24 @@ function page({ path, title, description, body, schema = [], dark = false }) {
     <script>document.documentElement.classList.add("js")</script>
     <!-- Square, filled edge to edge: search results and phones cut icons into circles or rounded
          squares, and the rounded, transparent-edged app icon showed there as a box in a white ring. -->
-    <link rel="icon" href="/favicon.ico" sizes="48x48" />
-    <link rel="icon" href="/assets/img/favicon.svg" type="image/svg+xml" />
-    <link rel="icon" href="/assets/img/favicon-192.png" type="image/png" sizes="192x192" />
-    <link rel="apple-touch-icon" href="/assets/img/favicon-180.png" />
+    <!-- ?v=2: the logo turned blue on 2026-11-26; search engines and link previews cache icons by URL. -->
+    <link rel="icon" href="/favicon.ico?v=2" sizes="48x48" />
+    <link rel="icon" href="/assets/img/favicon.svg?v=2" type="image/svg+xml" />
+    <link rel="icon" href="/assets/img/favicon-192.png?v=2" type="image/png" sizes="192x192" />
+    <link rel="apple-touch-icon" href="/assets/img/favicon-180.png?v=2" />
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content="SUBXVoice" />
     <meta property="og:title" content="${title}" />
     <meta property="og:description" content="${description}" />
     <meta property="og:url" content="${url}" />
-    <meta property="og:image" content="${SITE}/assets/img/share.png" />
+    <meta property="og:image" content="${SITE}/assets/img/share.png?v=2" />
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
     <meta property="og:image:alt" content="SUBXVoice: just talk, it writes. Voice typing for Mac and Windows." />
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:title" content="${title}" />
     <meta name="twitter:description" content="${description}" />
-    <meta name="twitter:image" content="${SITE}/assets/img/share.png" />
+    <meta name="twitter:image" content="${SITE}/assets/img/share.png?v=2" />
     <link rel="preload" href="/assets/fonts/funnel-display.woff2" as="font" type="font/woff2" crossorigin />
     <link rel="preload" href="/assets/fonts/geist.woff2" as="font" type="font/woff2" crossorigin />
     <link rel="stylesheet" href="/assets/site.css" />
@@ -978,7 +979,7 @@ function SIGNED_IN_SHELL(title, h1, body, note) {
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="robots" content="noindex, nofollow" />
     <title>${title}</title>
-    <link rel="icon" href="/favicon.ico" />
+    <link rel="icon" href="/favicon.ico?v=2" />
     <style>
       body{margin:0;min-height:100vh;display:grid;place-items:center;background:#161412;color:#f2e8c8;font:16px/1.55 -apple-system,BlinkMacSystemFont,"Segoe UI",system-ui,sans-serif}
       main{width:min(440px,calc(100vw - 48px))}
@@ -1038,7 +1039,7 @@ const SIGNED_IN = `<!doctype html>
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="robots" content="noindex, nofollow" />
     <title>Signed in - SUBXVoice</title>
-    <link rel="icon" href="/favicon.ico" />
+    <link rel="icon" href="/favicon.ico?v=2" />
     <style>
       body{margin:0;min-height:100vh;display:grid;place-items:center;background:#161412;color:#f2e8c8;font:16px/1.55 -apple-system,BlinkMacSystemFont,"Segoe UI",system-ui,sans-serif}
       main{width:min(440px,calc(100vw - 48px))}
