@@ -103,7 +103,7 @@ const APP = {
     "Voice typing for Mac and Windows. Hold a key, speak in any of 60 languages, and clean, ready-to-send text appears at your cursor in any app.",
   applicationCategory: "BusinessApplication",
   applicationSubCategory: "Dictation and voice typing",
-  operatingSystem: "macOS 13 or later, Windows 10, Windows 11",
+  operatingSystem: "macOS 14 or later, Windows 10, Windows 11",
   url: `${SITE}/`,
   downloadUrl: [MAC_DMG, WIN_EXE],
   offers: { "@type": "Offer", price: "0", priceCurrency: "USD", description: "Free to start" },
@@ -244,7 +244,7 @@ const HOME_FAQ = [
   ],
   [
     "What do I need to run it?",
-    "A Mac with macOS 13 or later (Apple silicon or Intel), or a PC with Windows 10 or 11, a microphone and an internet connection.",
+    "A Mac with macOS 14 or later (Apple silicon or Intel), or a PC with Windows 10 or 11, a microphone and an internet connection.",
   ],
   [
     "Why does my Mac warn me the first time I open it?",
@@ -279,7 +279,7 @@ const home = page({
             <div class="cta-row">
               ${downloads()}
             </div>
-            <p class="fineprint">Free to start. macOS 13 or later, Windows 10 and 11. <a href="/download/">Install guide</a></p>
+            <p class="fineprint">Free to start. macOS 14 or later, Windows 10 and 11. <a href="/download/">Install guide</a></p>
           </div>
         </div>
         <span class="scrollcue" aria-hidden="true"></span>
@@ -497,7 +497,7 @@ const download = page({
   path: "/download/",
   title: "Download SUBXVoice for Mac and Windows",
   description:
-    "Download SUBXVoice, voice typing for Mac (macOS 13 or later) and Windows 10 and 11, with a step-by-step guide to installing and opening it the first time.",
+    "Download SUBXVoice, voice typing for Mac (macOS 14 or later) and Windows 10 and 11, with a step-by-step guide to installing and opening it the first time.",
   schema: [crumbs([["/download/", "Download"]]), APP],
   body: `${pageHero({
     eyebrow: "Download",
@@ -508,7 +508,7 @@ const download = page({
         <div class="wrap install">
           <article class="install-card" id="mac">
             <h2>${APPLE}Mac</h2>
-            <p class="req">macOS 13 or later · Apple silicon or Intel</p>
+            <p class="req">macOS 14 or later · Apple silicon or Intel</p>
             ${macButton("cream", MAC_DMG)}
             <ol>
               <li>Open <b>SUBXVoice-mac.dmg</b> and drag SUBXVoice into <b>Applications</b>.</li>
@@ -534,7 +534,7 @@ const download = page({
       <section class="paper tight" style="padding-top: 0">
         <div class="wrap grid3">
           <div class="reveal"><h2 style="font-size: 26px">Why the warning?</h2><p>Computers recognise an app's maker by a certificate from Apple or Microsoft. This early version of SUBXVoice doesn't carry one yet, so your computer asks you to confirm it once. Nothing else is different.</p></div>
-          <div class="reveal"><h2 style="font-size: 26px">What you need</h2><p>A Mac with macOS 13 or later, or a PC with Windows 10 or 11; a microphone (the built-in one works, a headset works best); and an internet connection while you dictate.</p></div>
+          <div class="reveal"><h2 style="font-size: 26px">What you need</h2><p>A Mac with macOS 14 or later, or a PC with Windows 10 or 11; a microphone (the built-in one works, a headset works best); and an internet connection while you dictate.</p></div>
           <div class="reveal"><h2 style="font-size: 26px">Staying up to date</h2><p>SUBXVoice checks for new versions by itself and tells you in Settings when one is out. Your account, languages and dictionary carry over.</p></div>
         </div>
       </section>`,
@@ -543,7 +543,7 @@ const download = page({
 // ---- Mac and Windows -------------------------------------------------------------------------
 
 const MAC_FAQ = [
-  ["Which Macs does it run on?", "Any Mac with macOS 13 Ventura or later, with Apple silicon (M1 and newer) or an Intel processor."],
+  ["Which Macs does it run on?", "Any Mac with macOS 14 Sonoma or later, with Apple silicon (M1 and newer) or an Intel processor."],
   ["Which key do I hold?", "fn by default. You can choose another in Settings, and double-tap it to dictate hands-free."],
   [
     "Why does it ask for Accessibility and Input Monitoring?",
@@ -556,10 +556,10 @@ const mac = page({
   path: "/mac/",
   title: "Voice Typing for Mac: Dictation in Any App | SUBXVoice",
   description:
-    "Voice typing for Mac that writes like you: hold fn, speak in any of 60 languages, and clean text appears in any app. For macOS 13+, Apple silicon and Intel.",
+    "Voice typing for Mac that writes like you: hold fn, speak in any of 60 languages, and clean text appears in any app. For macOS 14+, Apple silicon and Intel.",
   schema: [
     crumbs([["/mac/", "SUBXVoice for Mac"]]),
-    { ...APP, "@id": `${SITE}/mac/#app`, operatingSystem: "macOS 13 or later", downloadUrl: MAC_DMG },
+    { ...APP, "@id": `${SITE}/mac/#app`, operatingSystem: "macOS 14 or later", downloadUrl: MAC_DMG },
     faqSchema(MAC_FAQ),
   ],
   body: `${pageHero({
@@ -1114,7 +1114,7 @@ writeFileSync(
 - 60 languages, more than one in the same sentence. Hinglish: Hindi and English written in English letters.
 - Learns names and words from your corrections; a writing style for each kind of app.
 - Recordings and history stay on the user's computer; the server does not keep what was said.
-- Mac: macOS 13 or later, Apple silicon or Intel. Windows: Windows 10 and 11.
+- Mac: macOS 14 or later, Apple silicon or Intel. Windows: Windows 10 and 11.
 
 ## Pages
 
