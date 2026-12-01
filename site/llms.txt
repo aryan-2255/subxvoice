@@ -6,7 +6,8 @@
 - Removes fillers, repeats and false starts; adds punctuation and lists; keeps your last change of mind.
 - 60 languages, more than one in the same sentence. Hinglish: Hindi and English written in English letters.
 - Learns names and words from your corrections; a writing style for each kind of app.
-- Recordings and history stay on the user's computer; the server does not keep what was said.
+- On Mac (macOS 15+ for notes): meeting notes of any call with no bot joining (who said what, decisions, next steps, in English, shaped by the kind of meeting), questions answered about a meeting, What did I miss? while it runs, export to PDF, Word or Markdown; a day view of Google and Mac calendars with meetings found in Gmail and a running-late note; snippets; a teleprompter by the camera.
+- Recordings, history and meeting notes stay on the user's computer; the server does not keep what was said.
 - Mac: macOS 14 or later, Apple silicon or Intel. Windows: Windows 10 and 11.
 
 ## Pages

@@ -430,6 +430,7 @@ const home = page({
               <p>Choose how it writes for work, for email and for friends. The same words, in the right voice.</p>
             </article>
           </div>
+          <p class="sub reveal">On a Mac it also takes notes of your meetings with no bot joining, keeps your day in order and rolls a teleprompter by your camera. <a href="/mac/">See the Mac app</a></p>
         </div>
       </section>
 
@@ -550,6 +551,10 @@ const MAC_FAQ = [
     "Accessibility lets SUBXVoice type the text into the app you're using; Input Monitoring lets it notice the key you hold. It does not read what you type.",
   ],
   ["Can I use my AirPods or iPhone as the microphone?", "Yes. Pick any microphone in Settings, with a live level so you can see it hears you."],
+  [
+    "Does it take meeting notes?",
+    "Yes, on macOS 15 or later. In Zoom, Meet, Teams, WhatsApp or any other call, SUBXVoice records on your Mac, with no bot joining, and writes up who said what, the decisions and the next steps, in English. You can ask questions about the meeting afterwards and export the notes as a PDF, a Word file or Markdown.",
+  ],
 ];
 
 const mac = page({
@@ -581,6 +586,21 @@ const mac = page({
           <div class="reveal"><h3>Learns your words</h3><p>Correct a name once after it's typed, and it's spelled your way from then on.</p></div>
           <div class="reveal"><h3>Private by design</h3><p>Recordings and history stay on your Mac. Your voice is written down, not stored.</p></div>
         </div>
+      </section>
+      <section class="paper tight" style="padding-top: 0">
+        <div class="wrap">
+          <p class="kicker reveal">Beyond typing</p>
+          <h2 class="reveal" style="margin-bottom: 44px">Your meetings and your day, too</h2>
+        </div>
+        <div class="wrap grid3">
+          <div class="reveal"><h3>Meeting notes, no bot</h3><p>In Zoom, Meet, Teams, WhatsApp or any call, it records on your Mac and writes up who said what, what was decided and what comes next.</p></div>
+          <div class="reveal"><h3>Ask your meeting</h3><p>Ask what was decided or what you have to do, and get the answer from what was said. Missed a bit? Tap What did I miss? while it runs.</p></div>
+          <div class="reveal"><h3>Notes that fit the meeting</h3><p>An interview, a stand-up, a client call or a class: the notes take its shape. Export them as a PDF, a Word file or Markdown for Notion.</p></div>
+          <div class="reveal"><h3>Your day in one place</h3><p>Your Google and Mac calendars together, meetings found in your email, a reminder with Join, and one tap to tell everyone you're running late.</p></div>
+          <div class="reveal"><h3>Snippets</h3><p>Say "my address" or any phrase you choose, and the whole text you saved for it goes in.</p></div>
+          <div class="reveal"><h3>A teleprompter by the camera</h3><p>Your script rolls just under the camera as you speak, so you read while looking at the lens, and it stays out of screen sharing.</p></div>
+        </div>
+        <div class="wrap"><p class="sub reveal">Meeting notes need macOS 15 or later.</p></div>
       </section>
       <section class="paper tight" style="padding-top: 0">
         <div class="wrap">
@@ -1210,7 +1230,8 @@ writeFileSync(
 - Removes fillers, repeats and false starts; adds punctuation and lists; keeps your last change of mind.
 - 60 languages, more than one in the same sentence. Hinglish: Hindi and English written in English letters.
 - Learns names and words from your corrections; a writing style for each kind of app.
-- Recordings and history stay on the user's computer; the server does not keep what was said.
+- On Mac (macOS 15+ for notes): meeting notes of any call with no bot joining (who said what, decisions, next steps, in English, shaped by the kind of meeting), questions answered about a meeting, What did I miss? while it runs, export to PDF, Word or Markdown; a day view of Google and Mac calendars with meetings found in Gmail and a running-late note; snippets; a teleprompter by the camera.
+- Recordings, history and meeting notes stay on the user's computer; the server does not keep what was said.
 - Mac: macOS 14 or later, Apple silicon or Intel. Windows: Windows 10 and 11.
 
 ## Pages
