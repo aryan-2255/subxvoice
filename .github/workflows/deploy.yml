@@ -1,6 +1,8 @@
-# Every push to main puts site/ live at https://subxvoice.app (AWS Amplify, app d2kd71aay7tgfd, Mumbai).
+# Every push to main puts site/ live at https://subxvoice.app: S3 bucket subxvoice-website-328671891033
+# behind CloudFront E1K2W9Y68WBL23, in AWS account 328671891033 (moved off Amplify on 2026-12-06:
+# bot traffic billed as Amplify compute cost ~$27 a month; CloudFront's free tier covers it).
 # No keys are stored: GitHub proves it is this repo's main branch (OIDC) and AWS lets it assume
-# subxvoice-website-deploy, which can only deploy to this one Amplify app.
+# subxvoice-website-deploy, which can only write this bucket and refresh this distribution.
 name: Deploy
 
 on:
@@ -18,7 +20,8 @@ concurrency:
 
 env:
   AWS_REGION: ap-south-1
-  APP_ID: d2kd71aay7tgfd
+  BUCKET: subxvoice-website-328671891033
+  DISTRIBUTION: E1K2W9Y68WBL23
 
 jobs:
   deploy:
@@ -28,23 +31,13 @@ jobs:
 
       - uses: aws-actions/configure-aws-credentials@v4
         with:
-          role-to-assume: arn:aws:iam::291911888119:role/subxvoice-website-deploy
+          role-to-assume: arn:aws:iam::328671891033:role/subxvoice-website-deploy
           aws-region: ${{ env.AWS_REGION }}
 
-      - name: Pack the site
-        run: cd site && zip -qr ../site.zip . -x '*.DS_Store'
+      - name: Upload
+        run: aws s3 sync site "s3://$BUCKET" --delete --exclude '*.DS_Store' --only-show-errors
 
-      - name: Upload and publish
+      - name: Refresh the cache
         run: |
-          read -r JOB URL < <(aws amplify create-deployment --app-id "$APP_ID" --branch-name main \
-            --query '[jobId,zipUploadUrl]' --output text)
-          curl -fsS -X PUT -H "Content-Type: application/zip" --data-binary @site.zip "$URL"
-          aws amplify start-deployment --app-id "$APP_ID" --branch-name main --job-id "$JOB" >/dev/null
-          for _ in $(seq 1 60); do
-            STATUS=$(aws amplify get-job --app-id "$APP_ID" --branch-name main --job-id "$JOB" \
-              --query job.summary.status --output text)
-            echo "$STATUS"
-            case "$STATUS" in SUCCEED) exit 0 ;; FAILED|CANCELLED) exit 1 ;; esac
-            sleep 5
-          done
-          exit 1
+          ID=$(aws cloudfront create-invalidation --distribution-id "$DISTRIBUTION" --paths '/*' --query Invalidation.Id --output text)
+          aws cloudfront wait invalidation-completed --distribution-id "$DISTRIBUTION" --id "$ID"
