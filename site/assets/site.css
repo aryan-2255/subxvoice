@@ -2018,3 +2018,29 @@ html.js .pricing:not(.priced) [data-zero],
 html.js .pricing:not(.priced) [data-currency-note] { visibility: hidden; }
 .foot-credit { margin-left: auto; font-size: 12px; opacity: 0.7; }
 .foot-credit a { color: inherit; }
+
+
+
+/* The pill in every page's top band, as in the app: letters of many scripts light with the voice,
+   the words come, five letters sweep while it writes, then it's done. */
+.mini-pill { position: absolute; z-index: 3; right: max(var(--gutter), calc((100% - var(--max)) / 2)); top: 50%; transform: translateY(-10%);
+  display: flex; align-items: center; gap: 14px; height: 56px; padding: 0 22px; border-radius: 0 0 22px 22px; background: #000;
+  box-shadow: 0 0 0 1px rgb(242 232 200 / 6%), 0 26px 50px -26px #000, 0 0 30px -18px rgb(111 166 240 / 35%); }
+.mini-pill::before { content: ""; position: absolute; left: 50%; top: -10px; width: 46%; height: 11px; transform: translateX(-50%); background: #000; }
+.mp-glyphs { display: grid; grid-template-columns: repeat(14, 10px); grid-template-rows: repeat(3, 10px); font: 9px/10px var(--mono); text-align: center; }
+.mp-glyphs i { font-style: normal; color: rgb(242 232 200 / 14%); }
+.mp-glyphs i.lit { color: #7ea9e3; }
+.mp-glyphs i.half { color: rgb(126 169 227 / 50%); }
+.mp-live { font: 500 15px/1 var(--text); color: var(--stage-ink); white-space: nowrap; }
+.mp-sweep, .mp-ok { display: none; }
+.mp-sweep { gap: 7px; font: 16px/1 var(--mono); }
+.mp-sweep i { font-style: normal; color: rgb(242 232 200 / 22%); }
+.mp-sweep i.on { color: #7ea9e3; }
+.mp-ok { font: 500 15px/1 var(--text); color: #8fd19e; }
+.mp-ok::before { content: "✓ "; }
+.mini-pill.writing .mp-glyphs, .mini-pill.writing .mp-live, .mini-pill.done .mp-glyphs, .mini-pill.done .mp-live { display: none; }
+.mini-pill.writing .mp-sweep { display: flex; }
+.mini-pill.done .mp-ok { display: inline; }
+@media (max-width: 960px) { .mini-pill { display: none; } }
+
+.mini-pill { min-width: 300px; justify-content: center; }

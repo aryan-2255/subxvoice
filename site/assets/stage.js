@@ -23,7 +23,7 @@ function layout(canvas, ctx) {
   const box = canvas.getBoundingClientRect();
   const width = Math.max(1, box.width);
   const height = Math.max(1, box.height);
-  const k = Math.min(window.devicePixelRatio || 1, 2);
+  const k = Math.min(window.devicePixelRatio || 1, 1.5);
   canvas.width = Math.round(width * k);
   canvas.height = Math.round(height * k);
   ctx.setTransform(k, 0, 0, k, 0, 0);
@@ -148,7 +148,7 @@ export function startStage(canvas) {
   };
 
   const tick = (now) => {
-    if (visible && now - last >= 33) {
+    if (visible && now - last >= 40) {
       last = now;
       draw(now);
     }

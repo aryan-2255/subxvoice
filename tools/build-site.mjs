@@ -8,6 +8,8 @@ import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
+/** This build's stamp, on every style and script link, so browsers fetch the new ones. */
+const BUILD = Date.now().toString(36);
 const SITE = "https://subxvoice.app";
 const MAC_DMG = "https://github.com/aryan-2255/subxvoice-releases/releases/latest/download/SUBXVoice-mac.dmg";
 const WIN_EXE =
@@ -33,6 +35,7 @@ const downloads = () => `<div class="ctas" data-downloads>${macButton()}${winBut
 
 const NAV = [
   ["/#how", "How it works"],
+  ["/#buddy", "Buddy"],
   ["/languages/", "Languages"],
   ["/pricing/", "Pricing"],
   ["/#faq", "FAQ"],
@@ -65,7 +68,7 @@ function footer() {
             <img src="/assets/img/subx-icon.svg" alt="" width="26" height="26" />
             <span>SUB<b>XVoice</b></span>
           </a>
-          <p>Voice typing for Mac and Windows. Talk, and it's written.</p>
+          <p>Voice typing and an assistant for your day. You speak, it gets done.</p>
         </div>
         ${col("Product", [
           ["/mac/", "SUBXVoice for Mac"],
@@ -144,7 +147,7 @@ const faqList = (items) =>
     .map(([q, a]) => `<details class="reveal"><summary>${q}</summary><p>${a}</p></details>`)
     .join("\n")}</div>`;
 
-function page({ path, title, description, body, schema = [], dark = false }) {
+function page({ path, title, description, body, schema = [], dark = false, head = "" }) {
   const url = `${SITE}${path}`;
   const graph = { "@context": "https://schema.org", "@graph": [ORGANIZATION, ...schema] };
   return `<!doctype html>
@@ -180,8 +183,9 @@ function page({ path, title, description, body, schema = [], dark = false }) {
     <meta name="twitter:image" content="${SITE}/assets/img/share.png?v=2" />
     <link rel="preload" href="/assets/fonts/funnel-display.woff2" as="font" type="font/woff2" crossorigin />
     <link rel="preload" href="/assets/fonts/geist.woff2" as="font" type="font/woff2" crossorigin />
-    <link rel="stylesheet" href="/assets/site.css" />
-    <script type="module" src="/assets/site.js"></script>
+    <link rel="stylesheet" href="/assets/site.css?v=${BUILD}" />
+    <script type="module" src="/assets/site.js?v=${BUILD}"></script>
+    ${head}
     <script type="application/ld+json">${JSON.stringify(graph)}</script>
   </head>
   <body${dark ? ' class="legal"' : ""}>
@@ -197,8 +201,22 @@ ${body}
 }
 
 /** The dark band at the top of every page but the home page: quiet, its name in small type above. */
-const pageHero = ({ eyebrow, h1, lede, ctas = "" }) => `      <section class="page-hero">
+/** The pill as it is in the app, saying one line after another: the same on every page. */
+const SCRIPTS = ["abcdefghijklmnopqrstuvwxyz", "कखगघचछजझटठडढतथदधनपफबभमयरलवशसह", "ابتثجحخدذرزسشصضطظعغفقكلمنهوي", "你我他她们的是在有不了人这中大为上个国说话"];
+const miniPill = (phrases) => {
+  let grid = "";
+  for (let row = 0; row < 3; row++)
+    for (let c = 0; c < 14; c++) {
+      const set = [...SCRIPTS[Math.floor(c / 4) % 4]];
+      grid += `<i>${set[(c * 5 + row * 3) % set.length]}</i>`;
+    }
+  const data = JSON.stringify(phrases).replaceAll("'", "&#39;");
+  return `<div class="mini-pill" data-minipill='${data}' aria-hidden="true"><div class="mp-glyphs">${grid}</div><span class="mp-live"></span><span class="mp-sweep"><i>अ</i><i>A</i><i>文</i><i>ع</i><i>ক</i></span><span class="mp-ok">Done</span></div>`;
+};
+
+const pageHero = ({ eyebrow, h1, lede, ctas = "", phrases }) => `      <section class="page-hero">
         <canvas data-field="drift" aria-hidden="true"></canvas>
+        ${phrases ? miniPill(phrases) : ""}
         <div class="wrap">
           <p class="page-note">${eyebrow.charAt(0).toUpperCase()}${eyebrow.slice(1)}</p>
           <h1>${h1}</h1>
@@ -212,7 +230,27 @@ const pageHero = ({ eyebrow, h1, lede, ctas = "" }) => `      <section class="pa
 const HOME_FAQ = [
   [
     "What is SUBXVoice?",
-    "A voice typing app for Mac and Windows. Hold one key and speak; when you let go, your words appear as clean, ready-to-send text wherever your cursor is, in any app.",
+    "Voice typing and an assistant in one app. Hold one key and speak: your words appear as clean, ready-to-send text wherever your cursor is, in any app. Hold the other key and Buddy gets things done for you: mail, calendar, the apps you connect and what's on your screen.",
+  ],
+  [
+    "What can Buddy do?",
+    "Read and sum up your mail, write and send replies, book and move meetings, work in Slack, Jira, Notion, Linear and the other apps you connect, rewrite text you select, and explain what's on your screen while drawing on it. You can ask for a few steps in one sentence.",
+  ],
+  [
+    "Does Buddy send anything without asking?",
+    "No. Anything that reaches other people, like a mail, a message or an invite, is shown to you first, open to change, and goes only when you say yes.",
+  ],
+  [
+    "Which keys does it use?",
+    "Two, and you choose both in Settings. Hold the first to write: speak, let go, and it's typed at your cursor; double-tap it to keep talking hands-free. Hold the second to ask Buddy for what you want done.",
+  ],
+  [
+    "Which apps can Buddy work in?",
+    "Your mail and calendar, and the apps you connect on the Connectors page: Slack, Jira, Notion, Linear, GitHub and many more. It can also read and explain what's on your screen, find and convert your files, and open pages in your browser.",
+  ],
+  [
+    "Can Buddy do things on a schedule?",
+    "Yes. Ask for a routine, like \"every morning at 9, tell me my meetings\", and Buddy runs it on its own and sends you the result. Bigger jobs can run in the background while you keep working.",
   ],
   [
     "Which apps does it work in?",
@@ -232,7 +270,7 @@ const HOME_FAQ = [
   ],
   [
     "Does it work when it is noisy around me?",
-    "On a Mac, SUBXVoice runs your microphone through the Mac's own voice processing, the cleanup calls use, so background noise and people talking nearby are left out. A headset or earbud microphone helps most of all.",
+    "Yes. Where your computer has the voice processing calls use, SUBXVoice runs your microphone through it, so background noise and people talking nearby are left out. A headset or earbud microphone helps most of all.",
   ],
   [
     "Are my recordings stored?",
@@ -244,24 +282,25 @@ const HOME_FAQ = [
   ],
   [
     "What do I need to run it?",
-    "A Mac with macOS 14 or later (Apple silicon or Intel), or a PC with Windows 10 or 11, a microphone and an internet connection.",
+    'A computer with a microphone (the built-in one works) and an internet connection. <a href="/download/">The download page</a> lists the versions it runs on.',
   ],
   [
-    "Why does my Mac warn me the first time I open it?",
-    'This early version is not yet signed by Apple, so macOS asks you to confirm it once: open System Settings, then Privacy &amp; Security, and click Open Anyway. <a href="/download/#mac">Step-by-step install guide</a>.',
+    "Why does my computer warn me the first time I open it?",
+    'This early version is not yet signed, so your computer asks you to confirm it once. It takes a couple of clicks: <a href="/download/">step-by-step install guide</a>.',
   ],
 ];
 
 const home = page({
   path: "/",
-  title: "SUBXVoice: Voice Typing &amp; Dictation for Mac and Windows",
+  title: "SUBXVoice: Voice Typing and an Assistant That Gets Work Done",
   description:
-    "Hold a key and speak. SUBXVoice turns your voice into clean, ready-to-send text in any app on Mac or Windows, in 60 languages including Hinglish. Free to start.",
+    "Hold a key and speak: clean text in any app, in 60 languages. Hold the other and Buddy handles your mail, calendar, Slack, Jira, Notion and 900+ more apps. Free to start.",
   schema: [
     { "@type": "WebSite", "@id": `${SITE}/#website`, name: "SUBXVoice", url: `${SITE}/`, publisher: { "@id": `${SITE}/#organization` } },
     APP,
     faqSchema(HOME_FAQ),
   ],
+  head: `<link rel="stylesheet" href="/assets/home.css?v=${BUILD}" />\n    <script type="module" src="/assets/home.js?v=${BUILD}"></script>`,
   body: `      <!-- The stage: the same character field as the app's launch and sign-in screens. A person
            speaks on the left; the rings of their voice travel to the words on the right. -->
       <section class="hero" aria-labelledby="hero-title">
@@ -273,223 +312,196 @@ const home = page({
               <span class="typed">It writes.</span><span class="caret" aria-hidden="true"></span>
             </h1>
             <p class="lede">
-              Hold one key and speak, in any of 60 languages. SUBXVoice turns it into clean, ready-to-send
-              text, right where your cursor is, in any app.
+              Hold one key and speak, in any of 60 languages: clean, ready-to-send text lands right where
+              your cursor is. Hold the other and Buddy gets it done, in your mail, your calendar and 900+ apps.
             </p>
-            <div class="cta-row">
-              ${downloads()}
-            </div>
-            <p class="fineprint">Free to start. macOS 14 or later, Windows 10 and 11. <a href="/download/">Install guide</a></p>
+            <div class="cta-row"><a class="btn cream" href="/download/">Download free</a></div>
+            <p class="fineprint">Free to start. <a href="/download/">Install guide</a></p>
           </div>
         </div>
         <span class="scrollcue" aria-hidden="true"></span>
       </section>
 
-      <!-- How: three steps, so nobody has to guess what this is. -->
-      <section class="paper" id="how" aria-labelledby="steps-title">
+      <!-- Two ways to use your voice, set as type: no boxes. -->
+      <section class="a-two" id="how" aria-labelledby="two-title">
         <div class="wrap">
-          <p class="kicker reveal">How it works</p>
-          <h2 id="steps-title" class="reveal">One key. No new habits.</h2>
-          <div class="steps">
-            <div class="step reveal">
-              <span class="key" aria-hidden="true">fn</span>
-              <h3>Hold the key</h3>
-              <p>fn on a Mac, or a key you choose. Double-tap it to keep talking hands-free.</p>
+          <h2 id="two-title" class="reveal">One voice.<br />Two things it can do.</h2>
+          <div class="a-cols">
+            <div class="a-col">
+              <p class="a-label reveal"><i class="a-key">key one</i> Hold it and speak</p>
+              <h3 class="reveal">It writes.</h3>
+              <div class="v-demo" data-writes aria-hidden="true">
+                <p class="v-said"><span class="f">um so</span> let's meet at, <span class="f">uh,</span> <span class="f">four, no,</span> five</p>
+                <p class="v-out">Let's meet at five.</p>
+              </div>
+              <ul class="a-list">
+              <li class="reveal"><b>Any app</b><span>Mail, chat, docs, code, the browser. If there's a cursor, it works.</span></li>
+              <li class="reveal"><b>60 languages</b><span>Switch in the middle of a sentence; nothing is translated.</span></li>
+              <li class="reveal"><b>What you meant</b><span>Ums, repeats and false starts gone; punctuation and lists in.</span></li>
+              <li class="reveal"><b>Your words</b><span>Names and terms learned from your fixes, spelled your way.</span></li>
+              <li class="reveal"><b>Your tone</b><span>One style for work, one for mail, one for friends.</span></li>
+              <li class="reveal"><b>Say "send"</b><span>It types the message and presses Enter.</span></li>
+              </ul>
             </div>
-            <div class="step reveal">
-              <span class="key" aria-hidden="true" style="animation-delay: 0.4s">🎙</span>
-              <h3>Say it</h3>
-              <p>Talk as you would to a person. Pause, restart, change your mind, switch language.</p>
-            </div>
-            <div class="step reveal">
-              <span class="key" aria-hidden="true" style="animation-delay: 0.8s">⏎</span>
-              <h3>Let go</h3>
-              <p>Your words land at your cursor a moment later, cleaned up and punctuated.</p>
+            <div class="a-col" id="buddy">
+              <p class="a-label reveal"><i class="a-key blue">key two</i> Hold it and ask Buddy</p>
+              <h3 class="reveal blue">It does.</h3>
+              <div class="v-demo do" data-does aria-hidden="true">
+                <p class="v-said">move standup to eleven and tell the team</p>
+                <ul class="v-steps"><li><img src="/assets/img/apps/googlecalendar.svg" alt="" width="18" height="18" />Standup moved to 11:00</li><li><img src="/assets/img/apps/slack.svg" alt="" width="18" height="18" />Team told in #standup</li></ul>
+              </div>
+              <ul class="a-list">
+              <li class="reveal"><b>Your inbox</b><span>Reads it, sums it up, writes back the way you write.</span></li>
+              <li class="reveal"><b>Your calendar</b><span>Finds a free hour, books it, moves it, tells the others.</span></li>
+              <li class="reveal"><b>Your apps</b><span>Slack, Jira, Notion, Linear and more, connected once.</span></li>
+              <li class="reveal"><b>Your screen</b><span>Explains what you're looking at and draws on it as it talks.</span></li>
+              <li class="reveal"><b>Text you select</b><span>Rewritten in place, in under a second.</span></li>
+              <li class="reveal"><b>A few steps at once</b><span>Find the mail, reply, add the date. One sentence.</span></li>
+              </ul>
+              <p class="a-small reveal">Anything that reaches other people waits for your yes, open to change.</p>
             </div>
           </div>
         </div>
       </section>
 
-      <!-- Said, then written: behind it, speech as a waveform of characters, flowing toward the words. -->
-      <section class="voice-stage" aria-labelledby="demo-title">
-        <canvas data-field="wave" aria-hidden="true"></canvas>
+      <!-- A day, spoken: the receipt prints what got done and the steps you never took. -->
+      <!-- Wherever you work: the pill as it is in the app. The voice lights letters of many scripts,
+           the words come, the five letters sweep while it writes, and it lands in one app after another. -->
+      <section class="p-band" aria-labelledby="apps-title">
         <div class="wrap">
-          <h2 id="demo-title" class="reveal">Say it the way you think it. Read it the way you meant it.</h2>
-          <p class="sub reveal">
-            People change their minds, repeat themselves and trail off. SUBXVoice writes down what you
-            meant, ready to send.
-          </p>
-          <div class="demo reveal">
-            <div class="tabs" role="tablist" aria-label="Examples">
-              <button class="tab" role="tab" aria-selected="true">Changed your mind</button>
-              <button class="tab" role="tab" aria-selected="false">Ums and repeats</button>
-              <button class="tab" role="tab" aria-selected="false">Lists</button>
-              <button class="tab" role="tab" aria-selected="false">An email</button>
+          <h2 id="apps-title" class="reveal">Wherever you work.</h2>
+          <p class="sub reveal">Your words go into every app with a cursor. Buddy works in more than 900 apps you connect. The pill shows it happening, as it does on your screen.</p>
+          <div class="p-stage" data-pillstage aria-hidden="true">
+            <div class="p-pill">
+              <div class="p-glyphs" data-glyphs><i>a</i><i>f</i><i>k</i><i>p</i><i>भ</i><i>व</i><i>ख</i><i>ज</i><i>ش</i><i>ع</i><i>ل</i><i>ي</i><i>国</i><i>他</i><i>d</i><i>i</i><i>n</i><i>s</i><i>र</i><i>ह</i><i>च</i><i>ठ</i><i>ط</i><i>ق</i><i>ه</i><i>ت</i><i>你</i><i>的</i><i>g</i><i>l</i><i>q</i><i>v</i><i>श</i><i>ग</i><i>झ</i><i>त</i><i>غ</i><i>م</i><i>ا</i><i>ح</i><i>她</i><i>有</i></div>
+              <div class="p-live" data-live></div>
+              <div class="p-sweep" data-sweep><i>अ</i><i>A</i><i>文</i><i>ع</i><i>ক</i></div>
+              <div class="p-ok" data-ok></div>
             </div>
-            <div class="screen" role="tabpanel" aria-live="polite">
-              <div class="label">
-                <span>You said</span>
-                <span class="wave" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span>
-              </div>
-              <p class="said"></p>
-              <div>
-                <div class="label"><span>Typed for you</span> <span class="working" data-motion></span></div>
-                <p class="written" style="margin-top: 16px"></p>
-              </div>
+            <div class="p-dest" data-dest>
+              <p class="p-app"><img data-icon src="/assets/img/apps/gmail.svg" alt="" width="30" height="30" /><span data-appname>Gmail</span><small data-kind>typed</small></p>
+              <p class="p-text" data-text></p>
+            </div>
+          </div>
+        </div>
+        <div class="p-strip" aria-hidden="true"><div><img src="/assets/img/apps/gmail.svg" alt="" loading="lazy" width="34" height="34" /><img src="/assets/img/apps/googlecalendar.svg" alt="" loading="lazy" width="34" height="34" /><img src="/assets/img/apps/slack.svg" alt="" loading="lazy" width="34" height="34" /><img src="/assets/img/apps/notion.svg" alt="" loading="lazy" width="34" height="34" /><img src="/assets/img/apps/jira.svg" alt="" loading="lazy" width="34" height="34" /><img src="/assets/img/apps/linear.svg" alt="" loading="lazy" width="34" height="34" /><img src="/assets/img/apps/github.svg" alt="" loading="lazy" width="34" height="34" /><img src="/assets/img/apps/outlook.svg" alt="" loading="lazy" width="34" height="34" /><img src="/assets/img/apps/googledrive.svg" alt="" loading="lazy" width="34" height="34" /><img src="/assets/img/apps/googledocs.svg" alt="" loading="lazy" width="34" height="34" /><img src="/assets/img/apps/googlesheets.svg" alt="" loading="lazy" width="34" height="34" /><img src="/assets/img/apps/microsoft_teams.svg" alt="" loading="lazy" width="34" height="34" /><img src="/assets/img/apps/trello.svg" alt="" loading="lazy" width="34" height="34" /><img src="/assets/img/apps/asana.svg" alt="" loading="lazy" width="34" height="34" /><img src="/assets/img/apps/clickup.svg" alt="" loading="lazy" width="34" height="34" /><img src="/assets/img/apps/monday.svg" alt="" loading="lazy" width="34" height="34" /><img src="/assets/img/apps/hubspot.svg" alt="" loading="lazy" width="34" height="34" /><img src="/assets/img/apps/salesforce.svg" alt="" loading="lazy" width="34" height="34" /><img src="/assets/img/apps/zendesk.svg" alt="" loading="lazy" width="34" height="34" /><img src="/assets/img/apps/intercom.svg" alt="" loading="lazy" width="34" height="34" /><img src="/assets/img/apps/airtable.svg" alt="" loading="lazy" width="34" height="34" /><img src="/assets/img/apps/dropbox.svg" alt="" loading="lazy" width="34" height="34" /><img src="/assets/img/apps/box.svg" alt="" loading="lazy" width="34" height="34" /><img src="/assets/img/apps/figma.svg" alt="" loading="lazy" width="34" height="34" /><img src="/assets/img/apps/miro.svg" alt="" loading="lazy" width="34" height="34" /><img src="/assets/img/apps/canva.svg" alt="" loading="lazy" width="34" height="34" /><img src="/assets/img/apps/calendly.svg" alt="" loading="lazy" width="34" height="34" /><img src="/assets/img/apps/todoist.svg" alt="" loading="lazy" width="34" height="34" /><img src="/assets/img/apps/shopify.svg" alt="" loading="lazy" width="34" height="34" /><img src="/assets/img/apps/stripe.svg" alt="" loading="lazy" width="34" height="34" /><img src="/assets/img/apps/zoom.svg" alt="" loading="lazy" width="34" height="34" /><img src="/assets/img/apps/discord.svg" alt="" loading="lazy" width="34" height="34" /><img src="/assets/img/apps/whatsapp.svg" alt="" loading="lazy" width="34" height="34" /><img src="/assets/img/apps/linkedin.svg" alt="" loading="lazy" width="34" height="34" /><img src="/assets/img/apps/twitter.svg" alt="" loading="lazy" width="34" height="34" /><img src="/assets/img/apps/youtube.svg" alt="" loading="lazy" width="34" height="34" /><img src="/assets/img/apps/bitbucket.svg" alt="" loading="lazy" width="34" height="34" /><img src="/assets/img/apps/gitlab.svg" alt="" loading="lazy" width="34" height="34" /><img src="/assets/img/apps/sentry.svg" alt="" loading="lazy" width="34" height="34" /><img src="/assets/img/apps/pagerduty.svg" alt="" loading="lazy" width="34" height="34" /><img src="/assets/img/apps/xero.svg" alt="" loading="lazy" width="34" height="34" /><img src="/assets/img/apps/mailchimp.svg" alt="" loading="lazy" width="34" height="34" /><img src="/assets/img/apps/docusign.svg" alt="" loading="lazy" width="34" height="34" /><img src="/assets/img/apps/one_drive.svg" alt="" loading="lazy" width="34" height="34" /><img src="/assets/img/apps/excel.svg" alt="" loading="lazy" width="34" height="34" /><img src="/assets/img/apps/googleslides.svg" alt="" loading="lazy" width="34" height="34" /><img src="/assets/img/apps/googlemeet.svg" alt="" loading="lazy" width="34" height="34" /><img src="/assets/img/apps/googletasks.svg" alt="" loading="lazy" width="34" height="34" /><img src="/assets/img/apps/googlecontacts.svg" alt="" loading="lazy" width="34" height="34" /><img src="/assets/img/apps/googlephotos.svg" alt="" loading="lazy" width="34" height="34" /><img src="/assets/img/apps/googleforms.svg" alt="" loading="lazy" width="34" height="34" /><img src="/assets/img/apps/googleads.svg" alt="" loading="lazy" width="34" height="34" /><img src="/assets/img/apps/google_maps.svg" alt="" loading="lazy" width="34" height="34" /><img src="/assets/img/apps/gong.svg" alt="" loading="lazy" width="34" height="34" /><img src="/assets/img/apps/freshdesk.svg" alt="" loading="lazy" width="34" height="34" /><img src="/assets/img/apps/freshservice.svg" alt="" loading="lazy" width="34" height="34" /><img src="/assets/img/apps/servicenow.svg" alt="" loading="lazy" width="34" height="34" /><img src="/assets/img/apps/pipedrive.svg" alt="" loading="lazy" width="34" height="34" /><img src="/assets/img/apps/zoho.svg" alt="" loading="lazy" width="34" height="34" /><img src="/assets/img/apps/zoho_mail.svg" alt="" loading="lazy" width="34" height="34" /><img src="/assets/img/apps/gmail.svg" alt="" loading="lazy" width="34" height="34" /><img src="/assets/img/apps/googlecalendar.svg" alt="" loading="lazy" width="34" height="34" /><img src="/assets/img/apps/slack.svg" alt="" loading="lazy" width="34" height="34" /><img src="/assets/img/apps/notion.svg" alt="" loading="lazy" width="34" height="34" /><img src="/assets/img/apps/jira.svg" alt="" loading="lazy" width="34" height="34" /><img src="/assets/img/apps/linear.svg" alt="" loading="lazy" width="34" height="34" /><img src="/assets/img/apps/github.svg" alt="" loading="lazy" width="34" height="34" /><img src="/assets/img/apps/outlook.svg" alt="" loading="lazy" width="34" height="34" /><img src="/assets/img/apps/googledrive.svg" alt="" loading="lazy" width="34" height="34" /><img src="/assets/img/apps/googledocs.svg" alt="" loading="lazy" width="34" height="34" /><img src="/assets/img/apps/googlesheets.svg" alt="" loading="lazy" width="34" height="34" /><img src="/assets/img/apps/microsoft_teams.svg" alt="" loading="lazy" width="34" height="34" /><img src="/assets/img/apps/trello.svg" alt="" loading="lazy" width="34" height="34" /><img src="/assets/img/apps/asana.svg" alt="" loading="lazy" width="34" height="34" /><img src="/assets/img/apps/clickup.svg" alt="" loading="lazy" width="34" height="34" /><img src="/assets/img/apps/monday.svg" alt="" loading="lazy" width="34" height="34" /><img src="/assets/img/apps/hubspot.svg" alt="" loading="lazy" width="34" height="34" /><img src="/assets/img/apps/salesforce.svg" alt="" loading="lazy" width="34" height="34" /><img src="/assets/img/apps/zendesk.svg" alt="" loading="lazy" width="34" height="34" /><img src="/assets/img/apps/intercom.svg" alt="" loading="lazy" width="34" height="34" /><img src="/assets/img/apps/airtable.svg" alt="" loading="lazy" width="34" height="34" /><img src="/assets/img/apps/dropbox.svg" alt="" loading="lazy" width="34" height="34" /><img src="/assets/img/apps/box.svg" alt="" loading="lazy" width="34" height="34" /><img src="/assets/img/apps/figma.svg" alt="" loading="lazy" width="34" height="34" /><img src="/assets/img/apps/miro.svg" alt="" loading="lazy" width="34" height="34" /><img src="/assets/img/apps/canva.svg" alt="" loading="lazy" width="34" height="34" /><img src="/assets/img/apps/calendly.svg" alt="" loading="lazy" width="34" height="34" /><img src="/assets/img/apps/todoist.svg" alt="" loading="lazy" width="34" height="34" /><img src="/assets/img/apps/shopify.svg" alt="" loading="lazy" width="34" height="34" /><img src="/assets/img/apps/stripe.svg" alt="" loading="lazy" width="34" height="34" /><img src="/assets/img/apps/zoom.svg" alt="" loading="lazy" width="34" height="34" /><img src="/assets/img/apps/discord.svg" alt="" loading="lazy" width="34" height="34" /><img src="/assets/img/apps/whatsapp.svg" alt="" loading="lazy" width="34" height="34" /><img src="/assets/img/apps/linkedin.svg" alt="" loading="lazy" width="34" height="34" /><img src="/assets/img/apps/twitter.svg" alt="" loading="lazy" width="34" height="34" /><img src="/assets/img/apps/youtube.svg" alt="" loading="lazy" width="34" height="34" /><img src="/assets/img/apps/bitbucket.svg" alt="" loading="lazy" width="34" height="34" /><img src="/assets/img/apps/gitlab.svg" alt="" loading="lazy" width="34" height="34" /><img src="/assets/img/apps/sentry.svg" alt="" loading="lazy" width="34" height="34" /><img src="/assets/img/apps/pagerduty.svg" alt="" loading="lazy" width="34" height="34" /><img src="/assets/img/apps/xero.svg" alt="" loading="lazy" width="34" height="34" /><img src="/assets/img/apps/mailchimp.svg" alt="" loading="lazy" width="34" height="34" /><img src="/assets/img/apps/docusign.svg" alt="" loading="lazy" width="34" height="34" /><img src="/assets/img/apps/one_drive.svg" alt="" loading="lazy" width="34" height="34" /><img src="/assets/img/apps/excel.svg" alt="" loading="lazy" width="34" height="34" /><img src="/assets/img/apps/googleslides.svg" alt="" loading="lazy" width="34" height="34" /><img src="/assets/img/apps/googlemeet.svg" alt="" loading="lazy" width="34" height="34" /><img src="/assets/img/apps/googletasks.svg" alt="" loading="lazy" width="34" height="34" /><img src="/assets/img/apps/googlecontacts.svg" alt="" loading="lazy" width="34" height="34" /><img src="/assets/img/apps/googlephotos.svg" alt="" loading="lazy" width="34" height="34" /><img src="/assets/img/apps/googleforms.svg" alt="" loading="lazy" width="34" height="34" /><img src="/assets/img/apps/googleads.svg" alt="" loading="lazy" width="34" height="34" /><img src="/assets/img/apps/google_maps.svg" alt="" loading="lazy" width="34" height="34" /><img src="/assets/img/apps/gong.svg" alt="" loading="lazy" width="34" height="34" /><img src="/assets/img/apps/freshdesk.svg" alt="" loading="lazy" width="34" height="34" /><img src="/assets/img/apps/freshservice.svg" alt="" loading="lazy" width="34" height="34" /><img src="/assets/img/apps/servicenow.svg" alt="" loading="lazy" width="34" height="34" /><img src="/assets/img/apps/pipedrive.svg" alt="" loading="lazy" width="34" height="34" /><img src="/assets/img/apps/zoho.svg" alt="" loading="lazy" width="34" height="34" /><img src="/assets/img/apps/zoho_mail.svg" alt="" loading="lazy" width="34" height="34" /></div></div>
+        <p class="p-count"><b>Every app with a cursor</b> for your words · <b>900+ apps</b> for Buddy, and more each week</p>
+      </section>
+
+      <!-- The clicks you no longer make: the steps strike through, come back, strike through again. -->
+      <section class="c-band" aria-labelledby="clicks-title" data-clicks>
+        <div class="wrap">
+          <h2 id="clicks-title" class="reveal">The clicks you<br />no longer make.</h2>
+          <div class="c-rows">
+            <div class="c-row">
+              <h3>Reply to a mail</h3>
+              <ol class="c-before"><li style="--i:0">Open your inbox</li><li style="--i:1">Search for the thread</li><li style="--i:2">Read it</li><li style="--i:3">Type a reply</li><li style="--i:4">Send</li></ol>
+              <p class="c-now"><span class="wave" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i></span><span>Tell Riya Friday at 4 works.</span></p>
+              <span class="c-count">5 steps → 1 sentence</span>
+            </div>
+            <div class="c-row">
+              <h3>Move a meeting</h3>
+              <ol class="c-before"><li style="--i:0">Open your calendar</li><li style="--i:1">Find the meeting</li><li style="--i:2">Drag it to a free slot</li><li style="--i:3">Let the others know</li></ol>
+              <p class="c-now"><span class="wave" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i></span><span>Move my 4 o'clock to tomorrow.</span></p>
+              <span class="c-count">4 steps → 1 sentence</span>
+            </div>
+            <div class="c-row">
+              <h3>Update the team</h3>
+              <ol class="c-before"><li style="--i:0">Open Slack</li><li style="--i:1">Find the channel</li><li style="--i:2">Write the update</li><li style="--i:3">Post it</li></ol>
+              <p class="c-now"><span class="wave" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i></span><span>Post the release note in #team.</span></p>
+              <span class="c-count">4 steps → 1 sentence</span>
+            </div>
+            <div class="c-row">
+              <h3>Fix a paragraph</h3>
+              <ol class="c-before"><li style="--i:0">Copy it</li><li style="--i:1">Paste it into a chatbot</li><li style="--i:2">Ask for a rewrite</li><li style="--i:3">Copy it back</li></ol>
+              <p class="c-now"><span class="wave" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i></span><span>Make this shorter and friendlier.</span></p>
+              <span class="c-count">4 steps → 1 sentence</span>
             </div>
           </div>
         </div>
       </section>
 
-      <!-- Why: talking is faster than typing. -->
-      <section class="paper tight" aria-labelledby="speed-title">
-        <div class="wrap speed">
+      <section class="a-day" aria-labelledby="day-title">
+        <div class="t-line" aria-hidden="true" data-dayline><i style="--h:8"><b>08:00</b></i><i style="--h:9"><b>09:00</b></i><i style="--h:10"><b>10:00</b></i><i style="--h:11"><b>11:00</b></i><i style="--h:12"><b>12:00</b></i><i style="--h:13"><b>13:00</b></i><i style="--h:14"><b>14:00</b></i><i style="--h:15"><b>15:00</b></i><i style="--h:16"><b>16:00</b></i><i style="--h:17"><b>17:00</b></i><i style="--h:18"><b>18:00</b></i><i style="--h:19"><b>19:00</b></i></div>
+        <div class="wrap a-day-grid">
           <div>
-            <p class="kicker reveal">Why talk</p>
-            <h2 id="speed-title" class="reveal">Talking is about three times faster than typing.</h2>
-            <p class="sub reveal">
-              Most people type around 40 words a minute and speak around 150. Your thoughts already come
-              out at speaking speed; now the writing can keep up.
-            </p>
+            <h2 id="day-title" class="reveal">An ordinary Tuesday,<br /><span>spoken.</span></h2>
+            <p class="sub reveal">Each line is something you'd have opened an app, searched, clicked and typed for. Said instead, in a sentence. Talking is also about three times faster than typing: around 150 words a minute against 40.</p>
           </div>
-          <div class="bars reveal" aria-hidden="true">
-            <div class="barrow"><span>Typing</span><i style="--w: 27%"></i><b>~40 wpm</b></div>
-            <div class="barrow voice"><span>Speaking</span><i style="--w: 100%"></i><b>~150 wpm</b></div>
-          </div>
-        </div>
-      </section>
-
-      <!-- Languages. -->
-      <section class="langs" id="languages" aria-labelledby="lang-title">
-        <canvas data-field="scripts" aria-hidden="true"></canvas>
-        <div class="wrap">
-          <p class="kicker reveal">Languages</p>
-          <h2 id="lang-title" class="reveal">Sixty languages. Switch in the middle of a sentence.</h2>
-          <p class="sub reveal">
-            Speak English, then Hindi, then back again: each part is written in its own words. Nothing is
-            translated unless you ask for everything in one language.
-            <a href="/languages/">See all 60</a> · <a href="/hinglish/">Hindi and English together</a>
-          </p>
-        </div>
-        <div class="marquee" aria-hidden="true">
-          <div class="row">
-            <span>Hello</span><span>नमस्ते</span><span>Hola</span><span>Bonjour</span><span>こんにちは</span
-            ><span>안녕하세요</span><span>Olá</span><span>Ciao</span><span>வணக்கம்</span><span>Hallo</span
-            ><span>你好</span><span>Merhaba</span>
-            <span>Hello</span><span>नमस्ते</span><span>Hola</span><span>Bonjour</span><span>こんにちは</span
-            ><span>안녕하세요</span><span>Olá</span><span>Ciao</span><span>வணக்கம்</span><span>Hallo</span
-            ><span>你好</span><span>Merhaba</span>
-          </div>
-          <div class="row back">
-            <span>Привет</span><span>নমস্কার</span><span>Xin chào</span><span>مرحبا</span><span>Hej</span
-            ><span>ਸਤ ਸ੍ਰੀ ਅਕਾਲ</span><span>Γεια σου</span><span>నమస్కారం</span><span>Cześć</span
-            ><span>สวัสดี</span><span>Salut</span><span>നമസ്കാരം</span>
-            <span>Привет</span><span>নমস্কার</span><span>Xin chào</span><span>مرحبا</span><span>Hej</span
-            ><span>ਸਤ ਸ੍ਰੀ ਅਕਾਲ</span><span>Γεια σου</span><span>నమస్కారం</span><span>Cześć</span
-            ><span>สวัสดี</span><span>Salut</span><span>നമസ്കാരം</span>
+          <div class="a-slot reveal">
+            <div class="a-receipt" aria-label="An example day with SUBXVoice">
+              <h3>YOUR DAY, SPOKEN</h3>
+              <p class="a-meta">an example · Tuesday</p>
+              <hr />
+              <div class="a-feed" data-feed></div>
+              <hr />
+              <div class="a-total"><span>STEPS SKIPPED</span><b data-total>0</b></div>
+            </div>
           </div>
         </div>
       </section>
 
-      <!-- Three things it does for you. -->
-      <section class="paper" aria-labelledby="cards-title">
-        <div class="wrap">
-          <p class="kicker reveal">Made for how you write</p>
-          <h2 id="cards-title" class="reveal">It fits into your day, not the other way round.</h2>
-          <div class="cards">
-            <article class="card reveal">
-              <div class="vis" aria-hidden="true">
-                <span class="app-name">in Mail</span>
-                <span class="pill"><span class="wave"><i></i><i></i><i></i><i></i><i></i><i></i></span>Listening</span>
-              </div>
-              <h3>Wherever you type</h3>
-              <p>Email, chat, documents, code, the browser. If there's a cursor, you can talk to it.</p>
-            </article>
-            <article class="card reveal">
-              <div class="vis" aria-hidden="true">
-                <div class="learn">
-                  <p class="line" style="margin: 0">Lunch with <mark>Arnav</mark> at one</p>
-                  <span class="toast"><span class="working on" data-motion style="width: 22px; height: 22px"></span>Learned <b>Aarnav</b></span>
-                </div>
-              </div>
-              <h3>Learns your words</h3>
-              <p>Fix a name once after it's typed and SUBXVoice remembers it, spelled your way from then on.</p>
-            </article>
-            <article class="card reveal">
-              <div class="vis">
-                <div class="styles">
-                  <div class="seg" role="group" aria-label="Writing style">
-                    <button data-style="formal" aria-pressed="true">Formal</button>
-                    <button data-style="casual" aria-pressed="false">Casual</button>
-                    <button data-style="very_casual" aria-pressed="false">Very casual</button>
-                  </div>
-                  <p class="bubble" style="margin: 0">I'm running a little late and will be there in about ten minutes.</p>
-                </div>
-              </div>
-              <h3>Sounds like you, everywhere</h3>
-              <p>Choose how it writes for work, for email and for friends. The same words, in the right voice.</p>
-            </article>
+      <!-- The rest of the day, round a clock: the hand stops at each hour and what it does there lights. -->
+      <section class="a-more" aria-labelledby="more-title">
+        <div class="wrap d-grid">
+          <div>
+            <h2 id="more-title" class="reveal">And the rest<br />of your day.</h2>
+            <p class="sub reveal">From the first meeting to the last call, there's a part of SUBXVoice for each hour. Tap the dial, or let it run.</p>
           </div>
-          <p class="sub reveal">On a Mac it also takes notes of your meetings with no bot joining, keeps your day in order and rolls a teleprompter by your camera. <a href="/mac/">See the Mac app</a></p>
+          <div class="d-dial reveal" data-dial>
+            <div class="d-face"></div>
+            <div class="d-hand" data-hand></div>
+            <button class="d-mark" style="left:50.00%;top:3.00%" data-i="0"><span>08:00</span><b>Routines</b></button><button class="d-mark" style="left:90.70%;top:26.50%" data-i="1"><span>10:00</span><b>Your day</b></button><button class="d-mark" style="left:90.70%;top:73.50%" data-i="2"><span>12:00</span><b>Meeting notes</b></button><button class="d-mark" style="left:50.00%;top:97.00%" data-i="3"><span>14:00</span><b>Snippets</b></button><button class="d-mark" style="left:9.30%;top:73.50%" data-i="4"><span>16:00</span><b>Background work</b></button><button class="d-mark" style="left:9.30%;top:26.50%" data-i="5"><span>18:00</span><b>Teleprompter</b></button>
+            <div class="d-center" data-facts><p data-i="0"><b>Routines</b>Every morning at 9, your meetings read out to you. Buddy runs it on its own, on schedule.</p><p data-i="1"><b>Your day</b>Every calendar in one view, meetings found in your mail, and a nudge before each one.</p><p data-i="2"><b>Meeting notes</b>Any call becomes notes with no bot joining: who said what, what was decided, what's next.</p><p data-i="3"><b>Snippets</b>Say a short trigger and the whole text you type every day goes in.</p><p data-i="4"><b>Background work</b>Hand Buddy a bigger job and keep going. The result comes back as a page.</p><p data-i="5"><b>Teleprompter</b>Your script under the camera, scrolling with your voice, so you look at people while you read.</p></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Languages: all sixty, in their own scripts, moving. -->
+      <section class="l-band" id="languages" aria-labelledby="lang-title">
+        <div class="wrap l-head">
+          <p class="l-count reveal" aria-hidden="true">60</p>
+          <div>
+            <h2 id="lang-title" class="reveal">Languages. Switch<br />mid-sentence.</h2>
+            <p class="sub reveal">Speak English, then Hindi, then back again: each part is written in its own words, and Buddy answers in the language you asked in. Nothing is translated unless you ask. <a href="/languages/">See all 60</a> · <a href="/hinglish/">Hindi and English together</a></p>
+          </div>
+        </div>
+        <div class="l-rows" aria-hidden="true">
+          <div class="l-row "><div><span>Afrikaans</span><span>shqip</span><span>العربية</span><span>azərbaycan</span><span>euskara</span><span>беларуская</span><span>বাংলা</span><span>bosanski</span><span>български</span><span>català</span><span>中文</span><span>hrvatski</span><span>čeština</span><span>dansk</span><span>Nederlands</span><span>English</span><span>eesti</span><span>suomi</span><span>français</span><span>galego</span><span>Afrikaans</span><span>shqip</span><span>العربية</span><span>azərbaycan</span><span>euskara</span><span>беларуская</span><span>বাংলা</span><span>bosanski</span><span>български</span><span>català</span><span>中文</span><span>hrvatski</span><span>čeština</span><span>dansk</span><span>Nederlands</span><span>English</span><span>eesti</span><span>suomi</span><span>français</span><span>galego</span></div></div>
+          <div class="l-row mid back"><div><span>Deutsch</span><span>Ελληνικά</span><span>ગુજરાતી</span><span>עברית</span><span>हिन्दी</span><span>magyar</span><span>Indonesia</span><span>italiano</span><span>日本語</span><span>ಕನ್ನಡ</span><span>қазақ тілі</span><span>한국어</span><span>latviešu</span><span>lietuvių</span><span>македонски</span><span>Melayu</span><span>മലയാളം</span><span>मराठी</span><span>norsk</span><span>فارسی</span><span>Deutsch</span><span>Ελληνικά</span><span>ગુજરાતી</span><span>עברית</span><span>हिन्दी</span><span>magyar</span><span>Indonesia</span><span>italiano</span><span>日本語</span><span>ಕನ್ನಡ</span><span>қазақ тілі</span><span>한국어</span><span>latviešu</span><span>lietuvių</span><span>македонски</span><span>Melayu</span><span>മലയാളം</span><span>मराठी</span><span>norsk</span><span>فارسی</span></div></div>
+          <div class="l-row "><div><span>polski</span><span>português</span><span>ਪੰਜਾਬੀ</span><span>română</span><span>русский</span><span>српски</span><span>slovenčina</span><span>slovenščina</span><span>español</span><span>Kiswahili</span><span>svenska</span><span>Filipino</span><span>தமிழ்</span><span>తెలుగు</span><span>ไทย</span><span>Türkçe</span><span>українська</span><span>اردو</span><span>Tiếng Việt</span><span>Cymraeg</span><span>polski</span><span>português</span><span>ਪੰਜਾਬੀ</span><span>română</span><span>русский</span><span>српски</span><span>slovenčina</span><span>slovenščina</span><span>español</span><span>Kiswahili</span><span>svenska</span><span>Filipino</span><span>தமிழ்</span><span>తెలుగు</span><span>ไทย</span><span>Türkçe</span><span>українська</span><span>اردو</span><span>Tiếng Việt</span><span>Cymraeg</span></div></div>
         </div>
       </section>
 
       <!-- Privacy. -->
-      <section class="paper" id="privacy" style="padding-top: 0" aria-labelledby="privacy-title">
-        <div class="wrap private">
-          <div>
-            <p class="kicker reveal">Privacy</p>
-            <h2 id="privacy-title" class="reveal">Your recordings stay on your computer.</h2>
-            <p class="sub reveal">
-              Your voice goes to our server only to be written down, and what you said is never stored there
-              or kept in our logs. <a href="/privacy/">Read the privacy policy</a>.
-            </p>
-          </div>
-          <ul class="facts reveal">
-            <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="4" width="18" height="12" rx="2" /><path d="M8 20h8M12 16v4" /></svg><span>Recordings and your history are kept on your computer, for as long as you choose.</span></li>
-            <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 12h16M12 4v16" /></svg><span>Your voice is written down as you talk and not kept. Our logs hold timings, never words.</span></li>
-            <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 3 4 6v6c0 5 3.5 8 8 9 4.5-1 8-4 8-9V6l-8-3z" /></svg><span>No ads, and your data is never sold.</span></li>
-            <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M3 6h18M8 6V4h8v2M6 6l1 14h10l1-14" /></svg><span>Delete your history, or your whole account, any time from Settings.</span></li>
+      <section class="a-plain" id="privacy" aria-labelledby="privacy-title">
+        <div class="wrap a-privacy">
+          <h2 id="privacy-title" class="reveal">Your recordings stay<br />on your computer.</h2>
+          <ul class="a-list">
+            <li class="reveal"><b>Kept with you</b><span>Recordings, history and meeting notes stay on your computer, as long as you choose.</span></li>
+            <li class="reveal"><b>Not kept by us</b><span>Your voice is written down as you talk and not stored. Our logs hold timings, never words.</span></li>
+            <li class="reveal"><b>Asked first</b><span>Buddy shows you anything that goes out in your name before it goes.</span></li>
+            <li class="reveal"><b>Yours to delete</b><span>Clear your history or your whole account any time. No ads, and your data is never sold. <a href="/privacy/">Privacy policy</a></span></li>
           </ul>
         </div>
       </section>
 
-      <!-- Questions. -->
-      <section class="paper voices" aria-labelledby="voices-title" data-voices>
+      <section class="a-plain" id="faq" aria-labelledby="faq-title">
         <div class="wrap">
-          <h2 id="voices-title" class="reveal">What people say.</h2>
-          <div class="voices-empty reveal" data-voices-empty>
-            <p>
-              SUBXVoice is new, and the first reviews are still on their way. Used it already? Tell us
-              how it went, in a line or two: it shapes what we build next.
-            </p>
-            <a class="btn ink" href="/feedback/">Share your feedback</a>
-          </div>
-          <div class="voices-wall" data-voices-wall hidden>
-            <div class="voices-track" data-voices-track></div>
-          </div>
-          <p class="voices-more" data-voices-more hidden><a href="/feedback/">Share your feedback</a></p>
-        </div>
-      </section>
-
-      <section class="paper" id="faq" style="padding-top: 0" aria-labelledby="faq-title">
-        <div class="wrap">
-          <p class="kicker reveal">Questions</p>
           <h2 id="faq-title" class="reveal">Good to know.</h2>
           ${faqList(HOME_FAQ)}
         </div>
       </section>
 
-      <!-- Download. -->
-      <section class="final" id="download" aria-labelledby="final-title">
-        <canvas data-field="key" aria-hidden="true"></canvas>
+      <!-- The close: the pill itself, hearing one thing after another and getting each done. -->
+      <section class="f-band" id="download" aria-labelledby="final-title">
         <div class="wrap">
-          <div class="bigmark" data-motion style="color: #f2e8c8"></div>
-          <h2 id="final-title" class="reveal">Stop typing. Start talking.</h2>
+          <div class="f-pill" data-pill aria-hidden="true"><span class="wave"><i></i><i></i><i></i><i></i><i></i><i></i></span><span class="f-said" data-said>Book a table for two at 8</span><span class="f-ok">Done</span></div>
+          <h2 id="final-title" class="reveal">Say it.<br /><span>It's done.</span></h2>
           <p class="sub reveal">Free to start. Takes a minute to set up.</p>
-          ${downloads()}
+          <a class="btn cream" href="/download/">Download free</a>
         </div>
-      </section>`,
+      </section>`
 });
 
 // ---- Download --------------------------------------------------------------------------------
@@ -502,6 +514,7 @@ const download = page({
   schema: [crumbs([["/download/", "Download"]]), APP],
   body: `${pageHero({
     eyebrow: "Download",
+    phrases: ["Hold your key and talk", "Set up in a minute", "Reply to Riya: Friday works"],
     h1: "Get SUBXVoice",
     lede: "Free to start. Pick your computer, install, and hold the key to talk. Setup takes about a minute.",
   })}
@@ -569,8 +582,9 @@ const mac = page({
   ],
   body: `${pageHero({
     eyebrow: "SUBXVoice for Mac",
+    phrases: ["Reply to Riya: Friday works", "Move standup to eleven", "Anything from the bank this week?", "Make this shorter"],
     h1: "Voice typing for Mac that writes like you",
-    lede: "Hold fn, speak, let go. Clean, punctuated text lands at your cursor in Mail, Slack, Notes, Google Docs, your code editor, anywhere you can type.",
+    lede: "Hold one key and speak: clean, punctuated text lands at your cursor in Mail, Slack, Notes, Google Docs, your code editor, anywhere you can type. Hold the other and Buddy does the work: your mail, your calendar and 900+ apps.",
     ctas: `<div class="ctas">${macButton()}</div>`,
   })}
       <section class="paper tight">
@@ -585,6 +599,20 @@ const mac = page({
           <div class="reveal"><h3>Lives in the menu bar</h3><p>Today's usage, your microphone, languages and the last dictation, one click away. A small pill shows when it listens.</p></div>
           <div class="reveal"><h3>Learns your words</h3><p>Correct a name once after it's typed, and it's spelled your way from then on.</p></div>
           <div class="reveal"><h3>Private by design</h3><p>Recordings and history stay on your Mac. Your voice is written down, not stored.</p></div>
+        </div>
+      </section>
+      <section class="paper tight" style="padding-top: 0">
+        <div class="wrap">
+          <p class="kicker reveal">Buddy</p>
+          <h2 class="reveal" style="margin-bottom: 44px">Ask, and it gets done</h2>
+        </div>
+        <div class="wrap grid3">
+          <div class="reveal"><h3>Your mail</h3><p>"Anything from the bank this week?" It reads, sums up and answers, and writes replies the way you write.</p></div>
+          <div class="reveal"><h3>Your calendar</h3><p>"Move standup to eleven and tell the team." It finds the time, moves the meeting and lets people know.</p></div>
+          <div class="reveal"><h3>900+ apps</h3><p>Slack, Jira, Notion, Linear, GitHub and hundreds more: connect once on the Connectors page, then just ask.</p></div>
+          <div class="reveal"><h3>Selected text</h3><p>Select a paragraph, say "make this shorter", and it's rewritten in place in under a second.</p></div>
+          <div class="reveal"><h3>Your screen, explained</h3><p>Ask about a chart, a diagram or code, and Buddy talks you through it, drawing on the screen as it goes.</p></div>
+          <div class="reveal"><h3>Asks before it sends</h3><p>Anything that reaches other people waits for your yes, open to change, in the pill where you can see every step.</p></div>
         </div>
       </section>
       <section class="paper tight" style="padding-top: 0">
@@ -630,6 +658,7 @@ const windows = page({
   ],
   body: `${pageHero({
     eyebrow: "SUBXVoice for Windows",
+    phrases: ["Thanks, see you at five", "Send the deck before lunch", "Let's ship it tonight"],
     h1: "Voice typing for Windows, in every app",
     lede: "Hold a key, speak, let go. Clean, punctuated text lands at your cursor in Outlook, Teams, Word, the browser, anywhere you can type.",
     ctas: `<div class="ctas">${winButton("cream")}</div>`,
@@ -681,6 +710,7 @@ const hinglish = page({
   schema: [crumbs([["/hinglish/", "Hinglish voice typing"]]), faqSchema(HINGLISH_FAQ)],
   body: `${pageHero({
     eyebrow: "Hinglish voice typing",
+    phrases: ["Kal meeting 5 baje hai", "Yaar, file bhej do", "Main 10 minute mein aata hoon"],
     h1: "Speak Hindi and English together. Get it typed the way you text.",
     lede: "Mix the two languages mid-sentence, as you do with friends and at work. SUBXVoice writes the Hindi in English letters and keeps the English as it is.",
     ctas: downloads(),
@@ -723,6 +753,7 @@ const languages = page({
   schema: [crumbs([["/languages/", "Languages"]])],
   body: `${pageHero({
     eyebrow: "Languages",
+    phrases: ["Hola, ¿cómo estás?", "नमस्ते, कैसे हो?", "お疲れさまです", "Bonjour à tous", "مرحبا بك", "Hello, how are you?"],
     h1: "Sixty languages, and more than one at a time",
     lede: "Speak the languages you live in. Switch in the middle of a sentence and each part is written in its own words. Nothing is translated unless you ask.",
   })}
@@ -781,6 +812,7 @@ const feedback = page({
     "Tell us how SUBXVoice works for you: a rating and a few words. We read every message, and approved feedback appears on the site.",
   body: `${pageHero({
     eyebrow: "We read every one",
+    phrases: ["It's great, but I wish", "One thing I'd change", "Love the pill"],
     h1: "Tell us how it went.",
     lede: "A rating and a line or two is enough. What works, what got in your way, what you wish it did.",
   })}
@@ -929,6 +961,7 @@ const pricing = page({
   schema: [crumbs([["/pricing/", "Pricing"]]), faqSchema(PRICING_FAQ)],
   body: `${pageHero({
     eyebrow: "fair prices, in your currency",
+    phrases: ["Talk more, pay less", "Start free for 14 days", "Words for the whole team"],
     h1: "Talk more. Pay less.",
     lede: "Start with 14 days of Plus, no card. Then stay on Free, or pick the plan that fits how much you write.",
   })}

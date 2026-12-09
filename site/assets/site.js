@@ -53,7 +53,7 @@ if (/Windows/i.test(navigator.userAgent)) {
 
 const typed = $(".typed");
 if (typed && !still) {
-  const words = ["It writes.", "It fixes.", "It formats.", "It learns.", "It writes."];
+  const words = ["It writes.", "It fixes.", "It formats.", "It replies.", "It books.", "It posts.", "It explains.", "It learns.", "It's done."];
   (async () => {
     let shown = typed.textContent ?? "";
     for (let i = 1; ; i = (i + 1) % words.length) {
@@ -456,4 +456,60 @@ if (pricingRoot) {
       clearTimeout(fallback);
       ready();
     });
+}
+
+/* ---------- The pill in each page's top band ---------- */
+
+for (const pill of $$("[data-minipill]")) {
+  const phrases = JSON.parse(pill.dataset.minipill);
+  const cells = [...pill.querySelectorAll(".mp-glyphs i")];
+  const live = pill.querySelector(".mp-live");
+  const sweep = [...pill.querySelectorAll(".mp-sweep i")];
+  if (still) {
+    live.textContent = phrases[0];
+    continue;
+  }
+  let talking = false;
+  let visible = true;
+  let level = 0;
+  new IntersectionObserver(([e]) => (visible = e.isIntersecting)).observe(pill);
+  // The voice: a speech-like level, letters lit by column, the middle row first (as in the pill).
+  const light = () => {
+    if (talking && visible) {
+      level = Math.max(0, Math.min(1, level + (Math.random() - 0.45) * 0.35));
+      cells.forEach((c, k) => {
+        const row = Math.floor(k / 14);
+        const col = k % 14;
+        const loud = level * (0.6 + 0.4 * Math.sin(col * 0.9 + performance.now() / 160));
+        const l = row === 1 ? loud / 0.35 : (loud - 0.45) / 0.35;
+        c.className = l > 0.8 ? "lit" : l > 0.25 ? "half" : "";
+      });
+    }
+    setTimeout(light, 70);
+  };
+  light();
+  (async () => {
+    for (let n = 0; ; n = (n + 1) % phrases.length) {
+      while (!visible || document.hidden) await wait(400);
+      pill.className = "mini-pill";
+      live.textContent = "";
+      talking = true;
+      for (const w of phrases[n].split(" ")) {
+        live.textContent += (live.textContent ? " " : "") + w;
+        await wait(240);
+      }
+      await wait(400);
+      talking = false;
+      cells.forEach((c) => (c.className = ""));
+      pill.classList.add("writing");
+      for (let r = 0; r < 2; r++)
+        for (const g of sweep) {
+          g.classList.add("on");
+          await wait(110);
+          g.classList.remove("on");
+        }
+      pill.className = "mini-pill done";
+      await wait(1800);
+    }
+  })();
 }
