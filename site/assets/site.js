@@ -597,16 +597,3 @@ for (const h of $$("main h2.reveal")) {
   h.classList.add("split");
 }
 
-// The page takes the tone of the section crossing the middle of the screen; the CSS blends between them.
-(() => {
-  const secs = [...document.querySelectorAll("main > section")];
-  if (!secs.length || !("IntersectionObserver" in window)) return;
-  const root = document.documentElement;
-  const toneOf = (s) => getComputedStyle(s).getPropertyValue("--tone-of").trim();
-  root.style.setProperty("--tone", toneOf(secs[0]));
-  root.classList.add("toned");
-  const io = new IntersectionObserver((es) => {
-    for (const e of es) if (e.isIntersecting) root.style.setProperty("--tone", toneOf(e.target));
-  }, { rootMargin: "-50% 0px -50% 0px" });
-  secs.forEach((s) => io.observe(s));
-})();
