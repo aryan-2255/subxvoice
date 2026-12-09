@@ -567,3 +567,46 @@ for (const pill of $$("[data-minipill]")) {
     tick();
   }
 }
+
+/* ---------- Headings arrive word by word ---------- */
+
+for (const h of $$("main h2.reveal")) {
+  if (still) continue;
+  // Words wrapped where they stand; line breaks kept.
+  let k = 0;
+  const wrap = (node) => {
+    for (const child of [...node.childNodes]) {
+      if (child.nodeType === 3) {
+        const frag = document.createDocumentFragment();
+        for (const part of child.textContent.split(/(\s+)/)) {
+          if (!part) continue;
+          if (/^\s+$/.test(part)) frag.append(part);
+          else {
+            const w = document.createElement("span");
+            w.className = "w";
+            w.style.setProperty("--k", k++);
+            w.textContent = part;
+            frag.append(w);
+          }
+        }
+        child.replaceWith(frag);
+      } else if (child.nodeType === 1 && child.tagName !== "BR") wrap(child);
+    }
+  };
+  wrap(h);
+  h.classList.add("split");
+}
+
+// The page takes the tone of the section crossing the middle of the screen; the CSS blends between them.
+(() => {
+  const secs = [...document.querySelectorAll("main > section")];
+  if (!secs.length || !("IntersectionObserver" in window)) return;
+  const root = document.documentElement;
+  const toneOf = (s) => getComputedStyle(s).getPropertyValue("--tone-of").trim();
+  root.style.setProperty("--tone", toneOf(secs[0]));
+  root.classList.add("toned");
+  const io = new IntersectionObserver((es) => {
+    for (const e of es) if (e.isIntersecting) root.style.setProperty("--tone", toneOf(e.target));
+  }, { rootMargin: "-50% 0px -50% 0px" });
+  secs.forEach((s) => io.observe(s));
+})();

@@ -1754,7 +1754,7 @@ footer .foot-base {
   color: var(--ink);
   padding: 12px 14px;
   border-radius: 12px;
-  border: 1px solid rgb(22 20 18 / 16%);
+  border: 1px solid rgb(242 232 200 / 11%);
   background: #fffaf0;
 }
 .feedback-form textarea:focus-visible,
@@ -2091,3 +2091,80 @@ html.js .pricing:not(.priced) [data-currency-note] { visibility: hidden; }
 .c-now .wave.gw b, .a-two .wave.gw b { color: rgb(22 20 18 / 16%); }
 .c-now .wave.gw b.lit, .a-two .wave.gw b.lit { color: var(--accent); }
 .c-now .wave.gw b.half, .a-two .wave.gw b.half { color: rgb(29 90 174 / 45%); }
+
+/* =====================================================================================
+   2026-12-09: one faded-black theme from top to bottom. No cream bands between the dark ones;
+   the paper colours are night now, the ink is cream, the accent the voice's blue.
+   ===================================================================================== */
+
+:root {
+  --page: #0e0d0c;
+  --paper: #161412;
+  --sunk: #1c1a17;
+  --ink: #f2e8c8;
+  --ink-soft: rgb(242 232 200 / 68%);
+  --ink-faint: rgb(242 232 200 / 46%);
+  --rule: rgb(242 232 200 / 10%);
+  --accent: #7ea9e3;
+  color-scheme: dark;
+}
+body { background: var(--page); color: var(--ink); }
+main > section + section { border-top: 1px solid rgb(242 232 200 / 5%); }
+/* A faint light on each band so black on black still reads as separate places. */
+section.paper, .a-two, .a-more, .a-plain, .c-band, .o-band {
+  background: radial-gradient(70% 60% at 85% 0%, rgb(111 166 240 / 5%), transparent 70%), var(--page) !important;
+}
+.paper a:not(.btn), .sub a, .faq a { color: var(--accent); }
+/* The keycaps and the dial, from cream to night. */
+.a-key { background: linear-gradient(#2c2926, #1b1917) !important; box-shadow: inset 0 1px 0 rgb(255 255 255 / 12%), 0 3px 0 #000 !important; color: var(--ink) !important; }
+.d-face { background: radial-gradient(circle, #151311 0 62%, transparent 62.5%), repeating-conic-gradient(from -0.5deg, rgb(242 232 200 / 30%) 0 1deg, transparent 1deg 15deg) !important;
+  box-shadow: inset 0 0 0 1px rgb(242 232 200 / 10%), 0 40px 80px -50px #000 !important; }
+.d-mark { background: var(--page) !important; }
+.d-hand { background: linear-gradient(var(--accent), rgb(126 169 227 / 15%)) !important; }
+.d-hand::before { background: var(--accent) !important; box-shadow: 0 0 0 5px rgb(126 169 227 / 15%) !important; }
+.c-now .wave.gw b, .a-two .wave.gw b { color: rgb(242 232 200 / 14%) !important; }
+.c-now .wave.gw b.lit, .a-two .wave.gw b.lit { color: var(--accent) !important; }
+.v-steps li::after { color: #8fd19e; }
+.a-col h3 { color: var(--ink); }
+.a-col h3.blue { color: var(--accent); }
+.btn.ink { background: var(--stage-ink); color: var(--stage); }
+/* The grain laid over bands was dark-on-light; on black it only greys the black. */
+.a-two::before, .a-more::before, .a-plain::before, .h-keys::before, .h-time::before, section.paper::before { opacity: 0 !important; }
+
+/* ---------- Scroll: things arrive sharp out of a blur, words one by one ---------- */
+
+.reveal { opacity: 0; transform: translateY(34px) scale(0.985); filter: blur(10px);
+  transition: opacity 0.9s cubic-bezier(0.2, 0.7, 0.2, 1), transform 0.9s cubic-bezier(0.2, 0.7, 0.2, 1), filter 0.9s cubic-bezier(0.2, 0.7, 0.2, 1); }
+.reveal.in { opacity: 1; transform: none; filter: none; }
+h2.split { opacity: 1; transform: none; filter: none; }
+h2.split .w { display: inline-block; opacity: 0; transform: translateY(0.45em) rotate(2deg); filter: blur(8px);
+  transition: opacity 0.8s cubic-bezier(0.2, 0.7, 0.2, 1), transform 0.8s cubic-bezier(0.2, 0.7, 0.2, 1), filter 0.8s cubic-bezier(0.2, 0.7, 0.2, 1);
+  transition-delay: calc(var(--k) * 70ms); }
+h2.split.in .w { opacity: 1; transform: none; filter: none; }
+/* Where the browser can tie it to the scroll itself: each band settles into place as it arrives. */
+@supports (animation-timeline: view()) {
+  main > section > .wrap { animation: settle linear both; animation-timeline: view(); animation-range: entry 0% entry 55%; }
+  @keyframes settle { from { transform: scale(0.94); opacity: 0.35; } to { transform: none; opacity: 1; } }
+}
+@media (prefers-reduced-motion: reduce) {
+  .reveal, h2.split .w { opacity: 1; transform: none; filter: none; transition: none; }
+  main > section > .wrap { animation: none; }
+}
+
+/* ---------- Tone rhythm: deep black where a section needs weight, faded black where it breathes ----------
+   Each section names its tone; without script it paints it, with script the page itself takes the tone
+   of the section in the middle of the screen and blends to it, so there are no hard edges while scrolling. */
+:root { --deep: #050505; --faded: #121110; --lifted: #1b1916; --tone: var(--faded); }
+main > section { --tone-of: var(--faded); background-color: var(--tone-of) !important; }
+.p-band, .w-band, .a-more, #privacy, .f-band, .d2-hero { --tone-of: var(--deep); }
+.a-day, #faq, .compare-wrap { --tone-of: var(--lifted); }
+.a-two, .c-band, .l-band, .page-hero { --tone-of: var(--faded); }
+html.toned body { background: var(--tone); transition: background-color 1.1s cubic-bezier(.3,.7,.2,1); }
+html.toned main > section, html.toned footer { background-color: transparent !important; }
+html.toned main > section { border-top-color: transparent !important; }
+.hero { background: var(--deep) !important; }
+.hero::after { background: linear-gradient(90deg, transparent 30%, rgb(5 5 5 / 70%) 55%, rgb(5 5 5 / 92%) 75%), linear-gradient(0deg, var(--tone) 0%, transparent 26%) !important; }
+/* Softer blur in the reveal: it reads as focus pulling in, and costs less on big blocks. */
+.reveal { filter: blur(6px); }
+.reveal.in, .reveal.is-in, .reveal.visible { filter: none; }
+@media (prefers-reduced-motion: reduce) { html.toned body { transition: none; } }
