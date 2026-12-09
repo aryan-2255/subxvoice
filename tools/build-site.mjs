@@ -323,7 +323,6 @@ const home = page({
 
       <!-- Two ways to use your voice, set as type: no boxes. -->
       <section class="a-two" id="how" aria-labelledby="two-title">
-        <div class="voice-rule" aria-hidden="true"></div>
         <div class="wrap">
           <h2 id="two-title" class="reveal">One voice.<br />Two things it can do.</h2>
           <div class="a-cols">
@@ -390,7 +389,6 @@ const home = page({
 
       <!-- The clicks you no longer make: the steps strike through, come back, strike through again. -->
       <section class="c-band" aria-labelledby="clicks-title" data-clicks>
-        <div class="voice-rule" aria-hidden="true"></div>
         <div class="wrap">
           <h2 id="clicks-title" class="reveal">The clicks you<br />no longer make.</h2>
           <div class="c-rows">
