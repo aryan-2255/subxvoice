@@ -567,33 +567,3 @@ for (const pill of $$("[data-minipill]")) {
     tick();
   }
 }
-
-/* ---------- Headings arrive word by word ---------- */
-
-for (const h of $$("main h2.reveal")) {
-  if (still) continue;
-  // Words wrapped where they stand; line breaks kept.
-  let k = 0;
-  const wrap = (node) => {
-    for (const child of [...node.childNodes]) {
-      if (child.nodeType === 3) {
-        const frag = document.createDocumentFragment();
-        for (const part of child.textContent.split(/(\s+)/)) {
-          if (!part) continue;
-          if (/^\s+$/.test(part)) frag.append(part);
-          else {
-            const w = document.createElement("span");
-            w.className = "w";
-            w.style.setProperty("--k", k++);
-            w.textContent = part;
-            frag.append(w);
-          }
-        }
-        child.replaceWith(frag);
-      } else if (child.nodeType === 1 && child.tagName !== "BR") wrap(child);
-    }
-  };
-  wrap(h);
-  h.classList.add("split");
-}
-
