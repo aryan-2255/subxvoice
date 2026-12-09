@@ -215,7 +215,6 @@ const miniPill = (phrases) => {
 };
 
 const pageHero = ({ eyebrow, h1, lede, ctas = "", phrases }) => `      <section class="page-hero">
-        <canvas data-field="drift" aria-hidden="true"></canvas>
         ${phrases ? miniPill(phrases) : ""}
         <div class="wrap">
           <p class="page-note">${eyebrow.charAt(0).toUpperCase()}${eyebrow.slice(1)}</p>
@@ -324,6 +323,7 @@ const home = page({
 
       <!-- Two ways to use your voice, set as type: no boxes. -->
       <section class="a-two" id="how" aria-labelledby="two-title">
+        <div class="voice-rule" aria-hidden="true"></div>
         <div class="wrap">
           <h2 id="two-title" class="reveal">One voice.<br />Two things it can do.</h2>
           <div class="a-cols">
@@ -390,6 +390,7 @@ const home = page({
 
       <!-- The clicks you no longer make: the steps strike through, come back, strike through again. -->
       <section class="c-band" aria-labelledby="clicks-title" data-clicks>
+        <div class="voice-rule" aria-hidden="true"></div>
         <div class="wrap">
           <h2 id="clicks-title" class="reveal">The clicks you<br />no longer make.</h2>
           <div class="c-rows">
@@ -418,6 +419,18 @@ const home = page({
               <span class="c-count">4 steps → 1 sentence</span>
             </div>
           </div>
+        </div>
+      </section>
+
+      <!-- Say it once: the words leave the pill glowing and land on the right as work that's done. -->
+      <section class="w-band" aria-labelledby="land-title" data-land>
+        <div class="wrap w-grid">
+          <div class="w-left">
+            <h2 id="land-title" class="reveal">Say it once.<br /><span>Watch it land.</span></h2>
+            <p class="sub reveal">Every sentence leaves as words and comes back as something finished: a reply sent, a meeting moved, a note posted, a line typed.</p>
+            <div class="w-pill" data-wsource><span class="wave" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i></span><span data-wsaid>tell riya friday works</span></div>
+          </div>
+          <div class="w-right"><div class="w-stack" data-wstack aria-live="polite"></div></div>
         </div>
       </section>
 
@@ -506,50 +519,56 @@ const home = page({
 
 // ---- Download --------------------------------------------------------------------------------
 
+const DOWNLOAD_FAQ = [
+  [
+    "Why does my computer ask me to confirm it the first time?",
+    "This early version isn't signed by Apple or Microsoft yet, so your computer checks with you once. On a Mac: open System Settings, then Privacy &amp; Security, and click Open Anyway next to SUBXVoice. On Windows: click More info, then Run anyway. You only do this the first time.",
+  ],
+  [
+    "What does the app ask for when it opens?",
+    "The microphone, so it can hear you, and the access it needs to type where your cursor is and to hear your key. It asks for each one as you set it up, and says why. <a href=\"/privacy/\">What happens to your data</a>.",
+  ],
+  [
+    "How does it stay up to date?",
+    "It checks for new versions by itself and tells you when one is ready. Your account, languages and dictionary carry over.",
+  ],
+  [
+    "What do I need?",
+    "A Mac with macOS 14 or later (Apple silicon or Intel), or a PC with Windows 10 or 11. A microphone, the built-in one works, and an internet connection while you talk.",
+  ],
+];
+
+const DOWNLOAD_ICON = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v12M6 11l6 6 6-6M5 20h14" /></svg>`;
+const osChoice = (os, icon, name, needs, href) => `<a class="d2-choice" data-os="${os}" href="${href}">
+              <span class="d2-icon">${icon}</span>
+              <span class="d2-name">${name}<small>${needs}</small></span>
+              <span class="d2-here">This computer</span>
+              <span class="wave d2-wave" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i></span>
+              <span class="d2-go">${DOWNLOAD_ICON}<span>Download</span></span>
+            </a>`;
+
 const download = page({
   path: "/download/",
-  title: "Download SUBXVoice for Mac and Windows",
+  title: "Download SUBXVoice: Free to Start",
   description:
-    "Download SUBXVoice, voice typing for Mac (macOS 14 or later) and Windows 10 and 11, with a step-by-step guide to installing and opening it the first time.",
+    "Download SUBXVoice for Mac (macOS 14 or later) or Windows 10 and 11. Free to start, and set up in about a minute.",
   schema: [crumbs([["/download/", "Download"]]), APP],
-  body: `${pageHero({
-    eyebrow: "Download",
-    phrases: ["Hold your key and talk", "Set up in a minute", "Reply to Riya: Friday works"],
-    h1: "Get SUBXVoice",
-    lede: "Free to start. Pick your computer, install, and hold the key to talk. Setup takes about a minute.",
-  })}
-      <section class="paper tight">
-        <div class="wrap install">
-          <article class="install-card" id="mac">
-            <h2>${APPLE}Mac</h2>
-            <p class="req">macOS 14 or later · Apple silicon or Intel</p>
-            ${macButton("cream", MAC_DMG)}
-            <ol>
-              <li>Open <b>SUBXVoice-mac.dmg</b> and drag SUBXVoice into <b>Applications</b>.</li>
-              <li>Open SUBXVoice. The first time, macOS says it can't check it for malicious software, because this early version is not yet signed by Apple. Click <b>Done</b>.</li>
-              <li>Open <b>System Settings → Privacy &amp; Security</b>, scroll down, and click <b>Open Anyway</b> next to SUBXVoice, then <b>Open</b>. You only do this once.</li>
-              <li>Allow the <b>microphone</b>, <b>Accessibility</b> (so it can type for you) and <b>Input Monitoring</b> (so it hears the key) when SUBXVoice asks.</li>
-              <li>Sign in with Google or your email, hold <b>fn</b>, and speak.</li>
-            </ol>
-            <p class="note">When a new version is out, SUBXVoice tells you in Settings → About and updates, with a button to download it.</p>
-          </article>
-          <article class="install-card" id="windows">
-            <h2>${WINDOWS}Windows</h2>
-            <p class="req">Windows 10 or 11</p>
-            ${winButton("cream", WIN_EXE)}
-            <ol>
-              <li>Run <b>SUBXVoice-windows-setup.exe</b>.</li>
-              <li>If Windows says it protected your PC, click <b>More info</b>, then <b>Run anyway</b>.</li>
-              <li>Sign in with Google or your email, choose your key, and speak.</li>
-            </ol>
-          </article>
+  body: `      <!-- Download: one choice to make, the visitor's own computer first. -->
+      <section class="d2-hero" aria-labelledby="dl-title">
+        <div class="wrap">
+          <h1 id="dl-title">Get SUBXVoice.</h1>
+          <p class="d2-lede">Free to start. Set up in about a minute.</p>
+          <div class="d2-choices" data-downloads>
+            ${osChoice("mac", APPLE, "Mac", "macOS 14 or later · Apple silicon and Intel", MAC_DMG)}
+            ${osChoice("windows", WINDOWS, "Windows", "Windows 10 and 11", WIN_EXE)}
+          </div>
+          <p class="d2-after">Open it, sign in with Google or your email, and hold your key to talk. The app shows you the rest as you go.</p>
         </div>
       </section>
-      <section class="paper tight" style="padding-top: 0">
-        <div class="wrap grid3">
-          <div class="reveal"><h2 style="font-size: 26px">Why the warning?</h2><p>Computers recognise an app's maker by a certificate from Apple or Microsoft. This early version of SUBXVoice doesn't carry one yet, so your computer asks you to confirm it once. Nothing else is different.</p></div>
-          <div class="reveal"><h2 style="font-size: 26px">What you need</h2><p>A Mac with macOS 14 or later, or a PC with Windows 10 or 11; a microphone (the built-in one works, a headset works best); and an internet connection while you dictate.</p></div>
-          <div class="reveal"><h2 style="font-size: 26px">Staying up to date</h2><p>SUBXVoice checks for new versions by itself and tells you in Settings when one is out. Your account, languages and dictionary carry over.</p></div>
+      <section class="paper tight">
+        <div class="wrap">
+          <h2 class="reveal">Good to know.</h2>
+          ${faqList(DOWNLOAD_FAQ)}
         </div>
       </section>`,
 });
@@ -961,7 +980,7 @@ const pricing = page({
   schema: [crumbs([["/pricing/", "Pricing"]]), faqSchema(PRICING_FAQ)],
   body: `${pageHero({
     eyebrow: "fair prices, in your currency",
-    phrases: ["Talk more, pay less", "Start free for 14 days", "Words for the whole team"],
+    phrases: ["Talk more, pay less", "Free words every week", "Words for the whole team"],
     h1: "Talk more. Pay less.",
     lede: "Start with 14 days of Plus, no card. Then stay on Free, or pick the plan that fits how much you write.",
   })}

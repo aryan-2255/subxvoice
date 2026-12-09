@@ -306,3 +306,70 @@ for (const demo of document.querySelectorAll("[data-writes], [data-does]")) {
     }
   })();
 }
+
+/* ---------- Say it once: words fly from the pill and land as work done ---------- */
+
+const landBand = document.querySelector("[data-land]");
+if (landBand) {
+  const source = landBand.querySelector("[data-wsource]");
+  const said = landBand.querySelector("[data-wsaid]");
+  const stack = landBand.querySelector("[data-wstack]");
+  const JOBS = [
+    ["tell riya friday works", "gmail", "Reply to Riya", "Mail · sent after your yes"],
+    ["move standup to eleven", "googlecalendar", "Standup moved to 11:00", "Calendar · team notified"],
+    ["post the release note in team", "slack", "Release note posted", "Slack · #team"],
+    ["lunch with aarnav at one", "notion", "\u201CLunch with Aarnav at one.\u201D", "Notion · typed where you were"],
+    ["create a ticket for the login bug", "jira", "Ticket created: Login bug", "Jira · assigned to you"],
+  ];
+  let cards = [];
+  const restack = () => {
+    cards.forEach((c, i) => {
+      c.style.transform = `translateY(${i * 92}px) scale(${1 - i * 0.04})`;
+      c.style.opacity = i > 2 ? 0 : 1 - i * 0.28;
+    });
+    cards.slice(3).forEach((c) => setTimeout(() => c.remove(), 700));
+    cards = cards.slice(0, 3);
+  };
+  const put = ([, app, title, sub]) => {
+    const c = document.createElement("div");
+    c.className = "w-job";
+    c.innerHTML = `<span class="icon"><img src="/assets/img/apps/${app}.svg" alt="" /></span><span><b>${title}</b><small>${sub}</small></span><span class="tick">\u2713</span>`;
+    c.style.transform = "translateY(-30px) scale(0.96)";
+    c.style.opacity = 0;
+    stack.prepend(c);
+    cards.unshift(c);
+    requestAnimationFrame(() => requestAnimationFrame(restack));
+  };
+  if (still) JOBS.slice(0, 3).reverse().forEach(put);
+  else {
+    const view = onScreen(landBand);
+    (async () => {
+      for (let i = 0; ; i = (i + 1) % JOBS.length) {
+        while (!view.in || document.hidden) await wait(400);
+        said.textContent = JOBS[i][0];
+        await wait(700);
+        const base = landBand.getBoundingClientRect();
+        const from = source.getBoundingClientRect();
+        const to = stack.getBoundingClientRect();
+        const fx = from.right - base.left - 30, fy = from.top - base.top + 18;
+        const tx = to.left - base.left + 70, ty = to.top - base.top + 24;
+        for (const [n, word] of JOBS[i][0].split(" ").entries()) {
+          const el = document.createElement("span");
+          el.className = "w-fly";
+          el.textContent = word;
+          landBand.append(el);
+          el.animate([
+            { transform: `translate(${fx}px, ${fy}px) scale(0.6)`, opacity: 0 },
+            { transform: `translate(${fx + 30}px, ${fy - 10}px) scale(1)`, opacity: 1, offset: 0.15 },
+            { transform: `translate(${(fx + tx) / 2}px, ${(fy + ty) / 2 - 60 - Math.random() * 60}px) scale(1.05)`, opacity: 1, offset: 0.6 },
+            { transform: `translate(${tx + n * 18}px, ${ty}px) scale(0.75)`, opacity: 0 },
+          ], { duration: 1400, easing: "cubic-bezier(.3,.6,.3,1)" }).onfinish = () => el.remove();
+          await wait(170);
+        }
+        await wait(1100);
+        put(JOBS[i]);
+        await wait(1800);
+      }
+    })();
+  }
+}

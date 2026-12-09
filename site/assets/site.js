@@ -513,3 +513,57 @@ for (const pill of $$("[data-minipill]")) {
     }
   })();
 }
+
+/* ---------- Download: the visitor's own computer, marked ---------- */
+
+{
+  const mine = /Windows/i.test(navigator.userAgent) ? "windows" : /Mac/i.test(navigator.userAgent) ? "mac" : "";
+  if (mine) for (const row of $$(".d2-choice")) row.classList.toggle("here", row.dataset.os === mine);
+}
+
+/* ---------- The voice as letters, everywhere a voice is shown ---------- */
+
+// In the app the voice is drawn as letters of many scripts in three rows, lit in blue as it is
+// heard (GlyphWave in RestPill.swift). Every small voice mark on the site is that, not bars.
+{
+  const SETS = ["afkpdinsglqv", "वखजरहचठगझत", "شعليتطقضحأم", "国他你的她有"];
+  const COLS = 8;
+  const marks = $$(".wave").filter((w) => !w.closest(".mp-glyphs, .p-glyphs"));
+  const grids = marks.map((w) => {
+    let html = "";
+    for (let row = 0; row < 3; row++)
+      for (let c = 0; c < COLS; c++) {
+        const set = [...SETS[Math.floor(c / 2) % SETS.length]];
+        html += `<b>${set[(c * 3 + row * 4) % set.length]}</b>`;
+      }
+    w.innerHTML = html;
+    w.classList.add("gw");
+    return { w, cells: [...w.children], seen: false, level: 0.5 };
+  });
+  const look = new IntersectionObserver((entries) => {
+    for (const e of entries) {
+      const g = grids.find((x) => x.w === e.target);
+      if (g) g.seen = e.isIntersecting;
+    }
+  });
+  for (const g of grids) look.observe(g.w);
+  const light = (g, now) => {
+    g.level = still ? 0.7 : Math.max(0.15, Math.min(1, g.level + (Math.random() - 0.48) * 0.4));
+    g.cells.forEach((cell, k) => {
+      const row = Math.floor(k / COLS);
+      const col = k % COLS;
+      const loud = g.level * (0.55 + 0.45 * Math.sin(col * 1.1 + now / 150));
+      const l = row === 1 ? loud / 0.3 : (loud - 0.45) / 0.3;
+      cell.className = l > 0.8 ? "lit" : l > 0.3 ? "half" : "";
+    });
+  };
+  if (still) grids.forEach((g) => light(g, 0));
+  else {
+    const tick = () => {
+      const now = performance.now();
+      for (const g of grids) if (g.seen && !document.hidden) light(g, now);
+      setTimeout(tick, 90);
+    };
+    tick();
+  }
+}
