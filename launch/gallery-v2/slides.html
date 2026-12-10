@@ -1,0 +1,145 @@
+<!doctype html>
+<html><head><meta charset="utf-8">
+<style>
+@font-face { font-family: "Funnel Display"; src: url("../../site/assets/fonts/funnel-display.woff2") format("woff2"); font-weight: 300 800; }
+@font-face { font-family: "Geist"; src: url("../../site/assets/fonts/geist.woff2") format("woff2"); font-weight: 100 900; }
+@font-face { font-family: "JetBrains Mono"; src: url("../../site/assets/fonts/jetbrains-mono.woff2") format("woff2"); }
+:root { --ink:#16171a; --soft:#5a5e66; --faint:#8a8e96; --line:#e6e8ec; --paper:#f6f7f9; --blue:#2a72d4; --voice:#9fd0ff; --stage:#17181b; }
+* { box-sizing: border-box; margin: 0; }
+html, body { width: 1270px; height: 760px; overflow: hidden; background: #fff; color: var(--ink); font-family: Geist, system-ui, sans-serif; -webkit-font-smoothing: antialiased; }
+.slide { position: absolute; inset: 0; display: none; padding: 72px 76px; }
+.slide.on { display: grid; grid-template-columns: 470px 1fr; gap: 56px; align-items: center; }
+/* The brand texture: faint letters of many scripts behind the product, as on the site. */
+.tex { position: absolute; inset: 0 0 0 46%; font: 13px/16px "JetBrains Mono", monospace; color: #c9ced6; opacity: .55; overflow: hidden; white-space: pre; letter-spacing: 1px;
+  -webkit-mask-image: linear-gradient(90deg, transparent, #000 30%); mask-image: linear-gradient(90deg, transparent, #000 30%); }
+.copy { position: relative; z-index: 2; }
+.brand { display: flex; align-items: center; gap: 10px; font: 600 17px Geist; margin-bottom: 40px; }
+.brand i { width: 30px; height: 30px; border-radius: 7px; background: url("../../site/assets/img/subx-icon.svg") center/contain no-repeat; }
+h1 { font: 700 66px/0.98 "Funnel Display"; letter-spacing: -0.035em; }
+.copy p { margin-top: 22px; font: 21px/1.5 Geist; color: var(--soft); max-width: 25em; }
+.plat { margin-top: 34px; display: flex; gap: 8px; flex-wrap: wrap; }
+.plat span { padding: 7px 13px; border-radius: 999px; border: 1px solid var(--line); font: 500 14px Geist; color: var(--soft); background: #fff; }
+.stage { position: relative; z-index: 2; height: 100%; display: grid; align-items: center; }
+.win { background: #fff; border-radius: 16px; border: 1px solid var(--line); box-shadow: 0 30px 70px -30px rgb(20 30 50 / 28%), 0 2px 6px rgb(20 30 50 / 6%); overflow: hidden; }
+.bar { height: 40px; display: flex; align-items: center; gap: 7px; padding: 0 16px; border-bottom: 1px solid var(--line); background: var(--paper); }
+.bar b { width: 11px; height: 11px; border-radius: 50%; background: #dcdfe4; }
+.bar em { margin-left: 12px; font: 500 13px Geist; color: var(--faint); font-style: normal; }
+.pill { display: inline-flex; align-items: center; gap: 12px; padding: 11px 18px 11px 14px; border-radius: 999px; background: var(--stage); color: #eceff3; font: 500 15px Geist; box-shadow: 0 16px 40px -14px rgb(0 0 0 / 45%); }
+.wave { display: flex; gap: 3px; font: 600 12px "JetBrains Mono"; color: var(--voice); letter-spacing: 0; }
+.wave span:nth-child(odd) { opacity: .55; }
+.key { padding: 3px 8px; border-radius: 6px; background: rgb(255 255 255 / 12%); font: 600 12px "JetBrains Mono"; }
+.row { display: flex; align-items: center; gap: 12px; }
+.tick { width: 22px; height: 22px; border-radius: 50%; background: #e7f1fd; color: var(--blue); display: grid; place-items: center; font: 700 13px Geist; flex: none; }
+.app { width: 30px; height: 30px; border-radius: 8px; display: grid; place-items: center; font: 700 13px Geist; color: #fff; flex: none; }
+</style></head><body>
+
+<!-- 1: dictation into any app -->
+<section class="slide" id="s1"><div class="tex" data-tex></div>
+  <div class="copy"><div class="brand"><i></i>SUBXVoice</div>
+    <h1>Talk instead of type.</h1>
+    <p>Hold one key, speak, let go. Clean, punctuated text lands wherever your cursor is, in any app.</p>
+    <div class="plat"><span>Mac</span><span>Windows</span><span>iPhone and Android soon</span></div></div>
+  <div class="stage"><div>
+    <div class="win"><div class="bar"><b></b><b></b><b></b><em>New message</em></div>
+      <div style="padding:22px 26px 30px">
+        <div style="font:14px Geist;color:var(--faint);border-bottom:1px solid var(--line);padding-bottom:10px">To&nbsp;&nbsp;<span style="color:var(--ink)">Maya Chen</span></div>
+        <div style="font:14px Geist;color:var(--faint);border-bottom:1px solid var(--line);padding:10px 0">Subject&nbsp;&nbsp;<span style="color:var(--ink)">Thursday review</span></div>
+        <div style="font:17px/1.65 Geist;padding-top:18px">Hi Maya,<br><br>Thursday at 3 works for me. I'll bring the updated numbers and the two design options, so we can decide on the spot.<br><br>Talk soon,<br>Sam<span style="display:inline-block;width:2px;height:20px;background:var(--blue);vertical-align:-4px;margin-left:2px"></span></div>
+      </div></div>
+    <div style="display:flex;justify-content:center;margin-top:-22px;position:relative">
+      <div class="pill"><span class="key">fn</span><div class="wave"><span>a</span><span>ж</span><span>あ</span><span>क</span><span>م</span><span>e</span><span>한</span><span>ß</span><span>o</span></div>Writing…</div></div>
+    <div style="margin:22px auto 0;width:fit-content;padding:6px 12px;border-radius:8px;background:#fff;font:14px Geist;color:var(--faint);text-align:center">You said: "hi maya um thursday at three works for me, I'll bring the, uh, updated numbers…"</div>
+  </div></div>
+</section>
+
+<!-- 2: languages -->
+<section class="slide" id="s2"><div class="tex" data-tex></div>
+  <div class="copy"><div class="brand"><i></i>SUBXVoice</div>
+    <h1>60 languages. Switch mid&#8209;sentence.</h1>
+    <p>Speak the way you think. It writes what you said, in the script you use, and never translates unless you ask.</p></div>
+  <div class="stage"><div style="display:grid;gap:14px">
+    
+    <div class="win" style="padding:18px 22px"><div class="row" style="justify-content:space-between"><span style="font:17px Geist">Can we push the launch to Friday? Le dije al equipo que sí.</span><span style="font:600 12px 'JetBrains Mono';color:var(--blue)">EN · ES</span></div></div>
+    <div class="win" style="padding:18px 22px"><div class="row" style="justify-content:space-between"><span style="font:17px Geist">Das Meeting ist um zehn, and I'll send the deck before.</span><span style="font:600 12px 'JetBrains Mono';color:var(--blue)">DE · EN</span></div></div>
+    <div class="win" style="padding:18px 22px"><div class="row" style="justify-content:space-between"><span style="font:17px Geist">明日の会議は延期です。New time coming soon.</span><span style="font:600 12px 'JetBrains Mono';color:var(--blue)">JA · EN</span></div></div>
+    <div class="win" style="padding:18px 22px"><div class="row" style="justify-content:space-between"><span style="font:17px Geist">Je finis le rapport ce soir, promis.</span><span style="font:600 12px 'JetBrains Mono';color:var(--blue)">FR</span></div></div>
+    <div class="win" style="padding:18px 22px"><div class="row" style="justify-content:space-between"><span style="font:17px Geist">कल की मीटिंग 11 बजे है, please confirm.</span><span style="font:600 12px 'JetBrains Mono';color:var(--blue)">HI · EN</span></div></div>
+    <div class="win" style="padding:18px 22px"><div class="row" style="justify-content:space-between"><span style="font:17px Geist">O relatório está pronto. Sending it now.</span><span style="font:600 12px 'JetBrains Mono';color:var(--blue)">PT · EN</span></div></div>
+  </div></div>
+</section>
+
+<!-- 3: Buddy -->
+<section class="slide" id="s3"><div class="tex" data-tex></div>
+  <div class="copy"><div class="brand"><i></i>SUBXVoice</div>
+    <h1>Ask Buddy. It gets it done.</h1>
+    <p>Hold the second key and say what you need. Buddy replies, schedules and posts across your apps, and asks before anything goes out.</p></div>
+  <div class="stage"><div class="win" style="padding:26px">
+    <div style="display:flex;justify-content:flex-end"><div style="max-width:420px;padding:14px 18px;border-radius:18px 18px 4px 18px;background:var(--blue);color:#fff;font:17px/1.45 Geist">Reply to Maya that Thursday works, put it in my calendar and tell the team in Slack.</div></div>
+    <div style="margin-top:24px;display:grid;gap:12px">
+      <div class="row" style="padding:14px 16px;border:1px solid var(--line);border-radius:12px"><div class="app" style="background:#d93025">M</div><div style="flex:1"><b style="font:600 15px Geist">Reply sent to Maya Chen</b><div style="font:14px Geist;color:var(--faint)">Gmail · "Thursday at 3 works for me."</div></div><div class="tick">✓</div></div>
+      <div class="row" style="padding:14px 16px;border:1px solid var(--line);border-radius:12px"><div class="app" style="background:#1a73e8">31</div><div style="flex:1"><b style="font:600 15px Geist">Thursday review, 3:00 PM added</b><div style="font:14px Geist;color:var(--faint)">Google Calendar · Maya invited</div></div><div class="tick">✓</div></div>
+      <div class="row" style="padding:14px 16px;border:1px solid var(--line);border-radius:12px"><div class="app" style="background:#4a154b">#</div><div style="flex:1"><b style="font:600 15px Geist">Posted in #design-team</b><div style="font:14px Geist;color:var(--faint)">Slack · "Review with Maya moved to Thursday 3 PM."</div></div><div class="tick">✓</div></div>
+    </div>
+    <div style="margin-top:22px;display:flex;justify-content:center"><div class="pill"><div class="wave"><span>·</span><span>·</span><span>·</span></div>Done. Three things, about eight seconds.</div></div>
+  </div></div>
+</section>
+
+<!-- 4: Notetaker -->
+<section class="slide" id="s4"><div class="tex" data-tex></div>
+  <div class="copy"><div class="brand"><i></i>SUBXVoice</div>
+    <h1>Every meeting, written up and sent.</h1>
+    <p>Notetaker records with you on any call, with no bot joining. When it ends, Buddy sends the notes to everyone who was there.</p></div>
+  <div class="stage"><div class="win"><div class="bar"><b></b><b></b><b></b><em>Weekly product sync · 32 min</em></div>
+    <div style="padding:22px 26px;display:grid;gap:16px">
+      <div><div style="font:600 13px 'JetBrains Mono';color:var(--blue)">SUMMARY</div><div style="margin-top:6px;font:16px/1.55 Geist">Launch stays on the 14th. Onboarding gets one fewer step, and pricing copy is final.</div></div>
+      <div><div style="font:600 13px 'JetBrains Mono';color:var(--blue)">DECISIONS</div><div style="margin-top:6px;font:16px/1.6 Geist">• Ship the new sign-in on Monday<br>• Keep the free plan as it is</div></div>
+      <div><div style="font:600 13px 'JetBrains Mono';color:var(--blue)">NEXT STEPS</div><div style="margin-top:6px;font:16px/1.6 Geist">• Priya: final screenshots by Wednesday<br>• Tom: release notes draft<br>• Sam: confirm the date with support</div></div>
+      <div class="row" style="justify-content:space-between;padding-top:14px;border-top:1px solid var(--line)">
+        <div class="row" style="gap:-6px"><span style="display:flex">
+          <i style="width:30px;height:30px;border-radius:50%;background:#e8b4a0;border:2px solid #fff"></i><i style="width:30px;height:30px;border-radius:50%;background:#a9c7e8;border:2px solid #fff;margin-left:-8px"></i><i style="width:30px;height:30px;border-radius:50%;background:#c6dcb2;border:2px solid #fff;margin-left:-8px"></i><i style="width:30px;height:30px;border-radius:50%;background:#d9c6e8;border:2px solid #fff;margin-left:-8px"></i><i style="width:30px;height:30px;border-radius:50%;background:#f0d89a;border:2px solid #fff;margin-left:-8px"></i></span>
+          <span style="font:15px Geist;color:var(--soft)">Sent to all 5 attendees</span></div>
+        <div class="tick">✓</div></div>
+    </div></div></div>
+</section>
+
+<!-- 5: apps -->
+<section class="slide" id="s5"><div class="tex" data-tex></div>
+  <div class="copy"><div class="brand"><i></i>SUBXVoice</div>
+    <h1>Works with 900+ apps.</h1>
+    <p>Connect once, then just say it. Mail, calendar, chat, docs, tickets and CRM, all from one key.</p></div>
+  <div class="stage"><div style="display:grid;grid-template-columns:repeat(4,1fr);gap:14px" data-apps></div></div>
+</section>
+
+<!-- 6: time -->
+<section class="slide" id="s6"><div class="tex" data-tex></div>
+  <div class="copy"><div class="brand"><i></i>SUBXVoice</div>
+    <h1>Get an hour back, every day.</h1>
+    <p>Most people type about 40 words a minute and speak about 150. Free to start. Built for people and teams everywhere.</p></div>
+  <div class="stage"><div class="win" style="padding:34px 36px">
+    <div style="font:600 13px 'JetBrains Mono';color:var(--faint)">WORDS PER MINUTE</div>
+    <div style="margin-top:22px;display:grid;gap:22px">
+      <div><div class="row" style="justify-content:space-between;font:500 16px Geist"><span>Typing</span><span style="color:var(--soft)">40</span></div><div style="margin-top:8px;height:16px;border-radius:8px;background:var(--paper)"><div style="width:26.6%;height:100%;border-radius:8px;background:#c5cad2"></div></div></div>
+      <div><div class="row" style="justify-content:space-between;font:500 16px Geist"><span>Talking with SUBXVoice</span><span style="color:var(--blue)">150</span></div><div style="margin-top:8px;height:16px;border-radius:8px;background:var(--paper)"><div style="width:100%;height:100%;border-radius:8px;background:var(--blue)"></div></div></div>
+    </div>
+    <div style="margin-top:34px;display:grid;grid-template-columns:repeat(3,1fr);gap:14px">
+      <div style="padding:18px;border-radius:12px;background:var(--paper)"><div style="font:700 36px 'Funnel Display'">3.7×</div><div style="font:14px Geist;color:var(--soft)">faster than typing</div></div>
+      <div style="padding:18px;border-radius:12px;background:var(--paper)"><div style="font:700 36px 'Funnel Display'">60</div><div style="font:14px Geist;color:var(--soft)">languages</div></div>
+      <div style="padding:18px;border-radius:12px;background:var(--paper)"><div style="font:700 36px 'Funnel Display'">900+</div><div style="font:14px Geist;color:var(--soft)">connected apps</div></div>
+    </div>
+  </div></div>
+</section>
+
+<script>
+const n = Number(new URLSearchParams(location.search).get("n") || 1);
+document.getElementById("s" + n).classList.add("on");
+const chars = "aбвあかकखمنهΩλ한글ßéñ日本語中文ไทยעבאאזabcdefghij0123456789";
+for (const t of document.querySelectorAll("[data-tex]")) {
+  let s = ""; let seed = 7 * n;
+  for (let r = 0; r < 52; r++) { for (let c = 0; c < 70; c++) { seed = (seed * 9301 + 49297) % 233280; s += chars[seed % chars.length]; } s += "\n"; }
+  t.textContent = s;
+}
+const apps = [["Gmail","#d93025"],["Slack","#4a154b"],["Notion","#16171a"],["Calendar","#1a73e8"],["Jira","#0052cc"],["Linear","#5e6ad2"],["GitHub","#24292f"],["Outlook","#0a64c4"],["HubSpot","#ff7a59"],["Salesforce","#00a1e0"],["Drive","#188038"],["Trello","#0079bf"],["Asana","#f06a6a"],["Zoom","#2d8cff"],["Teams","#5059c9"],["885 more","#2a72d4"]];
+const g = document.querySelector("[data-apps]");
+if (g) g.innerHTML = apps.map(([a, c]) => `<div class="win" style="padding:16px;display:flex;align-items:center;gap:10px"><div class="app" style="background:${c}">${a === "885 more" ? "+" : a[0]}</div><span style="font:500 15px Geist">${a}</span></div>`).join("");
+</script>
+</body></html>
