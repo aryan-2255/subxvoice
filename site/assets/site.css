@@ -2116,8 +2116,9 @@ html.js .pricing:not(.priced) [data-currency-note] { visibility: hidden; }
 .l-band .btn.cream, .w-band .btn.cream, .a-day .btn.cream { background: #ffffff; color: var(--ink); }
 .hero { background: var(--page) !important; color: var(--ink); }
 .hero::before { display: none; }
-/* No fade over the hero: the words keep clean paper around them (stage.js), like every section. */
-.hero::after { display: none !important; }
+/* White under the words so they read over the letters, without hiding the person. */
+.hero::after { display: block !important; content: ""; position: absolute; inset: 0; pointer-events: none; z-index: 1;
+  background: linear-gradient(90deg, transparent 38%, rgb(255 255 255 / 82%) 56%, #ffffff 72%), linear-gradient(0deg, #ffffff 0%, transparent 16%) !important; }
 .hero .wrap { z-index: 2; }
 .hero h1 { color: var(--ink); }
 .hero h1 .typed { color: var(--accent); }
