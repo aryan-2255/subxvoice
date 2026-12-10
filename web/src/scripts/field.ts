@@ -311,6 +311,8 @@ export function startField() {
   const floatHoles = (sy: number) => {
     const out: number[][] = [];
     for (const el of floats()) {
+      // Nothing to show yet (a line between two scenes): the letters run on under it.
+      if (+getComputedStyle(el).opacity < 0.05) continue;
       const words = document.createTreeWalker(el, NodeFilter.SHOW_TEXT);
       const rects: DOMRect[] = [];
       for (let n = words.nextNode(); n; n = words.nextNode()) {
@@ -318,6 +320,8 @@ export function startField() {
         range.selectNodeContents(n);
         rects.push(...range.getClientRects());
       }
+      for (const img of el.querySelectorAll("img, svg")) rects.push(img.getBoundingClientRect());
+      // A line that is fading in or out still gets its paper: words appear on clean ground.
       for (const q of rects) {
         if (!q.width || q.bottom < 0 || q.top > H) continue;
         // Never leave a sliver between the hole and the edge of the screen.
@@ -337,7 +341,8 @@ export function startField() {
     last = now;
     const sy = scrollY;
     const wiping = bands.some((b) => b.seen > 0 && (now - b.seen) / 1000 < WIPE + 0.6);
-    const key = `${sy}|${W}|${rows}`;
+    const holes = floatHoles(sy);
+    const key = `${sy}|${W}|${rows}|${holes.join(";")}`;
     if (key === drawnAt && !wiping && !active.size) return;
     drawnAt = key;
     ctx.setTransform(k, 0, 0, k, 0, 0);
@@ -368,7 +373,7 @@ export function startField() {
         ctx.fillRect(s * CW, y, (e - s) * CW, CH);
       }
     }
-    for (const [x, y, w2, h2] of floatHoles(sy)) ctx.clearRect(x, y, w2, h2);
+    for (const [x, y, w2, h2] of holes) ctx.clearRect(x, y, w2, h2);
     if (active.size) {
       ctx.font = FONT;
       ctx.textAlign = "center";
