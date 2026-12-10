@@ -150,6 +150,17 @@ export function startSheet() {
     }, { passive: true });
   }
 
+  // From the sheet's own ink to the voice's blue, so the start and end of a touch are seamless;
+  // 32 steps per tone, worked out once.
+  const inks = [1, 2].map((tone) => {
+    const [from, to, base] = tone === 2 ? [[236, 239, 243], [159, 208, 255], 0.075] : [[24, 25, 27], [42, 114, 212], 0.17];
+    return [...Array(33).keys()].map((n) => {
+      const life = n / 32, m = Math.min(1, life * 1.6);
+      return `rgb(${from.map((v, i) => Math.round(v + (to[i] - v) * m)).join(" ")} / ${(base + (0.9 - base) * life).toFixed(3)})`;
+    });
+  });
+  const ink = (tone: number, life: number) => inks[tone - 1][Math.round(Math.min(1, life) * 32)];
+
   let last = performance.now();
   const draw = (now: number) => {
     const dt = (now - last) / 1000;
@@ -194,18 +205,15 @@ export function startSheet() {
         if (cell.age > 0.3 && life < 0.01) { active.delete(id); continue; }
         const y = cell.r * CH - sy;
         if (y < -CH || y > H) continue;
+        ctx.setTransform(k, 0, 0, k, 0, 0);
         ctx.clearRect(cell.c * CW, y, CW, CH);
-        ctx.save();
-        ctx.translate(cell.c * CW + CW / 2 + cell.nx * 3 * life, y + CH / 2 + cell.ny * 3 * life);
-        ctx.rotate(cell.a * life);
-        ctx.scale(1 + 0.3 * life, 1 + 0.3 * life);
-        // From the sheet's own ink to the voice's blue, so the start and end of a touch are seamless.
-        const [from, to, base] = cell.tone === 2 ? [[236, 239, 243], [159, 208, 255], 0.075] : [[24, 25, 27], [42, 114, 212], 0.17];
-        const m = Math.min(1, life * 1.6);
-        ctx.fillStyle = `rgb(${from.map((v, i) => Math.round(v + (to[i] - v) * m)).join(" ")} / ${base + (0.9 - base) * life})`;
+        // One transform per letter (turn, a touch larger, a step aside), set directly: no save/restore.
+        const sc = (1 + 0.3 * life) * k, cos = Math.cos(cell.a * life) * sc, sin = Math.sin(cell.a * life) * sc;
+        ctx.setTransform(cos, sin, -sin, cos, (cell.c * CW + CW / 2 + cell.nx * 3 * life) * k, (y + CH / 2 + cell.ny * 3 * life) * k);
+        ctx.fillStyle = ink(cell.tone, life);
         ctx.fillText(glyphAt(cell.c, cell.r), 0, CH / 2 - 3);
-        ctx.restore();
       }
+      ctx.setTransform(k, 0, 0, k, 0, 0);
     }
   };
 
