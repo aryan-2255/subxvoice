@@ -4,7 +4,7 @@
 // under them; nothing is measured, so a heading that slides, sticks or types itself out is always
 // on clean ground. This file only prints the sheet: which sections get letters (data-sheet: full,
 // sides, none; data-print forces letters into one element's box), the fill as a section first
-// comes into view, and the cursor's glow.
+// comes into view, and the cursor's trail.
 
 const GLYPHS = [
   ..."afkpdinsglqvwzrtmeyhbAKRSTMवखजरहचठगझतमनकशلعليتطقضحأمنسب国他你的她有说话字写日本語あいうえおかきくけこ한국어말글Ελληνικάжизньсловоதமிழ்বাংলাગુજરાતીעבריתไทย",
@@ -14,7 +14,8 @@ export const CW = 10; // one letter cell, px: paper margins are whole cells (CSS
 export const CH = 13;
 const FONT = '11px "JetBrains Mono", ui-monospace, monospace';
 const SIDE_MIN = 6; // a side strip narrower than this many cells is not printed at all
-const TRAIL = 52; // px round the cursor's path that a slow trail reaches; a flick reaches further
+const PATH = 22; // half-width of the cursor's trail, px
+const HOLD = 0.35, FADE = 1.1; // seconds a touched letter stays turned, then takes to settle
 const TC = 64, TR = 48; // the repeating block of letters, in cells
 const WIPE = 0.9; // s for the first screen's letters to print, left to right, when the page opens
 
@@ -115,8 +116,9 @@ export function startSheet() {
     }
   }, { rootMargin: "0px 0px 100% 0px", threshold: 0 });
 
-  // The cursor's trail: letters along its path light up a soft blue where they are, then settle.
-  type Cell = { c: number; r: number; e: number; age: number; tone: number; life?: number };
+  // The cursor's trail: letters on its path turn to follow the movement and take a blue tint, then
+  // settle back upright. A trail, not a spotlight.
+  type Cell = { c: number; r: number; e: number; a: number; age: number; tone: number; life?: number };
   const active = new Map<number, Cell>();
   let prev: { x: number; y: number } | null = null;
   const toneAt = (r: number, c: number) => {
@@ -125,70 +127,52 @@ export function startSheet() {
   };
   if (!still && matchMedia("(pointer: fine)").matches) {
     addEventListener("pointermove", (e) => {
+      if (e.pointerType !== "mouse") return;
       const p = { x: e.clientX, y: e.clientY + scrollY };
       const q = prev;
       prev = p;
       if (!q) return;
-      const dx = p.x - q.x, dy = p.y - q.y, len = Math.hypot(dx, dy);
-      if (len < 2) return;
-      const ux = dx / len, uy = dy / len;
-      // A flick carries further: the faster the hand, the wider the glow, and it runs on ahead of
-      // the cursor along its way, fading with distance.
-      const speed = Math.min(1, len / 60);
-      const reach = TRAIL * (1 + 1.2 * speed);
-      const ahead = 260 * speed * speed;
-      const ex = p.x + ux * ahead, ey = p.y + uy * ahead, span = len + ahead;
-      const c0 = Math.max(0, Math.floor((Math.min(ex, q.x) - reach) / CW)), c1 = Math.min(cols - 1, Math.ceil((Math.max(ex, q.x) + reach) / CW));
-      const r0 = Math.floor((Math.min(ey, q.y) - reach) / CH), r1 = Math.ceil((Math.max(ey, q.y) + reach) / CH);
+      const dx = p.x - q.x, dy = p.y - q.y, len = Math.hypot(dx, dy) || 1;
+      const angle = Math.atan2(dy, dx);
+      const c0 = Math.max(0, Math.floor((Math.min(p.x, q.x) - PATH) / CW)), c1 = Math.min(cols - 1, Math.ceil((Math.max(p.x, q.x) + PATH) / CW));
+      const r0 = Math.floor((Math.min(p.y, q.y) - PATH) / CH), r1 = Math.ceil((Math.max(p.y, q.y) + PATH) / CH);
       for (let r = r0; r <= r1; r++)
         for (let c = c0; c <= c1; c++) {
           const cx = c * CW + CW / 2, cy = r * CH + CH / 2;
-          const along = Math.max(0, Math.min(span, (cx - q.x) * ux + (cy - q.y) * uy));
-          const d = Math.hypot(q.x + ux * along - cx, q.y + uy * along - cy);
-          // Past the cursor the reach narrows and the force fades, like a wave running out.
-          const past = along > len ? (along - len) / Math.max(1, ahead) : 0;
-          const width = reach * (1 - 0.55 * past);
-          if (d > width) continue;
+          const t = Math.max(0, Math.min(1, ((cx - q.x) * dx + (cy - q.y) * dy) / (len * len)));
+          const d = Math.hypot(q.x + dx * t - cx, q.y + dy * t - cy);
+          if (d > PATH) continue;
           const tone = toneAt(r, c);
           if (!tone) continue;
-          const fall = 1 - d / width;
-          const e2 = fall * fall * Math.min(1, 0.4 + len / 18) * (1 - past) ** 1.5;
-          if (e2 < 0.03) continue;
-          const key = r * 4096 + c, old = active.get(key);
-          if (old && old.e >= e2) continue;
-          active.set(key, { c, r, e: e2, age: 0, tone });
+          const key = r * 4096 + c, strength = 1 - d / PATH, old = active.get(key);
+          if (!old || old.e < strength) active.set(key, { c, r, e: strength, a: angle, age: 0, tone });
         }
     }, { passive: true });
   }
 
-  // Every letter the trail can show, drawn once as a small picture with its soft glow, in a few
-  // steps from the sheet's own ink to the voice's blue. A touched letter stays exactly where it is
-  // and only lights up; drawing live text and blur every frame is what made the page feel heavy.
-  const MIX = 5, SW = Math.ceil(CW * 2.4 * k), SH = Math.ceil(CH * 2.4 * k);
+  // Every letter the trail can show, drawn once as a small picture in grey and in blue, a little
+  // larger than the sheet's so a grown letter stays sharp: turning and scaling a picture is cheap,
+  // drawing live text at a new angle every frame is what made the page feel heavy.
+  const BIG = 1.35, SW = Math.ceil(CW * 2.6 * k), SH = Math.ceil(CH * 2.6 * k);
   const PER = 24, ROWS = Math.ceil(GLYPHS.length / PER);
   let atlas: HTMLCanvasElement | null = null;
   const glyphIndex = (c: number, r: number) => ((((c % TC) * 73856093) ^ ((r % TR) * 19349663)) >>> 0) % GLYPHS.length;
+  const COLOURS = ["24 25 27", "42 114 212", "236 239 243", "159 208 255"]; // light ink, light blue, dark ink, dark blue
   const makeAtlas = () => {
     const a = document.createElement("canvas");
     a.width = PER * SW;
-    a.height = ROWS * SH * MIX * 2;
+    a.height = ROWS * SH * COLOURS.length;
     const g = a.getContext("2d")!;
     g.font = FONT;
     g.textAlign = "center";
     g.textBaseline = "alphabetic";
-    [[[24, 25, 27], [42, 114, 212], "42 114 212"], [[236, 239, 243], [159, 208, 255], "159 208 255"]].forEach(([from, to, halo], t) => {
-      for (let m = 0; m < MIX; m++) {
-        const f = m / (MIX - 1);
-        g.fillStyle = `rgb(${(from as number[]).map((v, i) => Math.round(v + ((to as number[])[i] - v) * f)).join(" ")})`;
-        // The light round a letter grows as it turns blue: soft, never a shape of its own.
-        g.shadowColor = `rgb(${halo} / ${0.55 * f})`;
-        g.shadowBlur = 5 * f * k;
-        GLYPHS.forEach((ch, n) => {
-          const x = (n % PER) * SW + SW / 2, y = ((t * MIX + m) * ROWS + Math.floor(n / PER)) * SH + SH / 2;
-          g.setTransform(k, 0, 0, k, x, y);
-          g.fillText(ch, 0, CH / 2 - 3);
-        });
-      }
+    COLOURS.forEach((rgb, block) => {
+      g.fillStyle = `rgb(${rgb})`;
+      GLYPHS.forEach((ch, n) => {
+        // The picture's centre is the letter's baseline centre, the point it turns about.
+        g.setTransform(BIG * k, 0, 0, BIG * k, (n % PER) * SW + SW / 2, (block * ROWS + Math.floor(n / PER)) * SH + SH / 2);
+        g.fillText(ch, 0, 0);
+      });
     });
     return a;
   };
@@ -211,7 +195,7 @@ export function startSheet() {
     if (!whole) {
       x0 = Infinity; y0 = Infinity; x1 = -Infinity; y1 = -Infinity;
       const grow = (c: number, r: number) => {
-        // A letter's glow spills a little past its square, so the strip reaches past it.
+        // A turned, grown letter spills a little past its square, so the strip reaches past it.
         x0 = Math.min(x0, (c - 3) * CW); x1 = Math.max(x1, (c + 4) * CW);
         y0 = Math.min(y0, (r - 3) * CH - sy); y1 = Math.max(y1, (r + 4) * CH - sy);
       };
@@ -254,10 +238,8 @@ export function startSheet() {
       let lo: number[] | null = null;
       for (const [id, cell] of active) {
         cell.age += dt;
-        const rise = Math.min(1, cell.age / 0.12);
-        const fade = cell.age < 0.3 ? 1 : Math.max(0, 1 - (cell.age - 0.3) / 1.3);
-        const life = cell.e * rise * fade * fade * (3 - 2 * fade); // smooth in, smooth out
-        if (cell.age > 0.3 && life < 0.01) {
+        const life = cell.age < HOLD ? cell.e : cell.e * Math.max(0, 1 - (cell.age - HOLD) / FADE);
+        if (life <= 0.01) {
           // Gone: its square is painted plain once more on the next frame.
           lo = lo ? [Math.min(lo[0], cell.c), Math.min(lo[1], cell.r), Math.max(lo[2], cell.c), Math.max(lo[3], cell.r)] : [cell.c, cell.r, cell.c, cell.r];
           active.delete(id);
@@ -274,10 +256,14 @@ export function startSheet() {
       for (const cell of live) ctx.clearRect(cell.c * CW, cell.r * CH - sy, CW, CH);
       for (const cell of live) {
         const life = cell.life!, y = cell.r * CH - sy;
-        ctx.setTransform(1, 0, 0, 1, (cell.c * CW + CW / 2) * k, (y + CH / 2) * k);
-        const n = glyphIndex(cell.c, cell.r), m = Math.round(Math.min(1, life * 1.6) * (MIX - 1));
-        ctx.globalAlpha = BASE[cell.tone] + (0.75 - BASE[cell.tone]) * Math.min(1, life);
-        ctx.drawImage(atlas, (n % PER) * SW, (((cell.tone - 1) * MIX + m) * ROWS + Math.floor(n / PER)) * SH, SW, SH, -SW / 2, -SH / 2, SW, SH);
+        // Turned to follow the movement and a little larger, about the letter's own baseline, so
+        // nothing jumps as it settles back upright.
+        const ease = life * life * (3 - 2 * life);
+        const sc = (1 + 0.35 * ease) / BIG, cos = Math.cos(cell.a * ease) * sc, sin = Math.sin(cell.a * ease) * sc;
+        ctx.setTransform(cos, sin, -sin, cos, (cell.c * CW + CW / 2) * k, (y + CH - 3) * k);
+        const blue = ease > 0.15, block = (cell.tone - 1) * 2 + (blue ? 1 : 0), n = glyphIndex(cell.c, cell.r);
+        ctx.globalAlpha = blue ? 0.25 + 0.6 * ease : BASE[cell.tone] + 0.3 * ease;
+        ctx.drawImage(atlas, (n % PER) * SW, (block * ROWS + Math.floor(n / PER)) * SH, SW, SH, -SW / 2, -SH / 2, SW, SH);
       }
       ctx.globalAlpha = 1;
       dirty = lo;
