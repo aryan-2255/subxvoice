@@ -17,7 +17,30 @@ const SWATCHES = [
   ["Green", "#1f9d55"],
   ["Graphite", "#3b3f46"],
 ];
-const MIN = 24; // smallest window, px
+const MIN = 24; // smallest block, px
+const SNAP = 14; // an edge this close to another block's edge, or the section's, joins it, px
+
+/** Line a block's edges up with the section's and with the other blocks', so hand-drawn edges sit straight. */
+function snap(q, others, b, keepSize) {
+  for (const [pos, size, full] of [["x", "w", b.width], ["y", "h", b.height]]) {
+    const lines = [0, 1];
+    for (const o of others) if (o !== q) lines.push(o[pos], o[pos] + o[size]);
+    const near = (v) => {
+      let best = null;
+      for (const l of lines) if (Math.abs(l - v) * full <= SNAP && (best === null || Math.abs(l - v) < Math.abs(best - v))) best = l;
+      return best;
+    };
+    const a = near(q[pos]), z = near(q[pos] + q[size]);
+    if (keepSize) {
+      if (a !== null && (z === null || Math.abs(a - q[pos]) <= Math.abs(z - q[pos] - q[size]))) q[pos] = a;
+      else if (z !== null) q[pos] = z - q[size];
+    } else {
+      const end = z ?? q[pos] + q[size];
+      if (a !== null) q[pos] = a;
+      q[size] = Math.max(0, end - q[pos]);
+    }
+  }
+}
 
 const css = `
 .ed-ui { position:absolute; inset:0; z-index:60; cursor:crosshair; }
@@ -116,6 +139,8 @@ function overlay(section, i) {
     const up = () => {
       d.removeEventListener("pointermove", move);
       d.classList.remove("sel");
+      snap(q, [...list("windows"), ...list("clear")], b, mode === "move");
+      render();
       changed();
     };
     d.addEventListener("pointermove", move);
@@ -143,6 +168,7 @@ function overlay(section, i) {
     };
     const up = () => {
       ui.removeEventListener("pointermove", move);
+      snap(q, [...list("windows"), ...list("clear")], b, false);
       if (q.w * b.width >= MIN && q.h * b.height >= MIN) list(kind).push(q);
       render();
       changed();

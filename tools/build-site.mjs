@@ -510,16 +510,7 @@ const home = page({
           ${faqList(HOME_FAQ)}
         </div>
       </section>
-
-      <!-- The close: the pill itself, hearing one thing after another and getting each done. -->
-      <section class="f-band" id="download" aria-labelledby="final-title">
-        <div class="wrap">
-          <div class="f-pill" data-pill aria-hidden="true"><span class="wave"><i></i><i></i><i></i><i></i><i></i><i></i></span><span class="f-said" data-said>Book a table for two at 8</span><span class="f-ok">Done</span></div>
-          <h2 id="final-title" class="reveal">Say it.<br /><span>It's done.</span></h2>
-          <p class="sub reveal">Free to start. Takes a minute to set up.</p>
-          <a class="btn cream" href="/download/">Download free</a>
-        </div>
-      </section>`
+`
 });
 
 // ---- Download --------------------------------------------------------------------------------

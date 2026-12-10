@@ -93,6 +93,17 @@ export function content(section, pad = CLEAR) {
   return out;
 }
 
+// Edges land between whole letters: a clear space grows to the next column and row, a block of
+// letters to the nearest, so no letter is ever cut in half.
+const snapOut = (r) => {
+  const x0 = Math.floor(r.x / CW) * CW, y0 = Math.floor(r.y / CH) * CH;
+  return { x: x0, y: y0, w: Math.ceil((r.x + r.w) / CW) * CW - x0, h: Math.ceil((r.y + r.h) / CH) * CH - y0 };
+};
+const snapNear = (r) => {
+  const x0 = Math.round(r.x / CW) * CW, y0 = Math.round(r.y / CH) * CH;
+  return { x: x0, y: y0, w: Math.round((r.x + r.w) / CW) * CW - x0, h: Math.round((r.y + r.h) / CH) * CH - y0 };
+};
+
 function layer(section, tiles, getWindows, getClear) {
   const el = document.createElement("div");
   el.className = "gbg";
@@ -121,7 +132,7 @@ function layer(section, tiles, getWindows, getClear) {
   const windowsPx = () => {
     const H = section.offsetHeight;
     const wins = getWindows() || [];
-    return (wins.length ? wins : [{ x: 0, y: 0, w: 1, h: 1 }]).map((q) => ({ x: q.x * w, y: q.y * H, w: q.w * w, h: q.h * H }));
+    return (wins.length ? wins : [{ x: 0, y: 0, w: 1, h: 1 }]).map((q) => snapNear({ x: q.x * w, y: q.y * H, w: q.w * w, h: q.h * H }));
   };
   const clearPx = () => {
     const H = section.offsetHeight;
@@ -165,7 +176,7 @@ function layer(section, tiles, getWindows, getClear) {
     const wins = windowsPx();
     const wipe = opened < 0 ? 0 : (now - opened) / 1000;
     const wiping = opened >= 0 && wipe < WIPE_BOTTOM + 0.05;
-    gaps = holes.concat(clearPx());
+    gaps = holes.concat(clearPx()).map(snapOut);
     const key = `${off}|${w}|${active.size}|${JSON.stringify(wins)}|${JSON.stringify(gaps.slice(-4))}|${gaps.length}|${holes[0] ? holes[0].y | 0 : 0}`;
     if (key === drawn && !active.size && !wiping) return;
     drawn = key;

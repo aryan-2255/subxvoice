@@ -133,20 +133,6 @@ main h2 { font: 700 clamp(40px, 5vw, 72px)/0.98 var(--display); letter-spacing: 
 
 /* ---------- The close ---------- */
 
-.f-band { position: relative; background: var(--night); color: var(--stage-ink); text-align: center; padding-block: clamp(90px, 12vw, 150px); overflow: hidden; }
-.f-band::before { content: ""; position: absolute; left: 50%; top: 20%; width: 70vw; height: 60%; transform: translateX(-50%); background: radial-gradient(closest-side, rgb(155 199 247 / 14%), transparent); pointer-events: none; }
-.f-band .wrap { position: relative; }
-.f-pill { display: inline-flex; align-items: center; gap: 14px; height: 54px; padding: 0 22px 0 18px; border-radius: 0 0 22px 22px; background: #000000; box-shadow: 0 30px 60px -30px #000000, 0 0 50px -14px rgb(155 199 247 / 50%); margin-bottom: 44px; font: 500 16px/1 var(--text); color: var(--stage-ink); }
-.f-pill .wave { height: 18px; }
-.f-said { transition: opacity 0.35s, filter 0.35s; }
-.f-said.out { opacity: 0; filter: blur(4px); }
-.f-ok { width: 0; overflow: hidden; color: var(--ok); font-weight: 600; transition: width 0.4s, opacity 0.4s; opacity: 0; white-space: nowrap; }
-.f-pill.ok .f-ok { width: 62px; opacity: 1; }
-.f-pill.ok .f-ok::before { content: "✓ "; }
-.f-band h2 { color: var(--stage-ink); font-size: clamp(54px, 7vw, 104px); }
-.f-band h2 span { color: var(--voice); text-shadow: 0 0 36px rgb(155 199 247 / 50%); }
-.f-band .sub { color: rgb(248 248 249 / 62%); margin: 20px auto 30px; }
-.f-band .ctas { justify-content: center; }
 .wave i { animation: a-talk 1s ease-in-out infinite; }
 .wave i:nth-child(2) { animation-delay: -0.2s; } .wave i:nth-child(3) { animation-delay: -0.55s; } .wave i:nth-child(4) { animation-delay: -0.35s; } .wave i:nth-child(5) { animation-delay: -0.8s; } .wave i:nth-child(6) { animation-delay: -0.1s; }
 @keyframes a-talk { 0%, 100% { height: 25%; } 50% { height: 100%; } }
@@ -157,12 +143,11 @@ main h2 { font: 700 clamp(40px, 5vw, 72px)/0.98 var(--display); letter-spacing: 
 /* ---------- Calmer colour (2026-12-09: the blue glowed too much) ---------- */
 
 :root { --voice: #9cc8f8; }
-.a-hero h1 span, .a-day h2 span, .f-band h2 span { text-shadow: 0 0 22px rgb(155 199 247 / 22%); }
+.a-hero h1 span, .a-day h2 span { text-shadow: 0 0 22px rgb(155 199 247 / 22%); }
 .l-count { text-shadow: 0 0 30px rgb(155 199 247 / 22%); color: #9cc8f8; }
 .l-row.mid span { color: #afd3f9; text-shadow: none; }
 .fly { color: #b3d5f9; text-shadow: 0 0 8px rgb(155 199 247 / 55%); }
 .a-hero::after { background: radial-gradient(55% 55% at 72% 48%, rgb(155 199 247 / 6%), transparent 70%), linear-gradient(180deg, transparent 75%, var(--night)); }
-.f-pill { box-shadow: 0 30px 60px -30px #000000, 0 0 30px -16px rgb(155 199 247 / 35%); }
 .a-note span { color: var(--voice); }
 
 /* ---------- Wherever you work: two rings of apps ---------- */
@@ -345,7 +330,6 @@ main h2 { font: 700 clamp(40px, 5vw, 72px)/0.98 var(--display); letter-spacing: 
 /* Buddy's colour is apricot: its key, its headline word, the close. */
 .a-col h3.blue { color: var(--buddy); }
 .a-key.blue { color: var(--buddy-soft); box-shadow: inset 0 1px 0 rgb(255 255 255 / 12%), 0 3px 0 #000000, 0 0 18px -4px color-mix(in oklab, var(--buddy-soft) 75%, transparent); }
-.f-band h2 span { color: var(--buddy-soft); text-shadow: 0 0 28px color-mix(in oklab, var(--buddy-soft) 30%, transparent); }
 .a-key { background: linear-gradient(#ffffff, #f3f4f6); box-shadow: inset 0 0 0 1px rgb(27 27 27 / 10%), 0 2px 0 rgb(27 27 27 / 10%); }
 
 /* Wherever you work, on white: the black pill reads like the one on a real screen. */
@@ -360,11 +344,11 @@ main h2 { font: 700 clamp(40px, 5vw, 72px)/0.98 var(--display); letter-spacing: 
 .p-count b { color: var(--ink); }
 
 /* The pill: one even capsule, no notch tab. Letters on the left light with the voice. */
-.p-pill, .w-pill, .f-pill, .mini-pill { border-radius: 999px !important; background: #121316 !important;
+.p-pill, .w-pill, .mini-pill { border-radius: 999px !important; background: #121316 !important;
   box-shadow: inset 0 0 0 1px rgb(255 255 255 / 9%), inset 0 1px 0 rgb(255 255 255 / 10%), 0 18px 40px -16px rgb(0 0 0 / 45%), 0 0 36px -14px rgb(159 208 255 / 45%) !important; }
 .p-pill::before, .mini-pill::before { display: none !important; }
 .p-pill { height: 62px; padding: 0 28px 0 22px; }
-.w-pill, .f-pill { padding: 0 24px 0 20px; }
+.w-pill { padding: 0 24px 0 20px; }
 
 /* The apps: one picture, so none can go missing; white tiles with a hairline. */
 .p-strip > div { gap: 18px; }
@@ -377,7 +361,7 @@ main h2 { font: 700 clamp(40px, 5vw, 72px)/0.98 var(--display); letter-spacing: 
 /* Clicks and the dial sit on white too; the bands between are faded black. */
 .c-band, .a-more, .a-two, .a-plain { background: var(--page); }
 .a-two::before, .a-more::before, .a-plain::before { display: none; }
-.l-band, .w-band, .a-day, .f-band { background: var(--night); }
+.l-band, .w-band, .a-day { background: var(--night); }
 
 /* Everything inside. */
 .e-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: clamp(24px, 3vw, 44px); margin-top: clamp(40px, 5vw, 64px); }

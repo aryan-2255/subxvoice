@@ -157,29 +157,6 @@ if (dial) {
   }
 }
 
-/* ---------- The closing pill ---------- */
-
-const pill = document.querySelector("[data-pill]");
-if (pill && !still) {
-  const said = pill.querySelector("[data-said]");
-  const LINES = ["Book a table for two at 8", "Reply to Riya: Friday works", "What's on my calendar tomorrow?", "Make this sound friendlier", "Move standup to eleven", "Post the notes in #team"];
-  const view = onScreen(pill);
-  (async () => {
-    for (let i = 1; ; i = (i + 1) % LINES.length) {
-      await wait(1800);
-      if (!view.in || document.hidden) continue;
-      pill.classList.add("ok");
-      await wait(1300);
-      said.classList.add("out");
-      pill.classList.remove("ok");
-      await wait(350);
-      said.textContent = LINES[i];
-      said.classList.remove("out");
-    }
-  })();
-}
-
-
 /* ---------- The clicks: cut, back, cut again ---------- */
 
 const clicks = document.querySelector("[data-clicks]");

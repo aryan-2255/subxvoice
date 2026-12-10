@@ -2113,7 +2113,7 @@ html.js .pricing:not(.priced) [data-currency-note] { visibility: hidden; }
 .bar nav a { color: var(--ink-soft); }
 .bar nav a:hover { color: var(--ink); }
 .btn.cream, .bar nav .btn { background: var(--ink); color: #ffffff; box-shadow: 0 10px 24px -12px rgb(0 0 0 / 45%); }
-.f-band .btn.cream, .l-band .btn.cream, .w-band .btn.cream, .a-day .btn.cream { background: #ffffff; color: var(--ink); }
+.l-band .btn.cream, .w-band .btn.cream, .a-day .btn.cream { background: #ffffff; color: var(--ink); }
 .hero { background: var(--page) !important; color: var(--ink); }
 .hero::before { display: none; }
 /* White under the words so they read over the letters, without hiding the person. */
