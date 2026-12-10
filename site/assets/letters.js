@@ -1,183 +1,213 @@
-// Columns of letters from the scripts people speak, filling the empty parts of each section: the
-// page's texture. Quiet until the cursor passes, when the letters under it turn a soft blue. A slow
-// glint runs down each column so the page never sits dead.
+// The page's background: columns of letters from the scripts people speak, behind every section,
+// with everything else sitting on top. Under each piece of content (text, pictures, the pill) the
+// letters stop, so the type reads on clean paper while the texture shows all around it. A slow glint
+// runs down a few columns, and letters under the cursor take a soft blue tint.
 //
-// The blocks are not placed by hand: after layout, each section is laid on a grid, everything in it
-// (text, pictures, the pill) marks its cells taken with a margin, and the largest free rectangles
-// get letters. New sections and pages get texture without anyone choosing where.
-//
-// One canvas per block, drawn only while on screen: ~12 fps for the glint, ~25 while the cursor is near.
+// Cheap by construction: the letters are drawn once into a tile and painted as a pattern, so a frame
+// is one fill, a few clears, a few small glints. Each section's canvas is only viewport-tall
+// (position: sticky inside the section), and only sections on screen draw.
 
 const SET = [..."afkpdinsglqvwzrtmeyhbवखजरहचगतमनकशلعليتطقحمنسب国他你的她有说话字写日本語あいうえおかきくけこ한국어말글αβγδλμπσωжизньслово"];
 const FONT = '10px "Geist", system-ui, sans-serif';
-const CW = 9; // column pitch
-const CH = 12; // row pitch
+const CW = 10; // column pitch
+const CH = 13; // row pitch
+const TILE_W = 64 * CW, TILE_H = 48 * CH;
 const REACH = 110; // cursor radius, px
+const CLEAR = 14; // paper kept clear around content, px
+const GLINTS = 22; // columns with a glint on screen at once
 
-const SECTIONS = "main > section:not(.hero), .page-hero, .d2-hero";
-const CELL = 20; // grid for finding empty space, px
-const MARGIN = 36; // kept clear around anything in the section, px
-const MIN_W = 140, MIN_H = 100; // smaller gaps stay empty
-const MAX_W = 460, MAX_H = 340; // a block never grows into a wall
-const PER_SECTION = 4;
+const SECTIONS = "main > section:not(.hero), footer";
+const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
 
 const cursor = { x: -1e4, y: -1e4 };
-addEventListener("pointermove", (e) => {
-  cursor.x = e.clientX;
-  cursor.y = e.clientY;
-}, { passive: true });
+addEventListener("pointermove", (e) => { cursor.x = e.clientX; cursor.y = e.clientY; }, { passive: true });
 document.addEventListener("pointerleave", () => { cursor.x = cursor.y = -1e4; });
 
-/** Rectangles (section px) that hold something: leaf elements, pictures, controls, canvases. */
-function taken(section, box) {
+/** One tile of letters in a colour; painted as a pattern it covers any size. */
+function tile(rgb, alpha, k) {
+  const c = document.createElement("canvas");
+  c.width = TILE_W * k;
+  c.height = TILE_H * k;
+  const x = c.getContext("2d");
+  x.scale(k, k);
+  x.font = FONT;
+  x.textAlign = "center";
+  x.fillStyle = `rgb(${rgb} / ${alpha})`;
+  for (let col = 0; col < TILE_W / CW; col++)
+    for (let row = 0; row < TILE_H / CH; row++)
+      x.fillText(SET[Math.floor(Math.random() * SET.length)], col * CW + CW / 2, row * CH + CH * 0.8);
+  return c;
+}
+
+/** Where content sits, in section px: leaf elements, or the clipping box a moving strip lives in. */
+function content(section) {
+  const box = section.getBoundingClientRect();
+  const seen = new Set();
   const out = [];
   for (const el of section.querySelectorAll("*")) {
-    if (el.closest(".gcol")) continue;
-    const leaf = el.children.length === 0 || /^(IMG|SVG|CANVAS|BUTTON|INPUT|VIDEO|svg)$/.test(el.tagName)
+    if (el.closest(".gbg")) continue;
+    const leaf = el.children.length === 0 || /^(IMG|CANVAS|BUTTON|INPUT|VIDEO|svg)$/i.test(el.tagName)
       || [...el.childNodes].some((n) => n.nodeType === 3 && n.textContent.trim());
     if (!leaf) continue;
-    const r = el.getBoundingClientRect();
+    // Inside a scrolling strip the pieces move; keep the whole strip clear instead.
+    let target = el;
+    for (let p = el.parentElement; p && p !== section; p = p.parentElement) {
+      const o = getComputedStyle(p).overflow;
+      if (o !== "visible") { target = p; break; }
+    }
+    if (seen.has(target)) continue;
+    seen.add(target);
+    if (getComputedStyle(target).visibility === "hidden") continue;
+    const r = target.getBoundingClientRect();
     if (r.width < 1 || r.height < 1) continue;
-    if (getComputedStyle(el).visibility === "hidden") continue;
-    out.push({ x: r.left - box.left, y: r.top - box.top, w: r.width, h: r.height });
+    out.push({ x: r.left - box.left - CLEAR, y: r.top - box.top - CLEAR, w: r.width + 2 * CLEAR, h: r.height + 2 * CLEAR });
   }
   return out;
 }
 
-/** Largest empty rectangles in a cell grid (histogram method), greedy, marking each as used. */
-function gaps(cols, rows, used) {
-  const found = [];
-  for (let k = 0; k < PER_SECTION; k++) {
-    const hgt = new Int32Array(cols);
-    let best = null;
-    for (let r = 0; r < rows; r++) {
-      for (let c = 0; c < cols; c++) hgt[c] = used[r * cols + c] ? 0 : hgt[c] + 1;
-      const stack = [];
-      for (let c = 0; c <= cols; c++) {
-        const h = c < cols ? hgt[c] : 0;
-        let start = c;
-        while (stack.length && stack[stack.length - 1][1] >= h) {
-          const [s, sh] = stack.pop();
-          const w = Math.min(c - s, Math.round(MAX_W / CELL));
-          const hh = Math.min(sh, Math.round(MAX_H / CELL));
-          if (w * CELL >= MIN_W && hh * CELL >= MIN_H && (!best || w * hh > best.w * best.h)) {
-            best = { c: s, r: r - hh + 1, w, h: hh };
-          }
-          start = s;
-        }
-        stack.push([start, h]);
-      }
-    }
-    if (!best) break;
-    found.push(best);
-    const pad = Math.ceil(MARGIN / CELL);
-    for (let r = Math.max(0, best.r - pad); r < Math.min(rows, best.r + best.h + pad); r++)
-      for (let c = Math.max(0, best.c - pad); c < Math.min(cols, best.c + best.w + pad); c++) used[r * cols + c] = 1;
-  }
-  return found;
-}
-
-function block(section, rect, dark) {
+function layer(section, tiles) {
   const el = document.createElement("div");
-  el.className = "gcol";
+  el.className = "gbg";
   el.setAttribute("aria-hidden", "true");
-  Object.assign(el.style, { left: `${rect.x}px`, top: `${rect.y}px`, width: `${rect.w}px`, height: `${rect.h}px` });
   const canvas = document.createElement("canvas");
   el.append(canvas);
   section.prepend(el);
-
   const ctx = canvas.getContext("2d");
-  const ink = dark ? "236 239 243" : "27 27 27";
-  const lit = dark ? "159 208 255" : "42 114 212";
   const k = Math.min(devicePixelRatio || 1, 1.5);
-  const w = rect.w, h = rect.h;
-  canvas.width = Math.round(w * k);
-  canvas.height = Math.round(h * k);
-  ctx.setTransform(k, 0, 0, k, 0, 0);
-  ctx.font = FONT;
-  ctx.textAlign = "center";
-  const cols = Math.floor(w / CW), rows = Math.floor(h / CH);
-  const glyph = Uint8Array.from({ length: cols * rows }, () => Math.floor(Math.random() * SET.length));
-  const next = new Float64Array(cols * rows);
-  const phase = Float32Array.from({ length: cols }, Math.random);
-  const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
-  let visible = false, last = 0, alive = true;
+  const base = ctx.createPattern(tiles.base, "repeat");
+  const bright = ctx.createPattern(tiles.bright, "repeat");
+  const blue = ctx.createPattern(tiles.blue, "repeat");
+  const unit = new DOMMatrix().scale(1 / k);
+  // A small canvas to fade the cursor's blue letters out at the edge of its reach.
+  const spot = document.createElement("canvas");
+  spot.width = spot.height = REACH * 2;
+  const sx = spot.getContext("2d");
+  const spotPat = sx.createPattern(tiles.blue, "repeat");
+  let holes = content(section);
+  let visible = false, last = 0, alive = true, w = 0, h = 0;
+  const glint = Array.from({ length: GLINTS }, () => ({ col: 0, at: Math.random(), speed: 0 }));
+  const reseed = (g, cols) => { g.col = Math.floor(Math.random() * cols); g.at = -0.15; g.speed = 0.00004 + Math.random() * 0.00005; };
 
-  const draw = (now) => {
-    const r = el.getBoundingClientRect();
-    const cx = cursor.x - r.left, cy = cursor.y - r.top;
-    const near = cx > -REACH && cy > -REACH && cx < w + REACH && cy < h + REACH;
+  const size = () => {
+    w = el.clientWidth;
+    h = Math.min(innerHeight, section.offsetHeight);
+    canvas.width = Math.round(w * k);
+    canvas.height = Math.round(h * k);
+    canvas.style.height = `${h}px`;
+    for (const g of glint) { reseed(g, Math.ceil(w / CW)); g.at = Math.random(); }
+  };
+
+  const draw = (now, dt) => {
+    const sr = section.getBoundingClientRect();
+    const cr = canvas.getBoundingClientRect();
+    const off = cr.top - sr.top; // how far down the section this canvas is showing
+    ctx.setTransform(k, 0, 0, k, 0, 0);
     ctx.clearRect(0, 0, w, h);
-    for (let c = 0; c < cols; c++) {
-      const g = ((now / (5200 + phase[c] * 4000) + phase[c]) % 1.4) * rows;
-      for (let rr = 0; rr < rows; rr++) {
-        const i = rr * cols + c;
-        if (now > next[i]) {
-          glyph[i] = Math.floor(Math.random() * SET.length);
-          next[i] = now + 1500 + Math.random() * 6000;
-        }
-        const x = c * CW + CW / 2, y = rr * CH + CH * 0.8;
-        const d = near ? Math.hypot(x - cx, y - cy) : 1e4;
-        const glow = d < REACH ? 1 - d / REACH : 0;
-        const band = Math.max(0, 1 - Math.abs(rr - g) / 4);
-        // Near the cursor the letters only tint blue, a little stronger than the rest: no halo.
-        if (glow > 0.05) ctx.fillStyle = `rgb(${lit} / ${0.16 + glow * 0.34})`;
-        else ctx.fillStyle = `rgb(${ink} / ${(dark ? 0.09 : 0.11) + band * 0.14})`;
-        ctx.fillText(SET[glyph[i]], x, y);
+    // Letters stay put on the page: the pattern is anchored to the section, not the canvas.
+    const anchor = new DOMMatrix().translate(0, -off).multiply(unit);
+    base.setTransform(anchor);
+    bright.setTransform(anchor);
+    ctx.fillStyle = base;
+    ctx.fillRect(0, 0, w, h);
+
+    // The glint: a short brighter run falling down a column, one row at a time, then another column.
+    const cols = Math.ceil(w / CW);
+    ctx.fillStyle = bright;
+    for (const g of glint) {
+      g.at += g.speed * dt;
+      if (g.at > 1.15) reseed(g, cols);
+      const head = Math.floor((g.at * section.offsetHeight) / CH);
+      for (let j = 0; j < 7; j++) {
+        const y = (head - j) * CH - off;
+        if (y < -CH || y > h) continue;
+        ctx.globalAlpha = 1 - j / 7;
+        ctx.fillRect(g.col * CW, y, CW, CH);
       }
     }
-    return near;
+    ctx.globalAlpha = 1;
+
+    // Under the cursor: the same letters in blue, fading out at the edge. No halo.
+    const cx = cursor.x - cr.left, cy = cursor.y - cr.top;
+    if (cx > -REACH && cy > -REACH && cx < w + REACH && cy < h + REACH) {
+      sx.setTransform(1, 0, 0, 1, 0, 0);
+      sx.globalCompositeOperation = "source-over";
+      sx.clearRect(0, 0, REACH * 2, REACH * 2);
+      spotPat.setTransform(new DOMMatrix().translate(-(cx - REACH), -(cy - REACH) - off).multiply(unit));
+      sx.fillStyle = spotPat;
+      sx.fillRect(0, 0, REACH * 2, REACH * 2);
+      sx.globalCompositeOperation = "destination-in";
+      const fade = sx.createRadialGradient(REACH, REACH, 0, REACH, REACH, REACH);
+      fade.addColorStop(0, "rgb(0 0 0 / 1)");
+      fade.addColorStop(1, "rgb(0 0 0 / 0)");
+      sx.fillStyle = fade;
+      sx.fillRect(0, 0, REACH * 2, REACH * 2);
+      ctx.drawImage(spot, cx - REACH, cy - REACH);
+    }
+
+    // Clean paper under everything that sits on top.
+    for (const r of holes) {
+      const y = r.y - off;
+      if (y + r.h < 0 || y > h) continue;
+      ctx.clearRect(r.x, y, r.w, r.h);
+    }
   };
 
+  let measured = 0;
   const tick = (now) => {
     if (!alive || !visible) return;
-    const r = el.getBoundingClientRect();
-    const near = cursor.x > r.left - REACH && cursor.x < r.right + REACH && cursor.y > r.top - REACH && cursor.y < r.bottom + REACH;
-    if (now - last > (near ? 40 : 80)) {
+    const dt = Math.min(200, now - (last || now));
+    if (now - last > 50) {
       last = now;
-      draw(still ? 0 : now);
+      // Content moves (text typing in, answers opening): measure where it sits a few times a second.
+      if (now - measured > 700) { measured = now; holes = content(section); }
+      draw(now, still ? 0 : dt);
     }
-    if (!still || near) requestAnimationFrame(tick);
+    requestAnimationFrame(tick);
   };
+  const ro = new ResizeObserver(() => { size(); draw(performance.now(), 0); });
+  ro.observe(el);
   const io = new IntersectionObserver(([e]) => {
     const was = visible;
     visible = e.isIntersecting;
-    if (visible && !was) requestAnimationFrame(tick);
+    if (visible && !was) { last = 0; requestAnimationFrame(tick); }
   });
   io.observe(el);
-  if (still) addEventListener("pointermove", () => visible && alive && draw(0), { passive: true });
-  return () => { alive = false; io.disconnect(); el.remove(); };
+  return () => { alive = false; ro.disconnect(); io.disconnect(); el.remove(); };
 }
 
 let stops = [];
+const tiles = {};
+function tilesFor(dark) {
+  const key = dark ? "dark" : "light";
+  if (!tiles[key]) {
+    const k = Math.min(devicePixelRatio || 1, 1.5);
+    const ink = dark ? "236 239 243" : "27 27 27";
+    tiles[key] = {
+      base: tile(ink, dark ? 0.085 : 0.1, k),
+      bright: tile(ink, dark ? 0.3 : 0.32, k),
+      blue: tile(dark ? "159 208 255" : "42 114 212", dark ? 0.6 : 0.5, k),
+    };
+  }
+  return tiles[key];
+}
+
 function place() {
   for (const stop of stops) stop();
   stops = [];
-  if (innerWidth < 700) return; // phones: the type needs the width
+  if (innerWidth < 700) return; // phones: plain paper, the type needs every pixel
   for (const section of document.querySelectorAll(SECTIONS)) {
     const cs = getComputedStyle(section);
     const bg = cs.backgroundColor.match(/[\d.]+/g) || [255, 255, 255, 1];
     const dark = (+bg[0] + +bg[1] + +bg[2]) / 3 < 100 && bg[3] !== "0";
     if (cs.position === "static") section.style.position = "relative";
-    // Its own layer: the blocks paint over the section's background and under everything in it.
+    // Its own layer: the letters paint over the section's background and under everything in it.
     section.style.isolation = "isolate";
-    const box = section.getBoundingClientRect();
-    const cols = Math.floor(box.width / CELL), rows = Math.floor(box.height / CELL);
-    if (cols < 1 || rows < 1) continue;
-    const used = new Uint8Array(cols * rows);
-    for (const t of taken(section, box)) {
-      const c0 = Math.max(0, Math.floor((t.x - MARGIN) / CELL)), c1 = Math.min(cols, Math.ceil((t.x + t.w + MARGIN) / CELL));
-      const r0 = Math.max(0, Math.floor((t.y - MARGIN) / CELL)), r1 = Math.min(rows, Math.ceil((t.y + t.h + MARGIN) / CELL));
-      for (let r = r0; r < r1; r++) for (let c = c0; c < c1; c++) used[r * cols + c] = 1;
-    }
-    for (const g of gaps(cols, rows, used)) {
-      stops.push(block(section, { x: g.c * CELL, y: g.r * CELL, w: g.w * CELL, h: g.h * CELL }, dark));
-    }
+    stops.push(layer(section, tilesFor(dark)));
   }
 }
 
 export function startColumns() {
-  // After fonts and pictures, so the empty space measured is the space that stays empty.
+  // After fonts and pictures, so the clear paper is measured where the content finally sits.
   const go = () => document.fonts.ready.then(() => requestAnimationFrame(place));
   if (document.readyState === "complete") go();
   else addEventListener("load", go, { once: true });
