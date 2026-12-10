@@ -182,6 +182,16 @@ function overlay(section, i) {
 }
 
 export async function startEdit() {
+  // One link is enough: while editing, every link to another page of the site opens it in edit mode too.
+  document.addEventListener("click", (event) => {
+    const link = event.target.closest?.("a[href]");
+    if (!link || link.closest(".ed-ui")) return;
+    const url = new URL(link.href, location.href);
+    if (url.origin !== location.origin || url.searchParams.has("edit")) return;
+    url.searchParams.set("edit", "");
+    event.preventDefault();
+    location.href = url.pathname + "?edit" + url.hash;
+  }, true);
   const style = document.createElement("style");
   style.textContent = css;
   document.head.append(style);

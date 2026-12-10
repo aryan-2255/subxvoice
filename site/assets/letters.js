@@ -59,8 +59,33 @@ export function content(section, pad = CLEAR) {
   const box = section.getBoundingClientRect();
   const seen = new Set();
   const out = [];
+  // Something with its own solid background (a pill, a card, a button) sits on top of the letters
+  // and covers them itself: no space is cut around it, so the letters run up to its edge and behind.
+  const solid = new Map();
+  const onTop = (el) => {
+    for (let p = el; p && p !== section; p = p.parentElement) {
+      if (!solid.has(p)) {
+        const cs = getComputedStyle(p);
+        const a = cs.backgroundColor.match(/[\d.]+/g);
+        const alpha = !a ? 0 : a.length > 3 ? +a[3] : 1;
+        solid.set(p, alpha > 0.85 || cs.backgroundImage !== "none");
+      }
+      if (solid.get(p)) return true;
+    }
+    return false;
+  };
+  // Something invisible for now (a step of an animation still to come) keeps no space either.
+  const faded = new Map();
+  const unseen = (el) => {
+    for (let p = el; p && p !== section; p = p.parentElement) {
+      if (!faded.has(p)) faded.set(p, +getComputedStyle(p).opacity < 0.05);
+      if (faded.get(p)) return true;
+    }
+    return false;
+  };
   for (const el of section.querySelectorAll("*")) {
     if (el.closest(".gbg, .ed-ui, #stage")) continue;
+    if (onTop(el) || unseen(el)) continue;
     const leaf = el.children.length === 0 || /^(IMG|CANVAS|BUTTON|INPUT|VIDEO|svg)$/i.test(el.tagName)
       || [...el.childNodes].some((n) => n.nodeType === 3 && n.textContent.trim());
     if (!leaf) continue;

@@ -2132,7 +2132,8 @@ html.js .pricing:not(.priced) [data-currency-note] { visibility: hidden; }
 .page-hero, .d2-hero { background: var(--page) !important; color: var(--ink) !important; border-bottom: 1px solid var(--rule); }
 .page-hero::before, .d2-hero::before { display: none !important; }
 .page-hero::after { display: none !important; }
-.d2-hero::after { background: linear-gradient(90deg, #ffffff 0%, rgb(255 255 255 / 80%) 50%, rgb(255 255 255 / 30%) 100%) !important; }
+/* The fade from the dark Download design hid the letters the rest of the site shows; gone. */
+.d2-hero::after { display: none !important; }
 .page-hero h1, .d2-hero h1 { color: var(--ink); }
 .page-hero p, .page-hero .lede, .d2-lede { color: var(--ink-soft) !important; }
 .page-hero .eyebrow { color: var(--accent); }
@@ -2173,3 +2174,5 @@ footer .foot-brand p { margin-top: 0; }
 /* Download by request: the form sits under the two choices. */
 .d2-request { margin-top: 36px; max-width: 640px; display: grid; gap: 18px; }
 .d2-request[hidden] { display: none; }
+/* The letters keep full strength everywhere; old section rules dimmed every canvas inside them. */
+.gbg canvas { opacity: 1 !important; filter: none !important; }
