@@ -1,0 +1,7 @@
+User-agent: *
+Allow: /
+Disallow: /email/
+Disallow: /signed-in/
+Disallow: /billing/
+
+Sitemap: https://subxvoice.app/sitemap.xml

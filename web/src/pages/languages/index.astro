@@ -1,0 +1,59 @@
+---
+// Languages: sixty names, each in its own script, set large like a printed specimen; the letters
+// behind are the same scripts, so the page is all one material.
+import Base from "../../layouts/Base.astro";
+import PageTop from "../../components/PageTop.astro";
+import MiniPill from "../../components/MiniPill.astro";
+import { crumbs } from "../../data/site";
+import { LANGUAGES } from "../../data/pages";
+
+const points = [
+  ["Detected for you", "Leave it on automatic and SUBXVoice hears which language you speak, or pick the ones you use for the best accuracy."],
+  ["Mixed languages", "Hindi and English, Spanish and English, any mix: each language is written as spoken. <a href=\"/hinglish/\">Hinglish</a> is built in."],
+  ["Write in one language", "Want everything in English, whatever you speak? Choose a language to always write in, and the rest is translated into it."],
+];
+---
+
+<Base
+  title="Voice Typing in 60 Languages | SUBXVoice"
+  description="SUBXVoice understands 60 languages, from English, Hindi and Spanish to Arabic, Chinese and Tamil, and you can switch between them in the middle of a sentence."
+  path="/languages/"
+  schema={[crumbs([["/languages/", "Languages"]])]}
+>
+  <main>
+    <PageTop title="Sixty languages, more than one at a time." lede="Speak the languages you live in. Switch in the middle of a sentence and each part is written in its own words. Nothing is translated unless you ask.">
+      <div slot="side" data-appear><MiniPill phrases={["Hola, ¿cómo estás?", "नमस्ते, कैसे हो?", "お疲れさまです", "Bonjour à tous", "مرحبا بك", "Hello, how are you?"]} /></div>
+    </PageTop>
+
+    <section class="list" data-sheet="sides" aria-labelledby="all-title">
+      <div class="wrap">
+        <h2 id="all-title" data-rise>Every language it understands.</h2>
+        <ul>
+          {LANGUAGES.map(([code, en, own]) => (
+            <li lang={code}><b>{own}</b>{own !== en && <span>{en}</span>}</li>
+          ))}
+        </ul>
+      </div>
+    </section>
+
+    <section class="how" data-sheet="full" aria-label="How languages work">
+      <div class="wrap cols">
+        {points.map(([t, d]) => (
+          <div class="paper wide" data-appear><h3>{t}</h3><p set:html={d} /></div>
+        ))}
+      </div>
+    </section>
+  </main>
+</Base>
+
+<style>
+  .list h2 { margin-bottom: clamp(36px, 5vw, 60px); }
+  ul { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); border-top: 1px solid var(--rule); }
+  li { padding: 20px 4px 18px; border-bottom: 1px solid var(--rule); }
+  li b { display: block; font: 600 24px/1.2 var(--display); letter-spacing: -0.01em; }
+  li span { display: block; margin-top: 4px; font-size: 14px; color: var(--ink-faint); }
+  .cols { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(48px, 5vw, 72px); }
+  .cols p { margin-top: 10px; color: var(--ink-soft); }
+  .cols :global(a) { color: var(--accent); }
+  @media (max-width: 900px) { .cols { grid-template-columns: 1fr; } }
+</style>

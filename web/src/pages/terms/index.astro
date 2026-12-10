@@ -1,0 +1,11 @@
+---
+// Terms of service: one reading column on paper, the letters only in the margins.
+import Base from "../../layouts/Base.astro";
+import Doc from "../../components/Doc.astro";
+import body from "../../content/terms.html?raw";
+import { crumbs } from "../../data/site";
+---
+
+<Base title="Terms of Service for the SUBXVoice Apps" description="The terms for using the SUBXVoice apps and service." path="/terms/" schema={[crumbs([["/terms/", "Terms of service"]])]}>
+  <main><Doc html={body} /></main>
+</Base>

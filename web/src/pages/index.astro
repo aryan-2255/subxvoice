@@ -10,7 +10,7 @@ import Dial from "../components/home/Dial.astro";
 import Languages from "../components/home/Languages.astro";
 import Everything from "../components/home/Everything.astro";
 import Privacy from "../components/home/Privacy.astro";
-import Faq from "../components/home/Faq.astro";
+import Faq from "../components/Faq.astro";
 import { HOME_FAQ } from "../data/faq";
 import { SITE, faqSchema } from "../data/site";
 ---
@@ -34,5 +34,5 @@ import { SITE, faqSchema } from "../data/site";
   <Languages />
   <Everything />
   <Privacy />
-  <Faq />
+  <Faq items={HOME_FAQ} />
 </Base>

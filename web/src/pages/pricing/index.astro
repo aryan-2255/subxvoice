@@ -1,0 +1,134 @@
+---
+// Pricing: four plans laid on the letters like cards on a desk, then every feature side by side.
+// The live prices and currency come from our server (pricing.ts); these are the fallback.
+import Base from "../../layouts/Base.astro";
+import PageTop from "../../components/PageTop.astro";
+import Faq from "../../components/Faq.astro";
+import { crumbs, faqSchema } from "../../data/site";
+import { COMPARE, PLANS, PRICES, PRICING_FAQ } from "../../data/pages";
+
+const start = (id: string) => PRICES[id as keyof typeof PRICES];
+---
+
+<Base
+  title="Pricing: SUBXVoice voice typing for Mac and Windows"
+  description="SUBXVoice plans: Free with free words every week, Plus with unlimited words from ₹249 or $6 a month, and plans for teams and companies. 14 days of Plus free, no card."
+  path="/pricing/"
+  schema={[crumbs([["/pricing/", "Pricing"]]), faqSchema(PRICING_FAQ)]}
+>
+  <main>
+    <PageTop title="Talk more.<br />Pay less." center>
+      <p class="lede" data-appear data-trial>Start with 14 days of Plus, no card. Then stay on Free, or pick the plan that fits how much you write.</p>
+    </PageTop>
+
+    <section class="plans" data-sheet="full" data-pricing aria-label="Plans">
+      <div class="wrap">
+        <div class="switch paper">
+          <div class="seg" role="group" aria-label="Billing">
+            <button type="button" data-interval="month" aria-pressed="false">Monthly</button>
+            <button type="button" data-interval="year" aria-pressed="true">Yearly <em data-save>save up to 25%</em></button>
+          </div>
+          <p class="currency" data-currency>Prices in US dollars.</p>
+        </div>
+        <div class="cards">
+          {PLANS.map((plan) => (
+            <article class:list={["plan", { popular: plan.id === "pro" }]} data-plan={plan.id} data-appear>
+              <h2 data-name>{plan.name}</h2>
+              <p class="for">{plan.for}</p>
+              <p class="price">
+                {plan.price === "zero" ? (
+                  <><b data-zero>$0</b><span>forever</span></>
+                ) : plan.price ? (
+                  <b>{plan.price}</b>
+                ) : (
+                  <><b data-amount>${start(plan.id).year}</b><span data-unit>a month{plan.per ? `, ${plan.per}` : ""}, billed yearly</span></>
+                )}
+              </p>
+              <p class="words" data-words>{plan.words}</p>
+              <ul>{plan.points.map((p) => <li>{p}</li>)}</ul>
+              <a class:list={["btn", { ghost: plan.id !== "pro" }]} href={plan.cta[1]} data-cta>{plan.cta[0]}</a>
+              {plan.note && <p class="note">{plan.note}</p>}
+            </article>
+          ))}
+        </div>
+        <p class="fine paper"><a href="/download/">Download the app</a> to start. You choose a plan inside it, under Settings, and can cancel any time.</p>
+      </div>
+    </section>
+
+    <section class="side-by-side" data-sheet="sides" aria-labelledby="cmp-title">
+      <div class="wrap">
+        <h2 id="cmp-title" data-rise>Every plan, every feature.</h2>
+        <div class="scroll">
+          <table>
+            <thead><tr><th scope="col"><span class="vh">Feature</span></th>{PLANS.map((p) => <th scope="col" data-plan-head={p.id}>{p.name}</th>)}</tr></thead>
+            {COMPARE.map(([group, rows]) => (
+              <tbody>
+                <tr class="group"><th scope="rowgroup" colspan="5">{group}</th></tr>
+                {rows.map(([label, ...cells]) => (
+                  <tr>
+                    <th scope="row">{label}</th>
+                    {cells.map((v) => <td>{v === 1 ? <span class="yes" aria-label="Included">✓</span> : v === 0 ? <span class="no" aria-label="Not included">·</span> : <span>{v}</span>}</td>)}
+                  </tr>
+                ))}
+              </tbody>
+            ))}
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <Faq items={PRICING_FAQ} title="About plans and paying." />
+  </main>
+</Base>
+
+<script>
+  import { startPricing } from "../../scripts/pricing";
+  startPricing();
+</script>
+
+<style>
+  .plans { padding-top: 0; }
+  .switch { margin: 0 auto clamp(36px, 5vw, 56px); display: grid; justify-items: center; gap: 12px; }
+  .seg { display: inline-flex; padding: 4px; border-radius: 999px; background: var(--paper); border: 1px solid var(--rule); }
+  .seg button { border: 0; background: none; padding: 10px 18px; border-radius: 999px; font: 600 15px/1 var(--body); color: var(--ink-soft); cursor: pointer; transition: background 0.25s var(--ease), color 0.25s var(--ease); }
+  .seg button[aria-pressed="true"] { background: var(--ink); color: #fff; }
+  .seg em { font-style: normal; font-weight: 500; color: var(--accent); margin-left: 4px; }
+  .seg button[aria-pressed="true"] em { color: var(--voice); }
+  .currency { font-size: 14px; color: var(--ink-faint); }
+
+  .cards { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; align-items: stretch; }
+  .plan { display: flex; flex-direction: column; padding: 28px 24px; border-radius: 22px; background: var(--page); border: 1px solid var(--rule); box-shadow: 0 22px 50px -36px rgb(10 12 16 / 40%); }
+  .plan.popular { background: var(--night); color: var(--night-ink); border-color: var(--night); }
+  .plan h2 { font-size: 26px; letter-spacing: -0.02em; }
+  .for { margin-top: 8px; font-size: 15px; color: var(--ink-soft); min-height: 2.6em; }
+  .popular .for, .popular .note, .popular .price span { color: var(--night-soft); }
+  .price { margin-top: 20px; display: grid; gap: 4px; }
+  .price b { font: 700 44px/1 var(--display); letter-spacing: -0.03em; }
+  .price span { font-size: 13px; color: var(--ink-faint); }
+  /* Amounts wait for the server, so one currency never flashes into another. */
+  html.js .plans:not(.priced) :is([data-amount], [data-zero]) { visibility: hidden; }
+  .words { margin-top: 18px; font-weight: 600; font-size: 15px; }
+  .popular .words { color: var(--voice); }
+  ul { list-style: none; margin: 14px 0 26px; padding: 0; display: grid; align-content: start; gap: 8px; font-size: 15px; color: var(--ink-soft); flex: 1; }
+  .popular ul { color: var(--night-soft); }
+  li::before { content: "✓"; margin-right: 8px; color: var(--accent); }
+  .popular li::before { color: var(--voice); }
+  .plan .btn { justify-content: center; }
+  .popular .btn { background: var(--page); color: var(--ink); border-color: var(--page); }
+  .note { margin-top: 12px; font-size: 13px; color: var(--ink-faint); }
+  .fine { margin: clamp(28px, 4vw, 44px) auto 0; font-size: 15px; color: var(--ink-soft); text-align: center; }
+  .fine a { color: var(--accent); }
+
+  .side-by-side { padding-top: clamp(48px, 6vw, 88px); }
+  .side-by-side h2 { margin-bottom: clamp(32px, 4vw, 52px); }
+  .scroll { overflow-x: auto; }
+  table { width: 100%; min-width: 720px; border-collapse: collapse; font-size: 15px; }
+  th, td { padding: 14px 12px; border-bottom: 1px solid var(--rule); text-align: center; }
+  th[scope="row"], .group th { text-align: left; font-weight: 500; }
+  thead th { font: 700 18px/1 var(--display); padding-bottom: 18px; }
+  .group th { padding-top: 32px; font: 600 13px/1 var(--mono); color: var(--accent); border-bottom: 0; }
+  .yes { color: var(--accent); font-weight: 700; }
+  .no { color: var(--ink-faint); }
+  @media (max-width: 1000px) { .cards { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  @media (max-width: 600px) { .cards { grid-template-columns: 1fr; } }
+</style>

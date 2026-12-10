@@ -1,0 +1,64 @@
+---
+// SUBXVoice for Mac: three chapters (typing, Buddy, the rest of the day), each a sticky title on
+// paper beside its cards; the middle one on the faded black, so the page reads as three rooms.
+import Base from "../../layouts/Base.astro";
+import PageTop from "../../components/PageTop.astro";
+import MiniPill from "../../components/MiniPill.astro";
+import Faq from "../../components/Faq.astro";
+import { APP, SITE, crumbs, faqSchema } from "../../data/site";
+import { MAC_FAQ, MAC_GROUPS } from "../../data/pages";
+---
+
+<Base
+  title="Voice Typing for Mac: Dictation in Any App | SUBXVoice"
+  description="Voice typing for Mac that writes like you: hold fn, speak in any of 60 languages, and clean text appears in any app. For macOS 14+, Apple silicon and Intel."
+  path="/mac/"
+  schema={[crumbs([["/mac/", "SUBXVoice for Mac"]]), { ...APP, "@id": `${SITE}/mac/#app`, operatingSystem: "macOS 14 or later", downloadUrl: `${SITE}/download/` }, faqSchema(MAC_FAQ)]}
+>
+  <main>
+    <PageTop title="Voice typing for Mac that writes like you." lede="Hold one key and speak: clean, punctuated text lands at your cursor in Mail, Slack, Notes, Google Docs, your code editor, anywhere you can type. Hold the other and Buddy does the work: your mail, your calendar and 900+ apps.">
+      <div class="ctas" data-appear><a class="btn" href="/download/">Download for Mac</a><a class="btn ghost" href="#mac-faq">Questions</a></div>
+      <div slot="side" class="pills" data-appear>
+        <MiniPill phrases={["Reply to Riya: Friday works", "Move standup to eleven", "Anything from the bank this week?", "Make this shorter"]} />
+        <p class="paper hint">Hold <kbd>fn</kbd> and talk. Let go, and it's typed.</p>
+      </div>
+    </PageTop>
+
+    {MAC_GROUPS.map(([kicker, title, items], i) => (
+      <section class:list={["chapter", { dark: i === 1 }]} data-sheet="full" data-tone={i === 1 ? "dark" : undefined} aria-labelledby={`ch-${i}`}>
+        <div class="wrap grid">
+          <div class="head paper">
+            <p class="kicker">{kicker}</p>
+            <h2 id={`ch-${i}`} data-rise>{title}</h2>
+          </div>
+          <div class="cards">
+            {items.map(([t, d]) => (
+              <div class="card" data-appear><h3>{t}</h3><p>{d}</p></div>
+            ))}
+          </div>
+        </div>
+        {i === 2 && <div class="wrap"><p class="paper small">Meeting notes need macOS 15 or later.</p></div>}
+      </section>
+    ))}
+
+    <Faq items={MAC_FAQ} title="About the Mac app." id="mac-faq" />
+  </main>
+</Base>
+
+<style>
+  .pills { display: grid; justify-items: start; gap: 26px; }
+  .hint { font-size: 15px; color: var(--ink-soft); }
+  kbd { font: 500 13px/1 var(--mono); padding: 4px 8px; border-radius: 6px; background: var(--ink); color: #fff; }
+  .grid { display: grid; grid-template-columns: minmax(0, 0.75fr) minmax(0, 1.25fr); gap: clamp(40px, 6vw, 96px); align-items: start; }
+  .head { position: sticky; top: calc(var(--bar) + 40px); }
+  .dark .kicker { color: var(--voice); }
+  .cards { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+  .card { padding: 26px 24px; border-radius: 20px; background: var(--page); border: 1px solid var(--rule); }
+  .dark .card { background: #1e1f22; border-color: var(--night-rule); }
+  .card h3 { font-size: 21px; }
+  .card p { margin-top: 10px; font-size: 15.5px; color: var(--ink-soft); }
+  .dark .card p { color: var(--night-soft); }
+  .small { margin-top: 28px; font-size: 14px; color: var(--ink-faint); }
+  @media (max-width: 900px) { .grid { grid-template-columns: 1fr; } .head { position: static; } }
+  @media (max-width: 600px) { .cards { grid-template-columns: 1fr; } }
+</style>

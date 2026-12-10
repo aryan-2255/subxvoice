@@ -49,3 +49,10 @@ export const faqSchema = (items: [string, string][]) => ({
     acceptedAnswer: { "@type": "Answer", text: a.replace(/<[^>]+>/g, "") },
   })),
 });
+
+export const crumbs = (trail: [string, string][]) => ({
+  "@type": "BreadcrumbList",
+  itemListElement: [["/", "Home"], ...trail].map(([path, name], i) => ({ "@type": "ListItem", position: i + 1, name, item: `${SITE}${path}` })),
+});
+
+export const API = "https://api.subxvoice.app";

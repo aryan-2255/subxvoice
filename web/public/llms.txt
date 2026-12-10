@@ -1,0 +1,24 @@
+# SUBXVoice
+
+> Voice typing for Mac and Windows. Hold one key, speak in any of 60 languages, and clean, ready-to-send text appears at your cursor in any app. Free to start.
+
+- Works in any app with a text field: email, chat, documents, the browser, code editors.
+- Removes fillers, repeats and false starts; adds punctuation and lists; keeps your last change of mind.
+- 60 languages, more than one in the same sentence. Hinglish: Hindi and English written in English letters.
+- Learns names and words from your corrections; a writing style for each kind of app.
+- On Mac (macOS 15+ for notes): meeting notes of any call with no bot joining (who said what, decisions, next steps, in English, shaped by the kind of meeting), questions answered about a meeting, What did I miss? while it runs, export to PDF, Word or Markdown; a day view of Google and Mac calendars with meetings found in Gmail and a running-late note; snippets; a teleprompter by the camera.
+- Recordings, history and meeting notes stay on the user's computer; the server does not keep what was said.
+- Mac: macOS 14 or later, Apple silicon or Intel. Windows: Windows 10 and 11.
+
+## Pages
+
+- [Home](https://subxvoice.app/): what it does and how
+- [Download](https://subxvoice.app/download/): installers and the install guide
+- [SUBXVoice for Mac](https://subxvoice.app/mac/)
+- [SUBXVoice for Windows](https://subxvoice.app/windows/)
+- [Hinglish voice typing](https://subxvoice.app/hinglish/)
+- [All 60 languages](https://subxvoice.app/languages/)
+- [Privacy policy](https://subxvoice.app/privacy/)
+- [Terms of service](https://subxvoice.app/terms/)
+
+Contact: support@subxvoice.app

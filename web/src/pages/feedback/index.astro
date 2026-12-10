@@ -1,0 +1,66 @@
+---
+// Feedback: a rating and a line or two, on a card laid over the letters. Sent to our server.
+import Base from "../../layouts/Base.astro";
+import PageTop from "../../components/PageTop.astro";
+import { crumbs } from "../../data/site";
+const star = "M12 2.6l2.9 6 6.6.8-4.9 4.5 1.3 6.5L12 17.2l-5.9 3.2 1.3-6.5L2.5 9.4l6.6-.8z";
+---
+
+<Base
+  title="Share feedback: SUBXVoice"
+  description="Tell us how SUBXVoice works for you: a rating and a few words. We read every message, and approved feedback appears on the site."
+  path="/feedback/"
+  schema={[crumbs([["/feedback/", "Share feedback"]])]}
+>
+  <main>
+    <PageTop title="Tell us how it went." lede="A rating and a line or two is enough. What works, what got in your way, what you wish it did.">
+      <div slot="side">
+        <form class="form card" data-feedback novalidate data-appear>
+          <fieldset class="stars">
+            <legend>Your rating</legend>
+            <div class="row5">
+              {[5, 4, 3, 2, 1].map((n) => (
+                <>
+                  <input type="radio" name="rating" id={`star-${n}`} value={n} />
+                  <label for={`star-${n}`} title={`${n} star${n > 1 ? "s" : ""}`}><span class="vh">{n} star{n > 1 ? "s" : ""}</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d={star} /></svg></label>
+                </>
+              ))}
+            </div>
+          </fieldset>
+          <label><span>How did it go?</span><textarea name="text" rows="5" maxlength="800" placeholder="What you used it for, what worked, what didn't."></textarea></label>
+          <div class="row">
+            <label><span>Your name <em>(optional)</em></span><input name="name" maxlength="60" autocomplete="given-name" /></label>
+            <label><span>You use it on <em>(optional)</em></span>
+              <select name="platform"><option value="">Choose</option><option value="mac">Mac</option><option value="windows">Windows</option><option value="other">Both</option></select>
+            </label>
+          </div>
+          <label class="trap" aria-hidden="true">Leave this empty <input name="website" tabindex="-1" autocomplete="off" /></label>
+          <button class="btn" type="submit">Send feedback</button>
+          <p class="status" data-status role="status"></p>
+          <p class="fine">Approved feedback may appear on this site with the name you give. No email needed.</p>
+        </form>
+      </div>
+      <p class="lede side-note" data-appear>We are a small team. Every message lands with us, and the useful ones turn into fixes. If something is broken, write to <a href="mailto:support@subxvoice.app">support@subxvoice.app</a> and we will reply.</p>
+    </PageTop>
+  </main>
+</Base>
+
+<script>
+  import { startFeedback } from "../../scripts/forms";
+  startFeedback();
+</script>
+
+<style>
+  .card { padding: clamp(24px, 3vw, 36px); border-radius: 24px; background: var(--page); border: 1px solid var(--rule); box-shadow: 0 24px 60px -36px rgb(10 12 16 / 35%); }
+  .stars { border: 0; margin: 0; padding: 0; }
+  .stars legend { font: 600 14px/1.2 var(--body); margin-bottom: 8px; }
+  /* Five stars, highest first in the markup, shown lowest first; a star lights the ones before it. */
+  .row5 { display: inline-flex; flex-direction: row-reverse; gap: 4px; }
+  .row5 input { position: absolute; opacity: 0; }
+  .row5 label { cursor: pointer; }
+  .row5 svg { width: 32px; height: 32px; fill: var(--rule); transition: fill 0.15s; }
+  .row5 label:hover svg, .row5 label:hover ~ label svg, .row5 input:checked ~ label svg { fill: #f5b301; }
+  .row5 input:focus-visible + label { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 6px; }
+  .fine { font-size: 13px; color: var(--ink-faint); }
+  .side-note a { color: var(--accent); }
+</style>

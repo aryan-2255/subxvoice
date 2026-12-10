@@ -1,0 +1,25 @@
+---
+// A long document (privacy, terms): one column of paper down the middle, letters in the margins.
+interface Props { html: string }
+const { html } = Astro.props;
+---
+
+<section class="doc" data-sheet="sides">
+  <div class="wrap"><article class="paper wide" set:html={html} /></div>
+</section>
+
+<style>
+  .doc { padding-block: clamp(72px, 9vw, 120px); }
+  .doc .wrap { max-width: 760px; }
+  article :global(h1) { font-size: clamp(44px, 6vw, 76px); margin-bottom: 14px; }
+  article :global(.updated) { color: var(--ink-faint); font-size: 15px; margin-bottom: 40px; }
+  article :global(h2) { font-size: clamp(26px, 2.6vw, 34px); margin: 52px 0 14px; letter-spacing: -0.02em; line-height: 1.15; }
+  article :global(h3) { font-size: 21px; margin: 32px 0 10px; }
+  article :global(p), article :global(li) { color: var(--ink-soft); }
+  article :global(p + p) { margin-top: 14px; }
+  article :global(ul), article :global(ol) { padding-left: 1.2em; display: grid; gap: 10px; margin: 14px 0; }
+  article :global(strong) { color: var(--ink); }
+  article :global(a) { color: var(--accent); }
+  article :global(table) { width: 100%; border-collapse: collapse; margin: 18px 0; font-size: 15px; }
+  article :global(th), article :global(td) { text-align: left; padding: 10px 8px; border-bottom: 1px solid var(--rule); vertical-align: top; }
+</style>

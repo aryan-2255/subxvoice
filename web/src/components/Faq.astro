@@ -1,13 +1,14 @@
 ---
-// Good to know: the questions people ask first. Each answer opens smoothly in place.
-import { HOME_FAQ } from "../../data/faq";
+// Good to know: the questions people ask first, on any page. Each answer opens smoothly in place.
+interface Props { items: [string, string][]; title?: string; id?: string }
+const { items, title = "Good to know.", id = "faq" } = Astro.props;
 ---
 
-<section class="faq" id="faq" data-sheet="full" aria-labelledby="faq-title">
+<section class="faq" id={id} data-sheet="full" aria-labelledby={`${id}-title`}>
   <div class="wrap grid">
-    <h2 id="faq-title" class="paper" data-rise>Good to know.</h2>
+    <h2 id={`${id}-title`} class="paper" data-rise>{title}</h2>
     <div class="list paper wide">
-      {HOME_FAQ.map(([q, a]) => (
+      {items.map(([q, a]) => (
         <details data-appear>
           <summary>{q}<span class="plus" aria-hidden="true"></span></summary>
           <div class="answer"><p set:html={a} /></div>

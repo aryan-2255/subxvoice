@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex, nofollow" />
+    <title>Signed in - SUBXVoice</title>
+    <link rel="icon" href="/favicon.ico?v=2" />
+    <style>
+      body{margin:0;min-height:100vh;display:grid;place-items:center;background:#161412;color:#f2e8c8;font:16px/1.55 -apple-system,BlinkMacSystemFont,"Segoe UI",system-ui,sans-serif}
+      main{width:min(440px,calc(100vw - 48px))}
+      .brand{display:flex;align-items:center;gap:10px;font-weight:600;font-size:17px;margin-bottom:34px;color:#f2e8c8;text-decoration:none}
+      .brand img{width:28px;height:28px;border-radius:7px}
+      .rule{width:44px;height:3px;border-radius:2px;background:#6fa6f0;margin-bottom:22px}
+      h1{font-size:30px;letter-spacing:-.02em;margin:0 0 10px}
+      p{margin:0;color:rgba(242,232,200,.68)}
+      .small{font-size:14px;margin-top:24px;padding-top:18px;border-top:1px solid rgba(242,232,200,.09)}
+    </style>
+  </head>
+  <body>
+    <main>
+      <a class="brand" href="/"><img src="/assets/img/icon-256.png" alt="" />SUBXVoice</a>
+      <div class="rule"></div>
+      <h1 id="title">You're signed in</h1>
+      <p id="body">Go back to SUBXVoice. You can close this tab.</p>
+      <p class="small" id="note">Not the right account? In SUBXVoice, sign out, then continue with Google again and pick another.</p>
+    </main>
+    <script>
+      var r = new URLSearchParams(location.search).get("r");
+      var text = {
+        linking: ["Almost there", "Your Google account is now linked. Finishing in a new tab...", ""],
+        failed: ["Sign-in didn't finish", "Go back to SUBXVoice and try again.", ""],
+      }[r];
+      if (text) {
+        document.getElementById("title").textContent = text[0];
+        document.getElementById("body").textContent = text[1];
+        document.getElementById("note").remove();
+      }
+      history.replaceState(null, "", "/signed-in/");
+    </script>
+  </body>
+</html>

@@ -1,0 +1,32 @@
+---
+// The top of an inner page: the title and its line on one sheet of paper over the letters, and,
+// when the page has one, a picture of its own on the right (a slot named "side").
+interface Props { title: string; lede?: string; id?: string; center?: boolean }
+const { title, lede, id = "top", center = false } = Astro.props;
+const side = Astro.slots.has("side");
+---
+
+<section class:list={["top", { center, split: side }]} data-sheet="full" aria-labelledby={`${id}-title`}>
+  <div class="wrap grid">
+    <div class="paper copy">
+      <h1 id={`${id}-title`} data-rise set:html={title} />
+      {lede && <p class="lede" data-appear set:html={lede} />}
+      <slot />
+    </div>
+    {side && <div class="side"><slot name="side" /></div>}
+  </div>
+</section>
+
+<style>
+  .top { padding-block: clamp(80px, 11vw, 150px) clamp(72px, 9vw, 120px); }
+  .grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: clamp(40px, 6vw, 90px); align-items: center; }
+  .split .grid { grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr); }
+  h1 { font-size: clamp(48px, 7.2vw, 104px); max-width: 11em; }
+  .split h1 { font-size: clamp(44px, 5.4vw, 80px); }
+  .copy :global(.lede) { margin-top: 26px; }
+  .copy :global(.ctas) { margin-top: 36px; }
+  .center .copy { margin-inline: auto; text-align: center; }
+  .center .lede { margin-inline: auto; }
+  .center .copy :global(.ctas) { justify-content: center; }
+  @media (max-width: 900px) { .split .grid { grid-template-columns: minmax(0, 1fr); } }
+</style>

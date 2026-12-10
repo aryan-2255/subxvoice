@@ -1,0 +1,62 @@
+---
+// The app's pill, small: letters of many scripts light up as it hears, then the words it heard
+// are written out, one phrase after another. A picture of the product for a page's top.
+interface Props { phrases: string[] }
+const { phrases } = Astro.props;
+const SETS = ["afkpdinsglqvwz", "वखजरहचठगझतमनकश", "شعليتطقضحأمنسب", "国他你的她有说话字写日本語"];
+const cells = [0, 1, 2].flatMap((r) => [...Array(12).keys()].map((c) => [...SETS[(c + r) % 4]][(c * 3 + r * 5) % 12]));
+---
+
+<div class="mp" data-minipill={JSON.stringify(phrases)} aria-hidden="true">
+  <div class="g">{cells.map((ch) => <i>{ch}</i>)}</div>
+  <p class="live" data-live>{phrases[0]}</p>
+</div>
+
+<script>
+  const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const wait = (ms: number) => new Promise((r) => setTimeout(r, ms));
+  for (const pill of document.querySelectorAll<HTMLElement>("[data-minipill]")) {
+    const phrases: string[] = JSON.parse(pill.dataset.minipill!);
+    const cells = [...pill.querySelectorAll("i")];
+    const live = pill.querySelector<HTMLElement>("[data-live]")!;
+    if (still) continue;
+    let seen = false;
+    new IntersectionObserver(([e]) => (seen = e.isIntersecting)).observe(pill);
+    let talking = false;
+    let level = 0.4;
+    // A speech-like level: the middle row lights first, as in the app.
+    setInterval(() => {
+      if (!seen) return;
+      level = talking ? Math.max(0, Math.min(1, level + (Math.random() - 0.45) * 0.35)) : 0;
+      cells.forEach((c, k) => {
+        const row = Math.floor(k / 12), col = k % 12;
+        const loud = level * (0.6 + 0.4 * Math.sin(col * 0.9 + performance.now() / 160));
+        const l = row === 1 ? loud / 0.35 : (loud - 0.45) / 0.35;
+        c.className = l > 0.8 ? "lit" : l > 0.25 ? "half" : "";
+      });
+    }, 70);
+    (async () => {
+      for (let n = 0; ; n = (n + 1) % phrases.length) {
+        while (!seen || document.hidden) await wait(400);
+        live.textContent = "";
+        talking = true;
+        for (const w of phrases[n].split(" ")) {
+          live.textContent += (live.textContent ? " " : "") + w;
+          await wait(240);
+        }
+        await wait(350);
+        talking = false;
+        await wait(1900);
+      }
+    })();
+  }
+</script>
+
+<style>
+  .mp { display: inline-flex; align-items: center; gap: 16px; height: 60px; padding: 0 26px 0 20px; border-radius: 999px; background: #121316; color: var(--night-ink); box-shadow: 0 24px 50px -22px rgb(10 12 16 / 55%); max-width: 100%; }
+  .g { display: grid; grid-template-columns: repeat(12, 11px); grid-template-rows: repeat(3, 12px); font: 10px/12px var(--mono); text-align: center; flex: none; }
+  .g i { font-style: normal; color: rgb(248 248 249 / 14%); transition: color 0.08s; }
+  .g i:global(.lit) { color: var(--voice); }
+  .g i:global(.half) { color: rgb(156 200 248 / 55%); }
+  .live { font-size: 16px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; flex: 1; }
+</style>

@@ -1,0 +1,45 @@
+---
+// SUBXVoice for Windows: one promise, six plain lines under it, like a spec sheet laid on the page.
+import Base from "../../layouts/Base.astro";
+import PageTop from "../../components/PageTop.astro";
+import MiniPill from "../../components/MiniPill.astro";
+import Faq from "../../components/Faq.astro";
+import { APP, SITE, crumbs, faqSchema } from "../../data/site";
+import { WIN_FAQ, WIN_POINTS } from "../../data/pages";
+---
+
+<Base
+  title="Voice Typing for Windows: Dictation in Any App | SUBXVoice"
+  description="Voice typing for Windows 10 and 11: hold a key, speak in any of 60 languages, and clean, punctuated text appears in Outlook, Teams, Word and every other app."
+  path="/windows/"
+  schema={[crumbs([["/windows/", "SUBXVoice for Windows"]]), { ...APP, "@id": `${SITE}/windows/#app`, operatingSystem: "Windows 10, Windows 11", downloadUrl: `${SITE}/download/` }, faqSchema(WIN_FAQ)]}
+>
+  <main>
+    <PageTop title="Voice typing for Windows, in every app." lede="Hold a key, speak, let go. Clean, punctuated text lands at your cursor in Outlook, Teams, Word, the browser, anywhere you can type.">
+      <div class="ctas" data-appear><a class="btn" href="/download/">Download for Windows</a></div>
+      <div slot="side" data-appear><MiniPill phrases={["Thanks, see you at five", "Send the deck before lunch", "Let's ship it tonight"]} /></div>
+    </PageTop>
+
+    <section class="spec" data-sheet="full" aria-labelledby="spec-title">
+      <div class="wrap">
+        <h2 id="spec-title" class="paper" data-rise>On your PC.</h2>
+        <dl class="paper wide">
+          {WIN_POINTS.map(([t, d]) => <div data-appear><dt>{t}</dt><dd set:html={d} /></div>)}
+        </dl>
+      </div>
+    </section>
+
+    <Faq items={WIN_FAQ} title="About the Windows app." />
+  </main>
+</Base>
+
+<style>
+  h2 { margin-bottom: clamp(36px, 5vw, 64px); }
+  dl { margin: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: clamp(32px, 5vw, 80px); }
+  dl > div { display: grid; grid-template-columns: 0.8fr 1.2fr; gap: 24px; padding: 24px 0; border-top: 1px solid var(--rule); }
+  dt { font: 600 18px/1.3 var(--body); }
+  dd { margin: 0; color: var(--ink-soft); }
+  dd :global(a) { color: var(--accent); }
+  @media (max-width: 900px) { dl { grid-template-columns: 1fr; } }
+  @media (max-width: 560px) { dl > div { grid-template-columns: 1fr; gap: 6px; } }
+</style>

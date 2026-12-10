@@ -143,3 +143,27 @@ footer { background: var(--night); color: var(--night-ink); padding: clamp(64px,
 
 /* An empty typed line has no paper, so nothing white floats in the letters between lines. */
 .ink:empty { background: none; padding: 0; }
+
+/* ---------- Shared by the inner pages ---------- */
+.ctas { display: flex; flex-wrap: wrap; gap: 12px; }
+.vh { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+.kicker { font: 500 13px/1 var(--mono); color: var(--accent); margin-bottom: 18px; }
+
+/* Forms: the request and feedback forms. One field per line on a phone. */
+.form { display: grid; gap: 18px; }
+.form .row { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
+.form label > span { display: block; margin-bottom: 8px; font: 600 14px/1.2 var(--body); }
+.form em { font-style: normal; font-weight: 400; color: var(--ink-faint); }
+.form input, .form select, .form textarea {
+  width: 100%; padding: 13px 15px; border-radius: 12px; border: 1px solid var(--rule);
+  background: var(--page); color: var(--ink); font: 400 16px/1.4 var(--body);
+  transition: border-color 0.2s var(--ease), box-shadow 0.2s var(--ease);
+}
+.form input:focus, .form select:focus, .form textarea:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 3px rgb(42 114 212 / 16%); }
+.form button { justify-self: start; }
+.form button[disabled] { opacity: 0.6; cursor: progress; }
+.status { min-height: 1.4em; font-size: 15px; color: var(--ink-soft); }
+.status.ok { color: #1f7a46; }
+.status.error { color: #b3261e; }
+.trap { position: absolute; left: -9999px; }
+@media (max-width: 640px) { .form .row { grid-template-columns: 1fr; } }

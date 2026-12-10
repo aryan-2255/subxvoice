@@ -1,0 +1,54 @@
+---
+// Hinglish: the whole page is one example. A sentence half in Hindi, half in English, is said in
+// the dark band and comes out typed below it, the way people text.
+import Base from "../../layouts/Base.astro";
+import PageTop from "../../components/PageTop.astro";
+import Faq from "../../components/Faq.astro";
+import { crumbs, faqSchema } from "../../data/site";
+import { HINGLISH_FAQ } from "../../data/pages";
+---
+
+<Base
+  title="Hinglish Voice Typing: Hindi + English Together | SUBXVoice"
+  description="Speak Hindi and English in the same sentence and get it typed in English letters, the way you text. Hinglish voice typing for Mac and Windows, in any app."
+  path="/hinglish/"
+  schema={[crumbs([["/hinglish/", "Hinglish voice typing"]]), faqSchema(HINGLISH_FAQ)]}
+>
+  <main>
+    <PageTop title="Speak Hindi and English together." lede="Mix the two languages mid-sentence, as you do with friends and at work. SUBXVoice writes the Hindi in English letters and keeps the English as it is." center>
+      <div class="ctas" data-appear><a class="btn" href="/download/">Download free</a></div>
+    </PageTop>
+
+    <section class="example dark" data-sheet="full" data-tone="dark" aria-labelledby="ex-title">
+      <div class="wrap">
+        <h2 id="ex-title" class="paper" data-rise>One sentence,<br /><span class="blue">two languages.</span></h2>
+        <div class="pair">
+          <div class="said paper" data-appear>
+            <p class="label">You say</p>
+            <p class="line">kal ki meeting ko 3 baje shift kar do, and send the deck to Rahul</p>
+          </div>
+          <div class="typed" data-appear>
+            <p class="label">It types</p>
+            <p class="line">Kal ki meeting ko 3 baje shift kar do, and send the deck to Rahul.</p>
+          </div>
+        </div>
+        <p class="paper note" data-appear>Turn it on in Settings, Languages, Hinglish. Prefer Devanagari? Turn Hinglish off and choose Hindi: Hindi is then written as हिन्दी.</p>
+      </div>
+    </section>
+
+    <Faq items={HINGLISH_FAQ} title="About Hinglish." />
+  </main>
+</Base>
+
+<style>
+  h2 { margin-bottom: clamp(40px, 5vw, 70px); }
+  .pair { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+  .label { font: 500 13px/1 var(--mono); color: var(--voice); margin-bottom: 16px; }
+  .line { font: 500 clamp(22px, 2.4vw, 32px)/1.35 var(--display); letter-spacing: -0.01em; }
+  .said .line { color: var(--night-soft); }
+  .typed { padding: 30px 30px 34px; border-radius: 22px; background: var(--page); color: var(--ink); }
+  .typed .label { color: var(--accent); }
+  .said { width: auto; padding-top: 30px; }
+  .note { margin-top: clamp(32px, 4vw, 48px); color: var(--night-soft); max-width: 44em; }
+  @media (max-width: 800px) { .pair { grid-template-columns: 1fr; } }
+</style>

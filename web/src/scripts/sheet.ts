@@ -58,6 +58,7 @@ export function startSheet() {
     canvas.style.height = `${H}px`;
     if (!tiles[1]) { tiles[1] = tile("24 25 27", 0.17); tiles[2] = tile("236 239 243", 0.075); }
     cols = Math.ceil(W / CW);
+    const gutter = document.querySelector("main .wrap")?.getBoundingClientRect().left ?? 20;
     const old = bands;
     bands = [];
     for (const el of document.querySelectorAll<HTMLElement>("[data-sheet]")) {
@@ -65,7 +66,9 @@ export function startSheet() {
       if (mode === "none") continue;
       const box = el.getBoundingClientRect();
       const top = Math.round((box.top + scrollY) / CH), bottom = Math.round((box.bottom + scrollY) / CH);
-      let spans: [number, number][] = [[0, cols]];
+      // On a phone the margin beside a card is too thin to read as texture, so the letters keep
+      // inside the page's margins there: bands between things, never strips beside them.
+      let spans: [number, number][] = W < 760 ? [[Math.ceil(gutter / CW), Math.floor((W - gutter) / CW)]] : [[0, cols]];
       if (mode === "sides") {
         // Only beside the reading column; a margin too thin to read as texture stays plain.
         const wrap = el.querySelector(".wrap")?.getBoundingClientRect();
@@ -90,7 +93,8 @@ export function startSheet() {
     drawnAt = "";
   };
 
-  // A section prints the first time a seventh of it is on screen.
+  // A section prints once its top is well on screen (a share of it would never be reached by a
+  // section taller than a few screens, like the privacy policy).
   const io = new IntersectionObserver((entries) => {
     for (const e of entries) {
       if (!e.isIntersecting) continue;
@@ -98,7 +102,7 @@ export function startSheet() {
       if (b && b.seen < 0) b.seen = performance.now();
       io.unobserve(e.target);
     }
-  }, { threshold: 0.15 });
+  }, { rootMargin: "0px 0px -15% 0px", threshold: 0 });
 
   // The cursor's trail: letters along its path turn its way and tint blue, then settle.
   const active = new Map<number, { c: number; r: number; e: number; a: number; age: number; tone: number }>();
