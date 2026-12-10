@@ -50,7 +50,7 @@ export const HOME_FAQ: [string, string][] = [
   ],
   [
     "Is it free?",
-    'Yes, to start. Every new account gets 14 days of Plus with unlimited words, then the Free plan keeps giving you free words every week. <a href="/pricing/">See the plans</a>.',
+    'Yes, to start. Every new account gets 14 days of Plus. After that, the Free plan gives you dictation, Buddy and meeting notes free every day. <a href="/pricing/">See the plans</a>.',
   ],
   [
     "What do I need to run it?",

@@ -6,7 +6,7 @@
 import { API } from "../data/site";
 import { PRICES } from "../data/pages";
 
-type Live = { currency: string; plans: { id: string; name?: string; unlimited?: boolean; price?: { month: number; year: number } }[]; popular?: string; trial?: { days: number; plan: string } };
+type Live = { currency: string; plans: { id: string; name?: string; price?: { month: number; year: number } }[]; popular?: string; trial?: { days: number; plan: string } };
 
 export function startPricing() {
   const root = document.querySelector<HTMLElement>("[data-pricing]");
@@ -15,8 +15,6 @@ export function startPricing() {
   let interval: "month" | "year" = "year";
   let data: Live = { currency: "USD", plans: [{ id: "pro", price: PRICES.pro }, { id: "power", price: PRICES.power }] };
   const money = (n: number, c: string) => (c === "INR" ? `₹${n.toLocaleString("en-IN")}` : `$${n.toLocaleString("en-US")}`);
-  // Only whether a plan has a limit: how many free words there are is never shown.
-  const words = (p: Live["plans"][0]) => (p.unlimited ? (p.id === "power" ? "Unlimited words, per person" : "Unlimited words") : "Free words every week");
 
   const draw = () => {
     const { currency } = data;
@@ -30,7 +28,6 @@ export function startPricing() {
         const head = document.querySelector(`[data-plan-head="${plan.id}"]`);
         if (head) head.textContent = plan.name;
       }
-      if (plan.unlimited !== undefined) card.querySelector("[data-words]")!.textContent = words(plan);
       const p = plan.price;
       if (!p) continue;
       const per = plan.id === "power" ? ", per person" : "";

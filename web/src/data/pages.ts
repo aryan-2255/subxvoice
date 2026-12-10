@@ -67,18 +67,19 @@ export const HINGLISH_FAQ: QA[] = [
   ["Which other Indian languages does it understand?", "Bengali, Gujarati, Kannada, Malayalam, Marathi, Punjabi, Tamil, Telugu and Urdu, along with Hindi and English."],
 ];
 
-export const PRICES = { pro: { month: 8, year: 6 }, power: { month: 12, year: 10 } };
+export const PRICES = { pro: { month: 18, year: 15 }, power: { month: 27, year: 22 } };
 
 export type Plan = { id: string; name: string; for: string; words: string; points: string[]; cta: [string, string]; note?: string; per?: string; price?: string };
 export const PLANS: Plan[] = [
-  { id: "free", name: "Free", for: "To try it, or for light use.", price: "zero", words: "Free words every week", points: ["Every language and every feature", "Mac and Windows", "Learns your names and words"], cta: ["Download free", "/download/"] },
-  { id: "pro", name: "Plus", for: "For writing by voice every day.", words: "Unlimited words", points: ["Everything in Free", "Unlimited words", "Priority support", "New features first"], cta: ["Start 14 days free", "/download/"], note: "No card needed. Upgrade any time in the app." },
-  { id: "power", name: "Team", for: "For teams that work by voice.", words: "Unlimited words, per person", points: ["Everything in Plus, for each person", "One shared team dictionary", "One bill for the whole team", "Add and remove people any time"], cta: ["Start a team", "/download/"], note: "Choose Team in the app, in Settings, under Plan.", per: "per person" },
-  { id: "team", name: "Enterprise", for: "For larger companies.", price: "Let's talk", words: "Unlimited words", points: ["Everything in Team", "Help setting it up for everyone", "Invoices and terms that fit your company"], cta: ["Talk to us", "mailto:support@subxvoice.app?subject=SUBXVoice%20Enterprise"] },
+  { id: "free", name: "Free", for: "To try it, or for light use.", price: "zero", words: "Dictation, Buddy and meeting notes, free every day", points: ["Every language and every feature", "Buddy and your connected apps", "Learns your names and words"], cta: ["Download free", "/download/"] },
+  { id: "pro", name: "Plus", for: "For writing by voice every day.", words: "Enough for a full working day, every day", points: ["Everything in Free, with much more of it", "More connected apps, routines and meetings", "Priority support", "New features first"], cta: ["Start 14 days free", "/download/"], note: "No card needed. Upgrade any time in the app." },
+  { id: "power", name: "Team", for: "For teams that work by voice.", words: "The most of everything, for each person", points: ["Everything in Plus, with even more of it", "One shared team dictionary", "One bill for the whole team", "Add and remove people any time"], cta: ["Start a team", "/download/"], note: "Choose Team in the app, in Settings, under Plan.", per: "per person" },
+  { id: "team", name: "Enterprise", for: "For larger companies.", price: "Let's talk", words: "As much as your company needs", points: ["Everything in Team", "Help setting it up for everyone", "Invoices and terms that fit your company"], cta: ["Talk to us", "mailto:support@subxvoice.app?subject=SUBXVoice%20Enterprise"] },
 ];
 
 export const COMPARE: [string, [string, ...(number | string)[]][]][] = [
-  ["Dictation", [["Works in any app, on Mac and Windows", 1, 1, 1, 1], ["60 languages, mixed in one sentence", 1, 1, 1, 1], ["Hindi in English letters, or in Devanagari", 1, 1, 1, 1], ["Words", "Free words every week", "Unlimited", "Unlimited", "Unlimited"]]],
+  ["Dictation", [["Works in any app, on Mac and Windows", 1, 1, 1, 1], ["60 languages, mixed in one sentence", 1, 1, 1, 1], ["Hindi in English letters, or in Devanagari", 1, 1, 1, 1], ["How much you can use", "Enough to try everything", "A full working day", "Even more, per person", "Set for your company"]]],
+  ["Buddy", [["Gets tasks done when you ask out loud", 1, 1, 1, 1], ["Works with 900+ apps you connect", 1, 1, 1, 1], ["Meeting notes sent to everyone", 1, 1, 1, 1], ["Routines and work in the background", 1, 1, 1, 1]]],
   ["Writing", [["Fillers removed, self-corrections fixed", 1, 1, 1, 1], ["A style for chats, work and email", 1, 1, 1, 1], ["A dictionary that learns your words", 1, 1, 1, 1], ["Your own instructions", 1, 1, 1, 1]]],
   ["Privacy", [["Recordings stay on your computer", 1, 1, 1, 1], ["Nothing you say is stored on our server", 1, 1, 1, 1]]],
   ["Support and teams", [["Help by email", 1, 1, 1, 1], ["Priority support", 0, 1, 1, 1], ["Shared team dictionary", 0, 0, 1, 1], ["One bill, people managed in one place", 0, 0, 1, 1], ["Setup help, invoices, company terms", 0, 0, 0, 1]]],
@@ -86,7 +87,7 @@ export const COMPARE: [string, [string, ...(number | string)[]][]][] = [
 
 export const PRICING_FAQ: QA[] = [
   ["How does the free trial work?", "Every new account gets 14 days of Plus, starting the first time you use the app. No card is needed. When it ends you move to the Free plan, unless you choose another."],
-  ["What happens when my free words run out?", "Dictation pauses until Monday, when your free words come back. Nothing you wrote is lost, and you can upgrade from the app at any time."],
+  ["What happens if I use a lot in one day?", "Every plan comes back fresh each day. If you reach what your plan includes for the day, that part pauses until midnight, your time, and the app tells you. Nothing you wrote is lost, and you can upgrade from the app at any time."],
   ["How do I pay?", "In the app, from Settings, by card, or with UPI in India. Payments are secure, and your invoices come by email."],
   ["Can I pay once, without autopay?", "Yes. In the app, choose Pay once to buy Plus for one month or one year, or Team for as many people as you need. Nothing renews by itself: your plan ends when that time runs out, and you can pay again at any time to add more."],
   ["How is a team billed?", "On autopay, the team starts with just you. Each person you add is billed from the day they join, for the rest of that billing period, with no limit on how many. Someone you remove stops being billed at once; days already paid for are not refunded. A team paid once is for the number of people you choose, and more seats are paid for the time it has left."],
