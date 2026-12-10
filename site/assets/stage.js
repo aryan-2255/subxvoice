@@ -7,8 +7,10 @@
 // Letters of the scripts people dictate in, not code: the voice is made of every language.
 const SET = [..."afkpdinsglqvwzrtmeyhbAKRSTMवखजरहचठगझतमनकशلعليتطقضحأمنسب国他你的她有说话字写日本語あいうえおかきくけこ한국어말글Ελληνικάжизньсловоதமிழ்বাংলাગુજરાતીעבריתไทย"].filter((c) => !/\p{M}/u.test(c));
 const MONO = '"Geist", system-ui, sans-serif';
-const CREAM = "232 236 240";
-const VOICE = "161 209 251";
+// On white paper: the person in ink, the voice in blue, and a light-blue glow where the cursor is.
+const CREAM = "27 27 27";
+const VOICE = "42 114 212";
+const GLOW = "159 208 255";
 
 /** A head and shoulders in profile, facing right, in a unit box. The mouth is at (0.765, 0.575). */
 const BUST =
@@ -89,8 +91,15 @@ export function startStage(canvas) {
   let last = 0;
   let frame = 0;
   let visible = true;
+  // Where the cursor is, in canvas pixels; the letters near it light up as if the voice were there.
+  const cursor = { x: -1e4, y: -1e4, k: 0 };
+  addEventListener("pointermove", (e) => {
+    const r = canvas.getBoundingClientRect();
+    cursor.x = e.clientX - r.left;
+    cursor.y = e.clientY - r.top;
+  }, { passive: true });
   const buckets = Array.from({ length: 8 }, () => []);
-  const fills = [0.1, 0.34, 0.55, 0.78, 0.98].map((a) => `rgb(${CREAM} / ${a})`).concat(
+  const fills = [0.1, 0.3, 0.5, 0.7, 0.88].map((a) => `rgb(${CREAM} / ${a})`).concat(
     [0.5, 0.75, 1].map((a) => `rgb(${VOICE} / ${a})`),
   );
 
@@ -128,6 +137,8 @@ export function startStage(canvas) {
             }
           }
         }
+        const near = Math.hypot((c + 0.5) * g.cw - cursor.x, (r + 0.5) * g.ch - cursor.y);
+        if (near < 150) ring = Math.max(ring, (1 - near / 150) * (p > 0 ? 0.9 : 0.75));
         const bright = ring > 0.22 || lit > 0.08;
         if (now > g.next[i]) {
           g.glyph[i] = Math.floor(Math.random() * SET.length);
@@ -140,8 +151,15 @@ export function startStage(canvas) {
     }
 
     ctx.clearRect(0, 0, g.width, g.height);
+    if (cursor.x > -1e3) {
+      const halo = ctx.createRadialGradient(cursor.x, cursor.y, 0, cursor.x, cursor.y, 170);
+      halo.addColorStop(0, `rgb(${GLOW} / 0.28)`);
+      halo.addColorStop(1, `rgb(${GLOW} / 0)`);
+      ctx.fillStyle = halo;
+      ctx.fillRect(cursor.x - 170, cursor.y - 170, 340, 340);
+    }
     buckets.forEach((list, b) => {
-      ctx.fillStyle = b === 0 ? `rgb(${CREAM} / ${0.09 * fieldIn})` : fills[b];
+      ctx.fillStyle = b === 0 ? `rgb(${CREAM} / ${0.05 * fieldIn})` : fills[b];
       for (const i of list) {
         ctx.fillText(SET[g.glyph[i]], (i % g.cols) * g.cw + g.cw * 0.12, Math.floor(i / g.cols) * g.ch + g.ch * 0.8);
       }

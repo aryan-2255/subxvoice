@@ -1,5 +1,6 @@
 import { startField } from "./field.js";
 import { startStage } from "./stage.js";
+import { startColumns } from "./letters.js";
 
 const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
 const $ = (selector, root = document) => root.querySelector(selector);
@@ -20,7 +21,7 @@ function motionSvg() {
     d += `${i ? "L" : "M"}${x.toFixed(2)} ${(y + v).toFixed(2)} `;
   }
   const [x1, x2, ly] = MOTION.line;
-  return `<svg viewBox="0 0 100 100" aria-hidden="true"><path class="motion-wave" d="${d.trim()}" fill="none" stroke="#a1d1fb" stroke-width="${MOTION.stroke}" stroke-linecap="round" stroke-linejoin="round"/><line class="motion-cursor" x1="${x1}" y1="${ly}" x2="${x2}" y2="${ly}" stroke="currentColor" stroke-width="${MOTION.stroke}" stroke-linecap="round"/></svg>`;
+  return `<svg viewBox="0 0 100 100" aria-hidden="true"><path class="motion-wave" d="${d.trim()}" fill="none" stroke="#9bc7f7" stroke-width="${MOTION.stroke}" stroke-linecap="round" stroke-linejoin="round"/><line class="motion-cursor" x1="${x1}" y1="${ly}" x2="${x2}" y2="${ly}" stroke="currentColor" stroke-width="${MOTION.stroke}" stroke-linecap="round"/></svg>`;
 }
 for (const el of $$("[data-motion]")) el.innerHTML = motionSvg();
 
@@ -29,6 +30,7 @@ for (const el of $$("[data-motion]")) el.innerHTML = motionSvg();
 const stage = $("#stage");
 if (stage) startStage(stage);
 for (const canvas of $$("canvas[data-field]")) startField(canvas, canvas.dataset.field);
+startColumns();
 
 const bar = $(".bar");
 const onScroll = () => bar?.classList.toggle("scrolled", scrollY > 40);
@@ -567,33 +569,3 @@ for (const pill of $$("[data-minipill]")) {
     tick();
   }
 }
-
-/* ---------- Headings arrive word by word ---------- */
-
-for (const h of $$("main h2.reveal")) {
-  if (still) continue;
-  // Words wrapped where they stand; line breaks kept.
-  let k = 0;
-  const wrap = (node) => {
-    for (const child of [...node.childNodes]) {
-      if (child.nodeType === 3) {
-        const frag = document.createDocumentFragment();
-        for (const part of child.textContent.split(/(\s+)/)) {
-          if (!part) continue;
-          if (/^\s+$/.test(part)) frag.append(part);
-          else {
-            const w = document.createElement("span");
-            w.className = "w";
-            w.style.setProperty("--k", k++);
-            w.textContent = part;
-            frag.append(w);
-          }
-        }
-        child.replaceWith(frag);
-      } else if (child.nodeType === 1 && child.tagName !== "BR") wrap(child);
-    }
-  };
-  wrap(h);
-  h.classList.add("split");
-}
-

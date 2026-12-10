@@ -12,8 +12,9 @@
 // Canvas, 30 frames a second, drawn only while on screen; one still frame with reduced motion.
 
 const MONO = '"JetBrains Mono", ui-monospace, monospace';
-const CREAM = "232 236 240";
-const VOICE = "161 209 251";
+// Drawn on white paper since 2026-12-10: the field in ink, the voice in blue.
+const CREAM = "27 27 27";
+const VOICE = "42 114 212";
 const LATIN = '!"#$%&()*+,-./0123456789:;<=>?@ABCDEFGHIJKLMNOPQRSTUVWXYZ[\\]^_abcdefghijklmnopqrstuvwxyz{|}~';
 const SCRIPTS = [
   "abcdefghijklmnopqrstuvwxyz",
