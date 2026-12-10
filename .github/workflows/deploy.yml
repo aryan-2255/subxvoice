@@ -1,4 +1,4 @@
-# Every push to main puts site/ live at https://subxvoice.app: S3 bucket subxvoice-website-328671891033
+# Every push to main builds web/ (Astro) and puts it live at https://subxvoice.app: S3 bucket subxvoice-website-328671891033
 # behind CloudFront E1K2W9Y68WBL23, in AWS account 328671891033 (moved off Amplify on 2026-12-06:
 # bot traffic billed as Amplify compute cost ~$27 a month; CloudFront's free tier covers it).
 # No keys are stored: GitHub proves it is this repo's main branch (OIDC) and AWS lets it assume
@@ -34,8 +34,20 @@ jobs:
           role-to-assume: arn:aws:iam::328671891033:role/subxvoice-website-deploy
           aws-region: ${{ env.AWS_REGION }}
 
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: web/package-lock.json
+
+      - name: Build
+        working-directory: web
+        run: |
+          npm ci --no-audit --no-fund
+          npx astro build
+
       - name: Upload
-        run: aws s3 sync site "s3://$BUCKET" --delete --exclude '*.DS_Store' --only-show-errors
+        run: aws s3 sync web/dist "s3://$BUCKET" --delete --exclude '*.DS_Store' --only-show-errors
 
       - name: Refresh the cache
         run: |

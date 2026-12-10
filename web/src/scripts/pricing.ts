@@ -56,9 +56,12 @@ export function startPricing() {
       data = live;
       const trialName = live.trial ? (live.plans.find((p) => p.id === live.trial!.plan)?.name ?? "") : "";
       for (const el of document.querySelectorAll<HTMLElement>("[data-trial], [data-cta]")) {
-        el.textContent = live.trial
+        // A trial of 0 days means no trial: the button simply downloads.
+        el.textContent = live.trial && live.trial.days > 0
           ? el.textContent!.replace("14 days of Plus", `${live.trial.days} days of ${trialName}`).replace("Start 14 days free", `Start ${live.trial.days} days free`)
-          : el.textContent!.replace("Start 14 days free", "Download free");
+          : el.matches("[data-trial]")
+            ? "Start on Free, then pick the plan that fits how much you write."
+            : el.textContent!.replace("Start 14 days free", "Download free");
       }
       for (const card of $$("[data-plan]")) card.classList.toggle("popular", card.dataset.plan === live.popular);
       draw();
