@@ -15,7 +15,7 @@ export const CH = 13;
 const FONT = '11px "JetBrains Mono", ui-monospace, monospace';
 const SIDE_MIN = 6; // a side strip narrower than this many cells is not printed at all
 const TRAIL = 46; // px round the cursor's path that turn and tint
-const WIPE = 0.9; // s for a section's letters to print, left to right
+const WIPE = 0.9; // s for the first screen's letters to print, left to right, when the page opens
 
 type Band = { el: HTMLElement; top: number; bottom: number; tone: 1 | 2; cols: [number, number][]; seen: number };
 
@@ -93,16 +93,18 @@ export function startSheet() {
     drawnAt = "";
   };
 
-  // A section prints once its top is well on screen (a share of it would never be reached by a
-  // section taller than a few screens, like the privacy policy).
+  // The letters are the page, so they are there before you scroll to them: what is on screen when
+  // the page opens prints in once, left to right; every section below is printed a screen ahead
+  // of you, already whole, so scrolling never shows letters arriving (it read as loading).
+  const opening = performance.now();
   const io = new IntersectionObserver((entries) => {
     for (const e of entries) {
       if (!e.isIntersecting) continue;
       const b = bands.find((x) => x.el === e.target);
-      if (b && b.seen < 0) b.seen = performance.now();
+      if (b && b.seen < 0) b.seen = performance.now() - opening < 400 && e.boundingClientRect.top < innerHeight ? performance.now() : 0;
       io.unobserve(e.target);
     }
-  }, { rootMargin: "0px 0px -15% 0px", threshold: 0 });
+  }, { rootMargin: "0px 0px 100% 0px", threshold: 0 });
 
   // The cursor's trail: letters along its path turn its way and tint blue, then settle.
   const active = new Map<number, { c: number; r: number; e: number; a: number; age: number; tone: number }>();
@@ -175,7 +177,7 @@ export function startSheet() {
       ctx.textBaseline = "middle";
       for (const [id, cell] of active) {
         cell.age += dt;
-        const life = cell.age < 0.25 ? cell.e : cell.e * Math.max(0, 1 - (cell.age - 0.25) / 0.9);
+        const life = cell.age < 0.35 ? cell.e : cell.e * Math.max(0, 1 - (cell.age - 0.35) / 1.2);
         if (life < 0.02) { active.delete(id); continue; }
         const y = cell.r * CH - sy;
         if (y < -CH || y > H) continue;
