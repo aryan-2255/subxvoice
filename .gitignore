@@ -7,3 +7,4 @@ out/
 dist/
 .vercel/
 .claude/
+tools/look-notes.json
