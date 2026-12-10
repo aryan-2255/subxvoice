@@ -8,7 +8,7 @@ import { crumbs } from "../../data/site";
 import { LANGUAGES } from "../../data/pages";
 
 const points = [
-  ["Detected for you", "Leave it on automatic and SUBXVoice hears which language you speak, or pick the ones you use for the best accuracy."],
+  ["Detected for you", "Leave it on automatic and SUBXVoice hears which language you speak. Or pick the ones you use, for the best accuracy."],
   ["Mixed languages", "Hindi and English, Spanish and English, any mix: each language is written as spoken. <a href=\"/hinglish/\">Hinglish</a> is built in."],
   ["Write in one language", "Want everything in English, whatever you speak? Choose a language to always write in, and the rest is translated into it."],
 ];
@@ -20,7 +20,7 @@ const points = [
   path="/languages/"
   schema={[crumbs([["/languages/", "Languages"]])]}
 >
-  <main>
+  <>
     <PageTop title="Sixty languages, more than one at a time." lede="Speak the languages you live in. Switch in the middle of a sentence and each part is written in its own words. Nothing is translated unless you ask.">
       <div slot="side" data-appear><MiniPill phrases={["Hola, ¿cómo estás?", "नमस्ते, कैसे हो?", "お疲れさまです", "Bonjour à tous", "مرحبا بك", "Hello, how are you?"]} /></div>
     </PageTop>
@@ -43,7 +43,7 @@ const points = [
         ))}
       </div>
     </section>
-  </main>
+  </>
 </Base>
 
 <style>

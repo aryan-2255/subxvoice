@@ -12,8 +12,8 @@ const star = "M12 2.6l2.9 6 6.6.8-4.9 4.5 1.3 6.5L12 17.2l-5.9 3.2 1.3-6.5L2.5 9
   path="/feedback/"
   schema={[crumbs([["/feedback/", "Share feedback"]])]}
 >
-  <main>
-    <PageTop title="Tell us how it went." lede="A rating and a line or two is enough. What works, what got in your way, what you wish it did.">
+  <>
+    <PageTop title="Tell us how it went." lede="A rating and a line or two is enough: what works, what got in your way, what you wish it did. Compliments, complaints and wild ideas are all welcome.">
       <div slot="side">
         <form class="form card" data-feedback novalidate data-appear>
           <fieldset class="stars">
@@ -40,9 +40,9 @@ const star = "M12 2.6l2.9 6 6.6.8-4.9 4.5 1.3 6.5L12 17.2l-5.9 3.2 1.3-6.5L2.5 9
           <p class="fine">Approved feedback may appear on this site with the name you give. No email needed.</p>
         </form>
       </div>
-      <p class="lede side-note" data-appear>We are a small team. Every message lands with us, and the useful ones turn into fixes. If something is broken, write to <a href="mailto:support@subxvoice.app">support@subxvoice.app</a> and we will reply.</p>
+      <p class="lede side-note" data-appear>We are a small team. Every message reaches us, and the useful ones turn into fixes. If something is broken, write to <a href="mailto:support@subxvoice.app">support@subxvoice.app</a> and we will reply.</p>
     </PageTop>
-  </main>
+  </>
 </Base>
 
 <script>

@@ -3,16 +3,16 @@
 const writes = [
   ["Any app", "Mail, chat, docs, code, the browser. If there's a cursor, it works."],
   ["60 languages", "Switch in the middle of a sentence; nothing is translated."],
-  ["What you meant", "Ums, repeats and false starts gone; punctuation and lists in."],
+  ["What you meant", "Ums, repeats and false starts gone; punctuation and lists in. You'll sound rehearsed."],
   ["Your words", "Names and terms learned from your fixes, spelled your way."],
   ["Your tone", "One style for work, one for mail, one for friends."],
 ];
 const does = [
   ["Your inbox", "Reads it, sums it up, writes back the way you write."],
   ["Your calendar", "Finds a free hour, books it, moves it, tells the others."],
-  ["Your apps", "Slack, Jira, Notion, Linear and 900+ more, connected once."],
+  ["Your apps", "Slack, Jira, Notion, Linear and hundreds more. Connect once, then just ask."],
   ["Your screen", "Explains what you're looking at and draws on it as it talks."],
-  ["A few steps at once", "Find the mail, reply, add the date. One sentence."],
+  ["A few steps at once", "Find the mail, reply, add the date. All in one sentence."],
 ];
 ---
 
@@ -40,7 +40,7 @@ const does = [
           </ul>
         </div>
         <dl>{does.map(([t, d]) => <div data-appear><dt>{t}</dt><dd>{d}</dd></div>)}</dl>
-        <p class="small" data-appear>Anything that reaches other people waits for your yes, open to change.</p>
+        <p class="small" data-appear>Anything that goes to other people waits for your yes, and you can change it first.</p>
       </div>
     </div>
   </div>

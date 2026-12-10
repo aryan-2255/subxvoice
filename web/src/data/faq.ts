@@ -6,7 +6,7 @@ export const HOME_FAQ: [string, string][] = [
   ],
   [
     "What can Buddy do?",
-    "Read and sum up your mail, write and send replies, book and move meetings, work in Slack, Jira, Notion, Linear and the other apps you connect, rewrite text you select, and explain what's on your screen while drawing on it. You can ask for a few steps in one sentence.",
+    "Read and sum up your mail, write and send replies, book and move meetings, work in Slack, Jira, Notion, Linear and the other apps you connect, rewrite text you select, and explain what's on your screen while drawing on it. You can ask for several steps in one sentence.",
   ],
   [
     "Does Buddy send anything without asking?",
@@ -25,7 +25,7 @@ export const HOME_FAQ: [string, string][] = [
     "Yes. Ask for a routine, like \"every morning at 9, tell me my meetings\", and Buddy runs it on its own and sends you the result. Bigger jobs can run in the background while you keep working.",
   ],
   [
-    "Which apps does it work in?",
+    "Which apps can I type into?",
     "Any app with a text field: email, chat, documents, notes, spreadsheets, the browser and code editors. If you can type there, you can talk there.",
   ],
   [
@@ -41,12 +41,12 @@ export const HOME_FAQ: [string, string][] = [
     "Built-in dictation writes down every word as you said it, ums and restarts included. SUBXVoice writes what you meant: it drops fillers and false starts, keeps your last change of mind, adds punctuation and lists, and learns the names you use.",
   ],
   [
-    "Does it work when it is noisy around me?",
-    "Yes. Where your computer has the voice processing calls use, SUBXVoice runs your microphone through it, so background noise and people talking nearby are left out. A headset or earbud microphone helps most of all.",
+    "Does it work in a noisy room?",
+    "Yes. Where your computer offers the same voice processing it uses for calls, SUBXVoice runs your microphone through it, so background noise and people talking nearby are left out. It hears you, not the coffee machine. A headset or earbuds help most of all.",
   ],
   [
     "Are my recordings stored?",
-    'Your recordings and your history stay on your computer. Your voice goes to our server only to be written down, and what you said is not kept there or written to our logs. <a href="/privacy/">Privacy policy</a>.',
+    'Your recordings and your history stay on your computer. Your voice goes to our server only to be turned into text, and what you said is not kept there or written to our logs. <a href="/privacy/">Privacy policy</a>.',
   ],
   [
     "Is it free?",

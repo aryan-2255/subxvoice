@@ -19,10 +19,10 @@ const choices = [
   path="/download/"
   schema={[crumbs([["/download/", "Download"]]), APP, faqSchema(DOWNLOAD_FAQ)]}
 >
-  <main>
+  <>
     <PageTop title="Get SUBXVoice.">
-      <p class="lede" data-appear data-invite-lede>Invite only for now. We're letting people in a few at a time while it's early. Ask below and we'll email you your download link.</p>
-      <p class="lede after" data-invite-after hidden>Open it, sign in with Google or your email, and hold your key to talk. The app shows you the rest as you go.</p>
+      <p class="lede" data-appear data-invite-lede>SUBXVoice is invite only for now: we're letting people in a few at a time. Ask below and we'll email you a download link.</p>
+      <p class="lede after" data-invite-after hidden>Open it, sign in with Google or your email, and hold the key to talk. The app shows you the rest as you go.</p>
       <div slot="side" class="choices">
         {choices.map(([os, name, needs]) => (
           <a class="choice" data-os={os} href="#request" data-appear>
@@ -43,14 +43,14 @@ const choices = [
       <div class="wrap grid">
         <div class="paper">
           <h2 id="ask-title" data-rise>Ask for<br />your link.</h2>
-          <p class="lede" data-appear>One email, and you're on the list. When you're in, the link comes to your inbox.</p>
+          <p class="lede" data-appear>Leave your email and you're on the list. When you're in, the link arrives in your inbox.</p>
         </div>
         <form class="form card" data-request novalidate data-appear>
           <div class="row">
             <label><span>Your email</span><input name="email" type="email" maxlength="200" autocomplete="email" required /></label>
             <label><span>Your name <em>(optional)</em></span><input name="name" maxlength="80" autocomplete="name" /></label>
           </div>
-          <label><span>For</span>
+          <label><span>Your computer</span>
             <select name="platform"><option value="mac">Mac</option><option value="windows">Windows</option></select>
           </label>
           <label class="trap" aria-hidden="true">Leave this empty <input name="website" tabindex="-1" autocomplete="off" /></label>
@@ -61,7 +61,7 @@ const choices = [
     </section>
 
     <Faq items={DOWNLOAD_FAQ} />
-  </main>
+  </>
 </Base>
 
 <script>

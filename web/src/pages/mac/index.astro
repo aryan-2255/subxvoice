@@ -15,8 +15,8 @@ import { MAC_FAQ, MAC_GROUPS } from "../../data/pages";
   path="/mac/"
   schema={[crumbs([["/mac/", "SUBXVoice for Mac"]]), { ...APP, "@id": `${SITE}/mac/#app`, operatingSystem: "macOS 14 or later", downloadUrl: `${SITE}/download/` }, faqSchema(MAC_FAQ)]}
 >
-  <main>
-    <PageTop title="Voice typing for Mac that writes like you." lede="Hold one key and speak: clean, punctuated text lands at your cursor in Mail, Slack, Notes, Google Docs, your code editor, anywhere you can type. Hold the other and Buddy does the work: your mail, your calendar and 900+ apps.">
+  <>
+    <PageTop title="Voice typing for Mac that writes like you." lede="Hold one key and speak: clean, punctuated text lands at your cursor in Mail, Slack, Notes, Google Docs, your code editor, anywhere you can type. Hold the other, and Buddy does the work in your mail, your calendar and 900+ apps.">
       <div class="ctas" data-appear><a class="btn" href="/download/">Download for Mac</a><a class="btn ghost" href="#mac-faq">Questions</a></div>
       <div slot="side" class="pills" data-appear>
         <MiniPill phrases={["Reply to Riya: Friday works", "Move standup to eleven", "Anything from the bank this week?", "Make this shorter"]} />
@@ -42,7 +42,7 @@ import { MAC_FAQ, MAC_GROUPS } from "../../data/pages";
     ))}
 
     <Faq items={MAC_FAQ} title="About the Mac app." id="mac-faq" />
-  </main>
+  </>
 </Base>
 
 <style>

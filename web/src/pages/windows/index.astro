@@ -14,7 +14,7 @@ import { WIN_FAQ, WIN_POINTS } from "../../data/pages";
   path="/windows/"
   schema={[crumbs([["/windows/", "SUBXVoice for Windows"]]), { ...APP, "@id": `${SITE}/windows/#app`, operatingSystem: "Windows 10, Windows 11", downloadUrl: `${SITE}/download/` }, faqSchema(WIN_FAQ)]}
 >
-  <main>
+  <>
     <PageTop title="Voice typing for Windows, in every app." lede="Hold a key, speak, let go. Clean, punctuated text lands at your cursor in Outlook, Teams, Word, the browser, anywhere you can type.">
       <div class="ctas" data-appear><a class="btn" href="/download/">Download for Windows</a></div>
       <div slot="side" data-appear><MiniPill phrases={["Thanks, see you at five", "Send the deck before lunch", "Let's ship it tonight"]} /></div>
@@ -30,7 +30,7 @@ import { WIN_FAQ, WIN_POINTS } from "../../data/pages";
     </section>
 
     <Faq items={WIN_FAQ} title="About the Windows app." />
-  </main>
+  </>
 </Base>
 
 <style>

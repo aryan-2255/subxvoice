@@ -2,12 +2,12 @@
 // The rest of the day, round a clock: the hand stops at each hour and what SUBXVoice does there
 // shows in the middle. The face sits on the letters like a watch on a page of print.
 const hours: [string, string, string][] = [
-  ["08:00", "Routines", "Every morning at 9, your meetings read out to you. Buddy runs it on its own, on schedule."],
+  ["08:00", "Routines", "Ask once, like “every morning at 9, read me my meetings”, and Buddy does it every day on its own."],
   ["10:00", "Your day", "Every calendar in one view, meetings found in your mail, and a nudge before each one."],
   ["12:00", "Meeting notes", "Any call becomes notes with no bot joining: who said what, what was decided, what's next."],
-  ["14:00", "Snippets", "Say a short trigger and the whole text you type every day goes in."],
-  ["16:00", "Background work", "Hand Buddy a bigger job and keep going. The result comes back as a page."],
-  ["18:00", "Teleprompter", "Your script under the camera, scrolling with your voice, so you look at people while you read."],
+  ["14:00", "Snippets", "Say “my address” and the whole thing goes in. The same for any text you type again and again."],
+  ["16:00", "Background work", "Hand Buddy a bigger job and keep working. The result comes back as a page."],
+  ["18:00", "Teleprompter", "Your script sits just under the camera and scrolls with your voice, so you look at people while you read."],
 ];
 // Six marks round the face, starting at the top.
 const at = (i: number) => {
@@ -20,7 +20,7 @@ const at = (i: number) => {
   <div class="wrap grid">
     <div class="paper">
       <h2 id="more-title" data-rise>And the rest<br />of your day.</h2>
-      <p class="lede" data-appear>From the first meeting to the last call, there's a part of SUBXVoice for each hour. Tap the dial, or let it run.</p>
+      <p class="lede" data-appear>From the first meeting to the last call, there's a part of SUBXVoice for every hour. Tap an hour, or let the clock run.</p>
     </div>
     <div class="dial" data-dial>
       <div class="face"></div>

@@ -14,7 +14,7 @@ import { HINGLISH_FAQ } from "../../data/pages";
   path="/hinglish/"
   schema={[crumbs([["/hinglish/", "Hinglish voice typing"]]), faqSchema(HINGLISH_FAQ)]}
 >
-  <main>
+  <>
     <PageTop title="Speak Hindi and English together." lede="Mix the two languages mid-sentence, as you do with friends and at work. SUBXVoice writes the Hindi in English letters and keeps the English as it is." center>
       <div class="ctas" data-appear><a class="btn" href="/download/">Download free</a></div>
     </PageTop>
@@ -37,7 +37,7 @@ import { HINGLISH_FAQ } from "../../data/pages";
     </section>
 
     <Faq items={HINGLISH_FAQ} title="About Hinglish." />
-  </main>
+  </>
 </Base>
 
 <style>
