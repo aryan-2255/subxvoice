@@ -146,7 +146,7 @@ export function startField() {
       };
       const range = document.createRange();
       for (const el of section.querySelectorAll<HTMLElement>("*")) {
-        if (el.closest("[data-field-skip]") || onTop(el, section)) continue;
+        if (el.closest("[data-field-skip], [data-float]") || onTop(el, section)) continue;
         const cs = getComputedStyle(el);
         if (cs.visibility === "hidden" || cs.display === "none") continue;
         const [dx, dy] = offset(el);
@@ -304,6 +304,33 @@ export function startField() {
   }
   const glyphAt = (c: number, r: number) => GLYPHS[(c * 7919 + r * 104729) % GLYPHS.length];
 
+  // Things that move with the scroll (a heading that stays on screen while its list goes by) carry
+  // their own clean paper with them, cut afresh every frame.
+  const floats = () => [...document.querySelectorAll<HTMLElement>("[data-float]")];
+  const range = document.createRange();
+  const floatHoles = (sy: number) => {
+    const out: number[][] = [];
+    for (const el of floats()) {
+      const words = document.createTreeWalker(el, NodeFilter.SHOW_TEXT);
+      const rects: DOMRect[] = [];
+      for (let n = words.nextNode(); n; n = words.nextNode()) {
+        if (!n.textContent?.trim()) continue;
+        range.selectNodeContents(n);
+        rects.push(...range.getClientRects());
+      }
+      for (const q of rects) {
+        if (!q.width || q.bottom < 0 || q.top > H) continue;
+        // Never leave a sliver between the hole and the edge of the screen.
+        let a = Math.floor(q.left / CW) - PAD_HEAD, b = Math.ceil(q.right / CW) + PAD_HEAD;
+        if (a < MIN_W) a = 0;
+        if (cols - b < MIN_W) b = cols;
+        const ra = Math.floor((q.top + sy) / CH) - PAD_HEAD, rb = Math.ceil((q.bottom + sy) / CH) + PAD_HEAD;
+        out.push([a * CW, ra * CH - sy, (b - a) * CW, (rb - ra) * CH]);
+      }
+    }
+    return out;
+  };
+
   let last = performance.now();
   const draw = (now: number) => {
     const dt = (now - last) / 1000;
@@ -341,6 +368,7 @@ export function startField() {
         ctx.fillRect(s * CW, y, (e - s) * CW, CH);
       }
     }
+    for (const [x, y, w2, h2] of floatHoles(sy)) ctx.clearRect(x, y, w2, h2);
     if (active.size) {
       ctx.font = FONT;
       ctx.textAlign = "center";
