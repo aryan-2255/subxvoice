@@ -4,9 +4,9 @@ Tagline: Talk instead of type. Write, reply and get work done.
 Topics: Productivity, Artificial Intelligence, Languages
 Gallery: launch/gallery-v2/1.png to 6.png (2540x1520)
 
-## Description (429 characters)
+## Description (397 characters)
 
-Talk instead of type. Hold one key and speak in any app: clean, punctuated text appears at your cursor, in any of 60 languages, even when you switch mid-sentence. Hold the other key and Buddy gets the work done: replies to email, schedules meetings, takes meeting notes and sends them to everyone, across 900+ connected apps. Speaking is about 3x faster than typing. On Mac and Windows today, with iPhone and Android coming soon.
+Talk instead of type. Hold one key and speak in any app: clean, punctuated text appears at your cursor, in any of 60 languages, even when you switch mid-sentence. Hold the other key and Buddy gets the work done: replies to email, schedules meetings, takes meeting notes and sends them to everyone, across 900+ connected apps. Speaking is about 3x faster than typing. For Mac, Windows, iPhone and Android.
 
 ## First comment
 
@@ -40,6 +40,6 @@ SUBXVoice is two keys.
 
 Why it matters: most people type around 40 words a minute and speak around 150. That's more than an hour back every day.
 
-SUBXVoice is free to start. It's on Mac and Windows today, with iPhone and Android coming soon (Buddy is on Mac first). We're opening access in small groups while it's early, so request access on the site and we'll send your download link.
+SUBXVoice is free to start, on Mac, Windows, iPhone and Android. We're opening access in small groups while it's early, so request access on the site and we'll send your download link.
 
 We'd love to hear what you'd use it for, and what you'd want next. We'll be here all day answering every comment.
