@@ -60,7 +60,7 @@ export function content(section, pad = CLEAR) {
   const seen = new Set();
   const out = [];
   for (const el of section.querySelectorAll("*")) {
-    if (el.closest(".gbg, .ed-ui")) continue;
+    if (el.closest(".gbg, .ed-ui, #stage")) continue;
     const leaf = el.children.length === 0 || /^(IMG|CANVAS|BUTTON|INPUT|VIDEO|svg)$/i.test(el.tagName)
       || [...el.childNodes].some((n) => n.nodeType === 3 && n.textContent.trim());
     if (!leaf) continue;
