@@ -62,6 +62,7 @@ function footer() {
       .map(([href, label]) => `<li><a href="${href}">${label}</a></li>`)
       .join("")}</ul></div>`;
   return `<footer>
+      <div class="wrap foot-mark" aria-hidden="true">SUB<b>XVoice</b></div>
       <div class="wrap foot">
         <div class="foot-brand">
           <a class="brand" href="/" aria-label="SUBXVoice home">

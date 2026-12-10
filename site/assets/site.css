@@ -2153,3 +2153,17 @@ html.js .pricing:not(.priced) [data-currency-note] { visibility: hidden; }
 .mini-pill { border-radius: 999px !important; background: #121316 !important;
   box-shadow: inset 0 0 0 1px rgb(255 255 255 / 9%), inset 0 1px 0 rgb(255 255 255 / 10%), 0 18px 40px -16px rgb(0 0 0 / 45%), 0 0 36px -14px rgb(159 208 255 / 45%) !important; }
 .mini-pill::before { display: none !important; }
+
+/* ---------- Footer: the name, large, then the links. Plain, no texture. ---------- */
+footer { padding-top: clamp(70px, 9vw, 120px); }
+.foot-mark { font: 700 min(17.6vw, 214px)/0.86 var(--display); letter-spacing: -0.055em; color: #eceff3; white-space: nowrap;
+  margin-bottom: clamp(56px, 7vw, 100px); user-select: none; }
+.foot-mark b { font-weight: 400; }
+footer .foot { padding-top: 0; }
+footer .foot-title { color: rgb(236 239 243 / 50%); }
+footer ul a { color: #eceff3; }
+footer .foot-base { border-top: 1px solid rgb(236 239 243 / 10%); margin-top: clamp(40px, 5vw, 70px); padding-block: 22px 30px; color: rgb(236 239 243 / 50%); }
+footer .wrap.foot-mark { display: block; }
+footer .foot-brand .brand { display: none; }
+footer .foot-brand p { margin-top: 0; }
+.foot-mark { font-size: calc(min(var(--max), 100vw - 2 * var(--gutter)) / 4.78); }

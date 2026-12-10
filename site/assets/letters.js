@@ -1,4 +1,4 @@
-// The page's background: columns of letters from the scripts people speak, behind every section,
+// The page's background: columns of letters from the scripts people speak, behind every section of the page,
 // with everything else sitting on top. Under each piece of content (text, pictures, the pill) the
 // letters stop, so the type reads on clean paper while the texture shows all around it. A slow glint
 // runs down a few columns, and letters under the cursor take a soft blue tint.
@@ -16,7 +16,7 @@ const REACH = 110; // cursor radius, px
 const CLEAR = 14; // paper kept clear around content, px
 const GLINTS = 22; // columns with a glint on screen at once
 
-const SECTIONS = "main > section:not(.hero), footer";
+const SECTIONS = "main > section:not(.hero)"; // the footer stays plain: the name says enough there
 const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
 
 const cursor = { x: -1e4, y: -1e4 };
