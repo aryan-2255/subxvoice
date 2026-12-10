@@ -129,26 +129,42 @@ export function startField() {
         const ra = Math.max(r0, Math.floor((y0 + sy) / CH) - pad), rb = Math.min(r1, Math.ceil((y1 + sy) / CH) + pad);
         for (let r = ra; r < rb; r++) cells.fill(0, r * cols + a, r * cols + b);
       };
+      // Where things will rest, not where an entrance animation holds them now: a heading line waits
+      // a line lower before it rises, and the paper has to be cut where it lands.
+      const moved = new Map<Element, [number, number]>();
+      const offset = (el: Element | null): [number, number] => {
+        if (!el || el === section) return [0, 0];
+        let o = moved.get(el);
+        if (!o) {
+          const up = offset(el.parentElement);
+          const t = getComputedStyle(el).transform;
+          const m = t && t !== "none" ? new DOMMatrixReadOnly(t) : null;
+          o = [up[0] + (m ? m.m41 : 0), up[1] + (m ? m.m42 : 0)];
+          moved.set(el, o);
+        }
+        return o;
+      };
       const range = document.createRange();
       for (const el of section.querySelectorAll<HTMLElement>("*")) {
         if (el.closest("[data-field-skip]") || onTop(el, section)) continue;
         const cs = getComputedStyle(el);
         if (cs.visibility === "hidden" || cs.display === "none") continue;
+        const [dx, dy] = offset(el);
         if (el.matches("[data-quiet]")) {
           const q = el.getBoundingClientRect();
-          carve(q.left, q.top, q.right, q.bottom, 1);
+          carve(q.left - dx, q.top - dy, q.right - dx, q.bottom - dy, 1);
           continue;
         }
         if (/^(IMG|SVG|CANVAS|VIDEO|BUTTON|INPUT|SELECT|TEXTAREA|svg)$/.test(el.tagName)) {
           const q = el.getBoundingClientRect();
-          if (q.width > 0) carve(q.left, q.top, q.right, q.bottom, PAD);
+          if (q.width > 0) carve(q.left - dx, q.top - dy, q.right - dx, q.bottom - dy, PAD);
           continue;
         }
         const head = /^H[1-3]$/.test(el.tagName);
         for (const n of el.childNodes) {
           if (n.nodeType !== 3 || !n.textContent?.trim()) continue;
           range.selectNodeContents(n);
-          for (const q of range.getClientRects()) if (q.width > 0) carve(q.left, q.top, q.right, q.bottom, head ? PAD_HEAD : PAD);
+          for (const q of range.getClientRects()) if (q.width > 0) carve(q.left - dx, q.top - dy, q.right - dx, q.bottom - dy, head ? PAD_HEAD : PAD);
         }
       }
     }

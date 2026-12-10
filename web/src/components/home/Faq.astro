@@ -3,7 +3,7 @@
 import { HOME_FAQ } from "../../data/faq";
 ---
 
-<section class="faq" id="faq" data-field="edges" aria-labelledby="faq-title">
+<section class="faq" id="faq" data-field="full" aria-labelledby="faq-title">
   <div class="wrap grid">
     <h2 id="faq-title" data-rise>Good to know.</h2>
     <div class="list" data-quiet>
@@ -19,7 +19,7 @@ import { HOME_FAQ } from "../../data/faq";
 
 <style>
   .grid { display: grid; grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr); gap: clamp(40px, 6vw, 96px); align-items: start; }
-  h2 { position: sticky; top: calc(var(--bar) + 40px); }
+  /* The heading stays put: the letters are laid round where it is. */
   details { border-top: 1px solid var(--rule); }
   details:last-child { border-bottom: 1px solid var(--rule); }
   summary { list-style: none; cursor: pointer; display: flex; justify-content: space-between; gap: 24px; padding: 22px 0; font: 600 18px/1.35 var(--body); }
@@ -34,5 +34,5 @@ import { HOME_FAQ } from "../../data/faq";
   details::details-content { block-size: 0; overflow: clip; transition: block-size 0.45s var(--ease), content-visibility 0.45s allow-discrete; }
   details[open]::details-content { block-size: auto; }
   :root { interpolate-size: allow-keywords; }
-  @media (max-width: 900px) { .grid { grid-template-columns: 1fr; } h2 { position: static; } }
+  @media (max-width: 900px) { .grid { grid-template-columns: 1fr; } }
 </style>
