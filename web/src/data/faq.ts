@@ -18,7 +18,7 @@ export const HOME_FAQ: [string, string][] = [
   ],
   [
     "Which apps can Buddy work in?",
-    "Your mail and calendar, and the apps you connect on the Connectors page: Slack, Jira, Notion, Linear, GitHub and many more. It can also read and explain what's on your screen, find and convert your files, and open pages in your browser.",
+    "Your mail and calendar, and the apps you connect: Slack, Jira, Notion, Linear, GitHub and many more. It can also read and explain what's on your screen, find and convert your files, and open pages in your browser.",
   ],
   [
     "Can Buddy do things on a schedule?",
@@ -42,7 +42,7 @@ export const HOME_FAQ: [string, string][] = [
   ],
   [
     "Does it work in a noisy room?",
-    "Yes. Where your computer offers the same voice processing it uses for calls, SUBXVoice runs your microphone through it, so background noise and people talking nearby are left out. It hears you, not the coffee machine. A headset or earbuds help most of all.",
+    "Yes. SUBXVoice listens for your voice and leaves out the noise and the people talking around you. It hears you, not the coffee machine. A headset or earbuds help most of all.",
   ],
   [
     "Are my recordings stored?",

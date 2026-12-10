@@ -22,7 +22,7 @@ export const MAC_GROUPS: [string, string, [string, string][]][] = [
   ["On your Mac", "What you get", [
     ["Every Mac app", "It types into whatever has your cursor, so there is nothing to copy and paste and no window to switch to."],
     ["Cleaner than dictation", "Fillers, repeats and false starts are dropped, punctuation and lists are added, and your last change of mind is the one kept."],
-    ["Background voices left out", "Your microphone runs through the same voice processing your Mac uses for calls, so the TV stays out of your email."],
+    ["Background voices left out", "Only your voice gets written. The TV, the café and the colleague on a call stay out of your email."],
     ["Lives in the menu bar", "Today's usage, your microphone, languages and the last dictation, one click away. A small pill shows when it listens."],
     ["Learns your words", "Correct a name once after it's typed, and it's spelled your way from then on."],
     ["Private by design", "Recordings and history stay on your Mac. Your voice is turned into text, never stored."],
@@ -30,7 +30,7 @@ export const MAC_GROUPS: [string, string, [string, string][]][] = [
   ["Buddy", "Ask, and it gets done", [
     ["Your mail", "\u201cAnything from the bank this week?\u201d It reads, sums up and answers, and writes replies the way you write."],
     ["Your calendar", "\u201cMove standup to eleven and tell the team.\u201d It finds the time, moves the meeting and lets people know."],
-    ["900+ apps", "Slack, Jira, Notion, Linear, GitHub and hundreds more: connect once on the Connectors page, then just ask."],
+    ["900+ apps", "Slack, Jira, Notion, Linear, GitHub and hundreds more. Connect once, then just ask."],
     ["Selected text", "Select a paragraph, say \u201cmake this shorter\u201d, and it's rewritten in place in under a second."],
     ["Your screen, explained", "Ask about a chart, a diagram or code, and Buddy talks you through it, drawing on the screen as it goes."],
     ["Asks before it sends", "Anything that goes to other people waits for your yes, and you can change it first. Every step shows in the pill."],
@@ -87,7 +87,7 @@ export const COMPARE: [string, [string, ...(number | string)[]][]][] = [
 export const PRICING_FAQ: QA[] = [
   ["How does the free trial work?", "Every new account gets 14 days of Plus, starting the first time you use the app. No card is needed. When it ends you move to the Free plan, unless you choose another."],
   ["What happens when my free words run out?", "Dictation pauses until Monday, when your free words come back. Nothing you wrote is lost, and you can upgrade from the app at any time."],
-  ["How do I pay?", "In the app, from Settings, by card, or with UPI in India. Payments and invoices are handled by our payment partner, Dodo Payments."],
+  ["How do I pay?", "In the app, from Settings, by card, or with UPI in India. Payments are secure, and your invoices come by email."],
   ["Can I pay once, without autopay?", "Yes. In the app, choose Pay once to buy Plus for one month or one year, or Team for as many people as you need. Nothing renews by itself: your plan ends when that time runs out, and you can pay again at any time to add more."],
   ["How is a team billed?", "On autopay, the team starts with just you. Each person you add is billed from the day they join, for the rest of that billing period, with no limit on how many. Someone you remove stops being billed at once; days already paid for are not refunded. A team paid once is for the number of people you choose, and more seats are paid for the time it has left."],
   ["Can I cancel?", "Yes, at any time, from the app. You keep your plan until the end of the period you paid for, and you are not charged again."],
