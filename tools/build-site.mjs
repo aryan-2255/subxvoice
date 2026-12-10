@@ -11,9 +11,6 @@ const root = join(dirname(fileURLToPath(import.meta.url)), "..");
 /** This build's stamp, on every style and script link, so browsers fetch the new ones. */
 const BUILD = Date.now().toString(36);
 const SITE = "https://subxvoice.app";
-const MAC_DMG = "https://github.com/aryan-2255/subxvoice-releases/releases/latest/download/SUBXVoice-mac.dmg";
-const WIN_EXE =
-  "https://github.com/voldemort9999/subxvoice-releases/releases/latest/download/SUBXVoice-windows-setup.exe";
 const UPDATED = "2026-11-19";
 
 // ---- Pieces every page shares ----------------------------------------------------------------
@@ -109,7 +106,7 @@ const APP = {
   applicationSubCategory: "Dictation and voice typing",
   operatingSystem: "macOS 14 or later, Windows 10, Windows 11",
   url: `${SITE}/`,
-  downloadUrl: [MAC_DMG, WIN_EXE],
+  downloadUrl: `${SITE}/download/`,
   offers: { "@type": "Offer", price: "0", priceCurrency: "USD", description: "Free to start" },
   publisher: { "@id": `${SITE}/#organization` },
   featureList: [
@@ -535,12 +532,14 @@ const DOWNLOAD_FAQ = [
 ];
 
 const DOWNLOAD_ICON = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v12M6 11l6 6 6-6M5 20h14" /></svg>`;
-const osChoice = (os, icon, name, needs, href) => `<a class="d2-choice" data-os="${os}" href="${href}">
+// Downloads are by request (2026-12-10): a choice opens the request form, and only a personal link
+// (?invite=…) that the server recognises turns the choices into the real files (site.js).
+const osChoice = (os, icon, name, needs) => `<a class="d2-choice" data-os="${os}" href="#request">
               <span class="d2-icon">${icon}</span>
               <span class="d2-name">${name}<small>${needs}</small></span>
               <span class="d2-here">This computer</span>
               <span class="wave d2-wave" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i></span>
-              <span class="d2-go">${DOWNLOAD_ICON}<span>Download</span></span>
+              <span class="d2-go">${DOWNLOAD_ICON}<span data-go-label>Request</span></span>
             </a>`;
 
 const download = page({
@@ -553,12 +552,34 @@ const download = page({
       <section class="d2-hero" aria-labelledby="dl-title">
         <div class="wrap">
           <h1 id="dl-title">Get SUBXVoice.</h1>
-          <p class="d2-lede">Free to start. Set up in about a minute.</p>
+          <p class="d2-lede" data-invite-lede>Invite only for now. We're letting people in a few at a time while it's early. Ask below and we'll email you your download link.</p>
           <div class="d2-choices" data-downloads>
-            ${osChoice("mac", APPLE, "Mac", "macOS 14 or later · Apple silicon and Intel", MAC_DMG)}
-            ${osChoice("windows", WINDOWS, "Windows", "Windows 10 and 11", WIN_EXE)}
+            ${osChoice("mac", APPLE, "Mac", "macOS 14 or later · Apple silicon and Intel")}
+            ${osChoice("windows", WINDOWS, "Windows", "Windows 10 and 11")}
           </div>
-          <p class="d2-after">Open it, sign in with Google or your email, and hold your key to talk. The app shows you the rest as you go.</p>
+          <form class="feedback-form d2-request" id="request" data-request-form novalidate>
+            <div class="field-row">
+              <label class="field">
+                <span>Your email</span>
+                <input name="email" type="email" maxlength="200" autocomplete="email" required />
+              </label>
+              <label class="field">
+                <span>Your name <em>(optional)</em></span>
+                <input name="name" maxlength="80" autocomplete="name" />
+              </label>
+            </div>
+            <label class="field">
+              <span>For</span>
+              <select name="platform">
+                <option value="mac">Mac</option>
+                <option value="windows">Windows</option>
+              </select>
+            </label>
+            <label class="trap" aria-hidden="true">Leave this empty <input name="website" tabindex="-1" autocomplete="off" /></label>
+            <button class="btn ink" type="submit">Request access</button>
+            <p class="form-status" data-request-status role="status"></p>
+          </form>
+          <p class="d2-after" data-invite-after hidden>Open it, sign in with Google or your email, and hold your key to talk. The app shows you the rest as you go.</p>
         </div>
       </section>
       <section class="paper tight">
@@ -592,7 +613,7 @@ const mac = page({
     "Voice typing for Mac that writes like you: hold fn, speak in any of 60 languages, and clean text appears in any app. For macOS 14+, Apple silicon and Intel.",
   schema: [
     crumbs([["/mac/", "SUBXVoice for Mac"]]),
-    { ...APP, "@id": `${SITE}/mac/#app`, operatingSystem: "macOS 14 or later", downloadUrl: MAC_DMG },
+    { ...APP, "@id": `${SITE}/mac/#app`, operatingSystem: "macOS 14 or later", downloadUrl: `${SITE}/download/` },
     faqSchema(MAC_FAQ),
   ],
   body: `${pageHero({
@@ -668,7 +689,7 @@ const windows = page({
     "Voice typing for Windows 10 and 11: hold a key, speak in any of 60 languages, and clean, punctuated text appears in Outlook, Teams, Word and every other app.",
   schema: [
     crumbs([["/windows/", "SUBXVoice for Windows"]]),
-    { ...APP, "@id": `${SITE}/windows/#app`, operatingSystem: "Windows 10, Windows 11", downloadUrl: WIN_EXE },
+    { ...APP, "@id": `${SITE}/windows/#app`, operatingSystem: "Windows 10, Windows 11", downloadUrl: `${SITE}/download/` },
     faqSchema(WIN_FAQ),
   ],
   body: `${pageHero({

@@ -523,6 +523,82 @@ for (const pill of $$("[data-minipill]")) {
   if (mine) for (const row of $$(".d2-choice")) row.classList.toggle("here", row.dataset.os === mine);
 }
 
+/* ---------- Download: by request, opened by a personal link ---------- */
+
+// Downloads are invite only (2026-12-10). A choice fills in the request form; someone we approved
+// arrives with ?invite=… and our server answers with the installers, which turn the choices into
+// the real downloads. The files' addresses are never in the page itself.
+{
+  const form = $("[data-request-form]");
+  if (form) {
+    const status = $("[data-request-status]", form);
+    const button = $("button[type=submit]", form);
+    const platform = $("select[name=platform]", form);
+    const say = (text, kind = "") => {
+      status.textContent = text;
+      status.className = `form-status ${kind}`;
+    };
+    if (/Windows/i.test(navigator.userAgent)) platform.value = "windows";
+    for (const row of $$(".d2-choice")) {
+      row.addEventListener("click", (event) => {
+        if (row.dataset.unlocked) return;
+        event.preventDefault();
+        platform.value = row.dataset.os;
+        form.scrollIntoView({ behavior: still ? "auto" : "smooth", block: "center" });
+        $("input[name=email]", form).focus({ preventScroll: true });
+      });
+    }
+    form.addEventListener("submit", async (event) => {
+      event.preventDefault();
+      const data = new FormData(form);
+      const email = String(data.get("email") ?? "").trim();
+      if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return say("Enter your email address.", "error");
+      button.disabled = true;
+      say("Sending...");
+      try {
+        const response = await fetch(`${API}/public/download-request`, {
+          method: "POST",
+          headers: { "content-type": "application/json" },
+          body: JSON.stringify({
+            email,
+            name: String(data.get("name") ?? ""),
+            platform: String(data.get("platform") ?? ""),
+            website: String(data.get("website") ?? ""),
+          }),
+        });
+        const reply = await response.json().catch(() => ({}));
+        if (!response.ok) throw new Error(reply.message || "That didn't go through. Try again in a moment.");
+        form.reset();
+        say("Thanks, you're on the list. We'll email your download link as soon as you're in.", "ok");
+      } catch (error) {
+        say(error instanceof Error && error.message ? error.message : "That didn't go through. Try again in a moment.", "error");
+      } finally {
+        button.disabled = false;
+      }
+    });
+
+    const invite = new URLSearchParams(location.search).get("invite");
+    if (invite && /^[A-Za-z0-9_-]{16,64}$/.test(invite)) {
+      fetch(`${API}/public/download-invite?token=${encodeURIComponent(invite)}`)
+        .then((r) => (r.ok ? r.json() : null))
+        .then((reply) => {
+          if (!reply?.installers) return say("This link isn't active. Ask for access below and we'll send a new one.", "error");
+          for (const row of $$(".d2-choice")) {
+            const href = reply.installers[row.dataset.os];
+            if (!href) continue;
+            row.href = href;
+            row.dataset.unlocked = "1";
+            $("[data-go-label]", row).textContent = "Download";
+          }
+          form.hidden = true;
+          $("[data-invite-lede]").textContent = "You're in. Pick your computer to download.";
+          $("[data-invite-after]").hidden = false;
+        })
+        .catch(() => say("We couldn't check your link. Refresh the page to try again.", "error"));
+    }
+  }
+}
+
 /* ---------- The voice as letters, everywhere a voice is shown ---------- */
 
 // In the app the voice is drawn as letters of many scripts in three rows, lit in blue as it is

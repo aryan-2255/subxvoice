@@ -2169,3 +2169,7 @@ footer .wrap.foot-mark { display: block; }
 footer .foot-brand .brand { display: none; }
 footer .foot-brand p { margin-top: 0; }
 .foot-mark { font-size: calc(min(var(--max), 100vw - 2 * var(--gutter)) / 4.78); }
+
+/* Download by request: the form sits under the two choices. */
+.d2-request { margin-top: 36px; max-width: 640px; display: grid; gap: 18px; }
+.d2-request[hidden] { display: none; }
