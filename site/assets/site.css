@@ -22,18 +22,18 @@
 }
 
 :root {
-  --page: #f2e8c8;
-  --paper: #faf4df;
-  --sunk: #e9ddb8;
-  --ink: #161412;
-  --ink-soft: #4a4438;
-  --ink-faint: #6c6453;
-  --accent: #1d5aae;
-  --stage: #161412;
-  --stage-ink: #f2e8c8;
-  --stage-soft: rgb(242 232 200 / 62%);
-  --voice: #6fa6f0;
-  --rule: rgb(22 20 18 / 12%);
+  --page: #e8ecf0;
+  --paper: #f3f5f7;
+  --sunk: #e0e5eb;
+  --ink: #121316;
+  --ink-soft: #3c3f46;
+  --ink-faint: #585d67;
+  --accent: #0a87f4;
+  --stage: #121316;
+  --stage-ink: #e8ecf0;
+  --stage-soft: rgb(232 236 240 / 62%);
+  --voice: #a1d1fb;
+  --rule: rgb(18 19 22 / 12%);
   --display: "Funnel Display", system-ui, sans-serif;
   --text: "Geist", system-ui, -apple-system, sans-serif;
   --mono: "JetBrains Mono", ui-monospace, monospace;
@@ -109,9 +109,9 @@ canvas {
   height: 68px;
 }
 .bar.scrolled {
-  background: rgb(22 20 18 / 82%);
+  background: rgb(18 19 22 / 82%);
   backdrop-filter: blur(14px);
-  box-shadow: 0 1px 0 rgb(242 232 200 / 8%);
+  box-shadow: 0 1px 0 rgb(232 236 240 / 8%);
 }
 .brand {
   display: inline-flex;
@@ -178,18 +178,18 @@ canvas {
 .btn.cream {
   background: var(--stage-ink);
   color: var(--stage);
-  box-shadow: inset 0 1px 0 #fffbea, 0 10px 30px -10px rgb(0 0 0 / 60%);
+  box-shadow: inset 0 1px 0 #f8f9fa, 0 10px 30px -10px rgb(0 0 0 / 60%);
 }
 .btn.cream:hover {
   filter: brightness(1.05);
 }
 .btn.ghost {
-  background: rgb(242 232 200 / 8%);
+  background: rgb(232 236 240 / 8%);
   color: var(--stage-ink);
-  box-shadow: inset 0 0 0 1px rgb(242 232 200 / 18%);
+  box-shadow: inset 0 0 0 1px rgb(232 236 240 / 18%);
 }
 .btn.ghost:hover {
-  background: rgb(242 232 200 / 14%);
+  background: rgb(232 236 240 / 14%);
 }
 .btn.ink {
   background: var(--ink);
@@ -229,7 +229,7 @@ canvas {
   position: absolute;
   inset: 0;
   background:
-    linear-gradient(90deg, transparent 30%, rgb(22 20 18 / 70%) 55%, rgb(22 20 18 / 92%) 75%),
+    linear-gradient(90deg, transparent 30%, rgb(18 19 22 / 70%) 55%, rgb(18 19 22 / 92%) 75%),
     linear-gradient(0deg, var(--stage) 0%, transparent 22%);
   pointer-events: none;
 }
@@ -295,7 +295,7 @@ canvas {
 .fineprint {
   margin: 16px 0 0;
   font: 13px/1.5 var(--mono);
-  color: rgb(242 232 200 / 45%);
+  color: rgb(232 236 240 / 45%);
 }
 .scrollcue {
   position: absolute;
@@ -306,7 +306,7 @@ canvas {
   width: 22px;
   height: 34px;
   border-radius: 12px;
-  box-shadow: inset 0 0 0 1.5px rgb(242 232 200 / 35%);
+  box-shadow: inset 0 0 0 1.5px rgb(232 236 240 / 35%);
 }
 .scrollcue::after {
   content: "";
@@ -339,7 +339,7 @@ canvas {
     align-items: end;
   }
   .hero::after {
-    background: linear-gradient(0deg, var(--stage) 35%, rgb(22 20 18 / 80%) 55%, transparent 80%);
+    background: linear-gradient(0deg, var(--stage) 35%, rgb(18 19 22 / 80%) 55%, transparent 80%);
   }
   .hero .wrap {
     grid-template-columns: 1fr;
@@ -467,13 +467,13 @@ h3 {
   display: grid;
   grid-template-rows: auto auto 1fr;
   gap: 22px;
-  box-shadow: 0 40px 80px -40px rgb(70 56 20 / 55%);
+  box-shadow: 0 40px 80px -40px rgb(41 44 49 / 55%);
   position: relative;
   overflow: hidden;
 }
 .label {
   font: 500 13px/1 var(--text);
-  color: rgb(242 232 200 / 55%);
+  color: rgb(232 236 240 / 55%);
   display: flex;
   align-items: center;
   gap: 10px;
@@ -492,7 +492,7 @@ h3 {
   opacity: 1;
 }
 .said .w.drop {
-  color: rgb(242 232 200 / 32%);
+  color: rgb(232 236 240 / 32%);
   text-decoration-color: var(--voice);
 }
 .written {
@@ -578,7 +578,7 @@ h3 {
   margin-top: 56px;
   display: grid;
   gap: 18px;
-  mask-image: linear-gradient(90deg, transparent, #000 12%, #000 88%, transparent);
+  mask-image: linear-gradient(90deg, transparent, #000000 12%, #000000 88%, transparent);
 }
 .row {
   display: flex;
@@ -594,8 +594,8 @@ h3 {
   font: 600 clamp(26px, 3vw, 40px) / 1 var(--display);
   padding: 18px 26px;
   border-radius: 16px;
-  background: rgb(242 232 200 / 5%);
-  box-shadow: inset 0 0 0 1px rgb(242 232 200 / 9%);
+  background: rgb(232 236 240 / 5%);
+  box-shadow: inset 0 0 0 1px rgb(232 236 240 / 9%);
   white-space: nowrap;
 }
 .row span:nth-child(5n + 2) {
@@ -627,7 +627,7 @@ h3 {
   display: flex;
   flex-direction: column;
   gap: 6px;
-  box-shadow: 0 1px 0 var(--rule), 0 30px 60px -45px rgb(70 56 20 / 50%);
+  box-shadow: 0 1px 0 var(--rule), 0 30px 60px -45px rgb(41 44 49 / 50%);
 }
 .card p {
   margin: 0;
@@ -788,7 +788,7 @@ h3 {
   border-radius: 12px;
   background: var(--paper);
   font: 600 20px/1 var(--text);
-  box-shadow: inset 0 -4px 0 var(--sunk), 0 1px 0 var(--rule), 0 8px 18px -10px rgb(70 56 20 / 50%);
+  box-shadow: inset 0 -4px 0 var(--sunk), 0 1px 0 var(--rule), 0 8px 18px -10px rgb(41 44 49 / 50%);
   animation: press 3.2s ease-in-out infinite;
 }
 @keyframes press {
@@ -797,12 +797,12 @@ h3 {
   70%,
   100% {
     transform: none;
-    box-shadow: inset 0 -4px 0 var(--sunk), 0 1px 0 var(--rule), 0 8px 18px -10px rgb(70 56 20 / 50%);
+    box-shadow: inset 0 -4px 0 var(--sunk), 0 1px 0 var(--rule), 0 8px 18px -10px rgb(41 44 49 / 50%);
   }
   18%,
   64% {
     transform: translateY(3px);
-    box-shadow: inset 0 -1px 0 var(--sunk), 0 1px 0 var(--rule), 0 3px 8px -6px rgb(70 56 20 / 50%);
+    box-shadow: inset 0 -1px 0 var(--sunk), 0 1px 0 var(--rule), 0 3px 8px -6px rgb(41 44 49 / 50%);
   }
 }
 @media (prefers-reduced-motion: reduce) {
@@ -888,10 +888,10 @@ h3 {
 
 footer {
   background: var(--stage);
-  color: rgb(242 232 200 / 55%);
+  color: rgb(232 236 240 / 55%);
   font-size: 14px;
   padding-block: 28px 40px;
-  border-top: 1px solid rgb(242 232 200 / 8%);
+  border-top: 1px solid rgb(232 236 240 / 8%);
 }
 footer .wrap {
   display: flex;
@@ -1003,7 +1003,7 @@ section.paper.tight {
   position: absolute;
   inset: 0;
   background:
-    linear-gradient(90deg, transparent 25%, rgb(22 20 18 / 72%) 50%, rgb(22 20 18 / 94%) 70%),
+    linear-gradient(90deg, transparent 25%, rgb(18 19 22 / 72%) 50%, rgb(18 19 22 / 94%) 70%),
     linear-gradient(0deg, var(--stage) 0%, transparent 30%);
   pointer-events: none;
 }
@@ -1029,7 +1029,7 @@ section.paper.tight {
     padding-left: 0;
   }
   .page-hero::after {
-    background: rgb(22 20 18 / 80%);
+    background: rgb(18 19 22 / 80%);
   }
 }
 
@@ -1333,7 +1333,7 @@ footer .foot-base {
 
 .hero {
   background:
-    radial-gradient(800px 480px at 4% -12%, rgb(242 232 200 / 7%), transparent 60%),
+    radial-gradient(800px 480px at 4% -12%, rgb(232 236 240 / 7%), transparent 60%),
     var(--stage);
 }
 .hero::before,
@@ -1433,7 +1433,7 @@ footer .foot-base {
   gap: 4px;
   margin: 0;
   font-size: 20px;
-  color: rgb(242 232 200 / 68%);
+  color: rgb(232 236 240 / 68%);
   transform: rotate(-3deg);
 }
 .hero .fineprint {
@@ -1463,7 +1463,7 @@ footer .foot-base {
   inset: 0;
   pointer-events: none;
   background:
-    linear-gradient(90deg, transparent 0 30%, rgb(22 20 18 / 55%) 50%, rgb(22 20 18 / 88%) 70%),
+    linear-gradient(90deg, transparent 0 30%, rgb(18 19 22 / 55%) 50%, rgb(18 19 22 / 88%) 70%),
     linear-gradient(180deg, var(--stage) 0%, transparent 16%, transparent 84%, var(--stage) 100%);
 }
 .voice-stage .wrap {
@@ -1500,22 +1500,22 @@ footer .foot-base {
   color: var(--stage-ink);
 }
 .voice-stage .tab[aria-selected="true"] {
-  background: rgb(242 232 200 / 8%);
+  background: rgb(232 236 240 / 8%);
   color: var(--stage-ink);
-  box-shadow: inset 0 0 0 1px rgb(242 232 200 / 12%);
+  box-shadow: inset 0 0 0 1px rgb(232 236 240 / 12%);
 }
 .voice-stage .tab[aria-selected="true"]::after {
   background: var(--voice);
 }
 .voice-stage .screen {
-  background: rgb(22 20 18 / 66%);
+  background: rgb(18 19 22 / 66%);
   backdrop-filter: blur(6px);
-  border: 1px solid rgb(242 232 200 / 10%);
+  border: 1px solid rgb(232 236 240 / 10%);
   box-shadow: 0 50px 120px -50px rgb(0 0 0 / 80%);
 }
 .label .hand {
   font: 400 19px/1 var(--hand);
-  color: rgb(242 232 200 / 64%);
+  color: rgb(232 236 240 / 64%);
 }
 @media (max-width: 860px) {
   .voice-stage {
@@ -1528,7 +1528,7 @@ footer .foot-base {
     grid-column: 1;
   }
   .voice-stage::after {
-    background: linear-gradient(180deg, transparent 0 18%, rgb(22 20 18 / 80%) 40%, var(--stage) 100%);
+    background: linear-gradient(180deg, transparent 0 18%, rgb(18 19 22 / 80%) 40%, var(--stage) 100%);
   }
 }
 
@@ -1586,8 +1586,8 @@ footer .foot-base {
 .voices-wall {
   margin-top: 36px;
   overflow: hidden;
-  -webkit-mask-image: linear-gradient(90deg, transparent, #000 7%, #000 93%, transparent);
-  mask-image: linear-gradient(90deg, transparent, #000 7%, #000 93%, transparent);
+  -webkit-mask-image: linear-gradient(90deg, transparent, #000000 7%, #000000 93%, transparent);
+  mask-image: linear-gradient(90deg, transparent, #000000 7%, #000000 93%, transparent);
 }
 .voices-track {
   display: flex;
@@ -1649,8 +1649,8 @@ footer .foot-base {
   margin-top: 30px;
   height: 540px;
   overflow: hidden;
-  -webkit-mask-image: linear-gradient(180deg, transparent, #000 8%, #000 92%, transparent);
-  mask-image: linear-gradient(180deg, transparent, #000 8%, #000 92%, transparent);
+  -webkit-mask-image: linear-gradient(180deg, transparent, #000000 8%, #000000 92%, transparent);
+  mask-image: linear-gradient(180deg, transparent, #000000 8%, #000000 92%, transparent);
 }
 .voices-track.vertical {
   flex-direction: column;
@@ -1680,7 +1680,7 @@ footer .foot-base {
   padding: clamp(24px, 4vw, 44px);
   border-radius: 24px;
   background: var(--paper);
-  box-shadow: 0 1px 0 var(--rule), 0 30px 80px -50px rgb(70 56 20 / 40%);
+  box-shadow: 0 1px 0 var(--rule), 0 30px 80px -50px rgb(41 44 49 / 40%);
 }
 .stars {
   margin: 0;
@@ -1754,8 +1754,8 @@ footer .foot-base {
   color: var(--ink);
   padding: 12px 14px;
   border-radius: 12px;
-  border: 1px solid rgb(22 20 18 / 16%);
-  background: #fffaf0;
+  border: 1px solid rgb(232 236 240 / 11%);
+  background: #fafbfc;
 }
 .feedback-form textarea:focus-visible,
 .feedback-form input:focus-visible,
@@ -1918,7 +1918,7 @@ footer .foot-base {
   inset: 0;
   z-index: 1;
   pointer-events: none;
-  background: linear-gradient(180deg, var(--stage) 0%, rgb(22 20 18 / 72%) 30%, rgb(22 20 18 / 30%) 100%);
+  background: linear-gradient(180deg, var(--stage) 0%, rgb(18 19 22 / 72%) 30%, rgb(18 19 22 / 30%) 100%);
 }
 /* The closing call: room under the buttons for the key, and the words over a dark centre. */
 .final {
@@ -1930,7 +1930,7 @@ footer .foot-base {
   inset: 0;
   z-index: 1;
   pointer-events: none;
-  background: radial-gradient(ellipse 60% 55% at 50% 38%, rgb(22 20 18 / 88%), transparent 75%);
+  background: radial-gradient(ellipse 60% 55% at 50% 38%, rgb(18 19 22 / 88%), transparent 75%);
 }
 /* Inner pages: text on the left over dark, the field showing on the right. */
 .page-hero::after {
@@ -1940,7 +1940,7 @@ footer .foot-base {
   inset: 0;
   z-index: 1;
   pointer-events: none;
-  background: linear-gradient(90deg, var(--stage) 0%, rgb(22 20 18 / 85%) 40%, rgb(22 20 18 / 20%) 80%);
+  background: linear-gradient(90deg, var(--stage) 0%, rgb(18 19 22 / 85%) 40%, rgb(18 19 22 / 20%) 80%);
 }
 
 
@@ -1962,7 +1962,7 @@ footer .foot-base {
 }
 .seg button[aria-pressed="true"] { background: var(--ink); color: var(--stage-ink); }
 .seg button em { font-style: normal; font-size: 12.5px; color: var(--accent); margin-left: 4px; }
-.seg button[aria-pressed="true"] em { color: #b7d2f7; }
+.seg button[aria-pressed="true"] em { color: #baddfc; }
 .seg button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 
 .plan-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; align-items: stretch; }
@@ -1986,12 +1986,12 @@ footer .foot-base {
 .plan-note { margin: 4px 0 0; font-size: 13px; color: var(--ink-faint); text-align: center; }
 .soon { display: inline-block; font-size: 11.5px; padding: 1px 7px; margin-left: 4px; border-radius: 99px; border: 1px solid var(--rule); color: var(--ink-faint); vertical-align: 1px; }
 
-.plan-card.popular { background: var(--stage); color: var(--stage-ink); border-color: var(--stage); box-shadow: 0 24px 60px -30px rgb(22 20 18 / 55%); }
+.plan-card.popular { background: var(--stage); color: var(--stage-ink); border-color: var(--stage); box-shadow: 0 24px 60px -30px rgb(18 19 22 / 55%); }
 .plan-card.popular .plan-for,
 .plan-card.popular .plan-price span,
 .plan-card.popular .plan-note { color: var(--stage-soft); }
-.plan-card.popular ul { border-top-color: rgb(242 232 200 / 14%); }
-.plan-flag { position: absolute; top: -12px; right: 16px; margin: 0; padding: 4px 10px; border-radius: 999px; background: var(--accent); color: #fff; font: 600 12px/1.2 var(--text); }
+.plan-card.popular ul { border-top-color: rgb(232 236 240 / 14%); }
+.plan-flag { position: absolute; top: -12px; right: 16px; margin: 0; padding: 4px 10px; border-radius: 999px; background: var(--accent); color: #ffffff; font: 600 12px/1.2 var(--text); }
 .plan-card.unavailable .btn { opacity: 0.55; pointer-events: none; }
 
 .pricing .fineprint.center { text-align: center; margin-top: 28px; color: var(--ink-faint); }
@@ -2024,18 +2024,18 @@ html.js .pricing:not(.priced) [data-currency-note] { visibility: hidden; }
 /* The pill in every page's top band, as in the app: letters of many scripts light with the voice,
    the words come, five letters sweep while it writes, then it's done. */
 .mini-pill { position: absolute; z-index: 3; right: max(var(--gutter), calc((100% - var(--max)) / 2)); top: 50%; transform: translateY(-10%);
-  display: flex; align-items: center; gap: 14px; height: 56px; padding: 0 22px; border-radius: 0 0 22px 22px; background: #000;
-  box-shadow: 0 0 0 1px rgb(242 232 200 / 6%), 0 26px 50px -26px #000, 0 0 30px -18px rgb(111 166 240 / 35%); }
-.mini-pill::before { content: ""; position: absolute; left: 50%; top: -10px; width: 46%; height: 11px; transform: translateX(-50%); background: #000; }
+  display: flex; align-items: center; gap: 14px; height: 56px; padding: 0 22px; border-radius: 0 0 22px 22px; background: #000000;
+  box-shadow: 0 0 0 1px rgb(232 236 240 / 6%), 0 26px 50px -26px #000000, 0 0 30px -18px rgb(161 209 251 / 35%); }
+.mini-pill::before { content: ""; position: absolute; left: 50%; top: -10px; width: 46%; height: 11px; transform: translateX(-50%); background: #000000; }
 .mp-glyphs { display: grid; grid-template-columns: repeat(14, 10px); grid-template-rows: repeat(3, 10px); font: 9px/10px var(--mono); text-align: center; }
-.mp-glyphs i { font-style: normal; color: rgb(242 232 200 / 14%); }
-.mp-glyphs i.lit { color: #7ea9e3; }
-.mp-glyphs i.half { color: rgb(126 169 227 / 50%); }
+.mp-glyphs i { font-style: normal; color: rgb(232 236 240 / 14%); }
+.mp-glyphs i.lit { color: #a3d2fb; }
+.mp-glyphs i.half { color: rgb(163 210 251 / 50%); }
 .mp-live { font: 500 15px/1 var(--text); color: var(--stage-ink); white-space: nowrap; }
 .mp-sweep, .mp-ok { display: none; }
 .mp-sweep { gap: 7px; font: 16px/1 var(--mono); }
-.mp-sweep i { font-style: normal; color: rgb(242 232 200 / 22%); }
-.mp-sweep i.on { color: #7ea9e3; }
+.mp-sweep i { font-style: normal; color: rgb(232 236 240 / 22%); }
+.mp-sweep i.on { color: #a3d2fb; }
 .mp-ok { font: 500 15px/1 var(--text); color: #8fd19e; }
 .mp-ok::before { content: "✓ "; }
 .mini-pill.writing .mp-glyphs, .mini-pill.writing .mp-live, .mini-pill.done .mp-glyphs, .mini-pill.done .mp-live { display: none; }
@@ -2050,29 +2050,29 @@ html.js .pricing:not(.priced) [data-currency-note] { visibility: hidden; }
 .d2-hero { position: relative; overflow: hidden; background: #0d0c0b; color: var(--stage-ink); padding: clamp(140px, 18vh, 190px) 0 clamp(80px, 10vh, 120px); min-height: 86vh; }
 .d2-hero canvas { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0.6; }
 .d2-hero::after { content: ""; position: absolute; inset: 0; pointer-events: none;
-  background: radial-gradient(60% 50% at 50% 55%, rgb(111 166 240 / 7%), transparent 70%), linear-gradient(180deg, transparent 70%, #0d0c0b); }
+  background: radial-gradient(60% 50% at 50% 55%, rgb(161 209 251 / 7%), transparent 70%), linear-gradient(180deg, transparent 70%, #0d0c0b); }
 .d2-hero .wrap { position: relative; z-index: 2; max-width: 980px; }
 .d2-hero h1 { margin: 0; font: 700 clamp(54px, 8vw, 112px)/0.92 var(--display); letter-spacing: -0.045em; }
-.d2-lede { margin: 22px 0 56px; font: 19px/1.55 var(--text); color: rgb(242 232 200 / 64%); max-width: 44ch; }
-.d2-choices { display: grid; border-top: 1px solid rgb(242 232 200 / 14%); }
+.d2-lede { margin: 22px 0 56px; font: 19px/1.55 var(--text); color: rgb(232 236 240 / 64%); max-width: 44ch; }
+.d2-choices { display: grid; border-top: 1px solid rgb(232 236 240 / 14%); }
 .d2-choice { position: relative; display: grid; grid-template-columns: 64px minmax(0, 1fr) auto auto auto; align-items: center; gap: 22px;
-  padding: 28px 8px; border-bottom: 1px solid rgb(242 232 200 / 14%); color: var(--stage-ink); text-decoration: none; isolation: isolate; }
-.d2-choice::before { content: ""; position: absolute; inset: 0; z-index: -1; background: linear-gradient(90deg, rgb(111 166 240 / 10%), transparent 70%);
+  padding: 28px 8px; border-bottom: 1px solid rgb(232 236 240 / 14%); color: var(--stage-ink); text-decoration: none; isolation: isolate; }
+.d2-choice::before { content: ""; position: absolute; inset: 0; z-index: -1; background: linear-gradient(90deg, rgb(161 209 251 / 10%), transparent 70%);
   transform: scaleX(0); transform-origin: left; transition: transform 0.5s cubic-bezier(0.2, 0.75, 0.2, 1); }
 .d2-choice:hover::before, .d2-choice:focus-visible::before { transform: scaleX(1); }
 .d2-icon svg { width: 44px; height: 44px; color: var(--stage-ink); transition: color 0.3s; }
 .d2-name { font: 700 clamp(40px, 5.4vw, 72px)/1 var(--display); letter-spacing: -0.035em; }
-.d2-name small { display: block; margin-top: 10px; font: 500 14px/1.3 var(--mono); letter-spacing: 0; color: rgb(242 232 200 / 48%); }
-.d2-here { visibility: hidden; align-self: center; padding: 5px 10px; border-radius: 999px; font: 500 12px/1 var(--mono); color: var(--voice); background: rgb(111 166 240 / 12%); }
+.d2-name small { display: block; margin-top: 10px; font: 500 14px/1.3 var(--mono); letter-spacing: 0; color: rgb(232 236 240 / 48%); }
+.d2-here { visibility: hidden; align-self: center; padding: 5px 10px; border-radius: 999px; font: 500 12px/1 var(--mono); color: var(--voice); background: rgb(161 209 251 / 12%); }
 .d2-choice.here .d2-here { visibility: visible; }
 .d2-wave { height: 22px; opacity: 0; transition: opacity 0.3s; }
 .d2-choice:hover .d2-wave { opacity: 1; }
 .d2-go { display: inline-flex; align-items: center; gap: 10px; padding: 14px 20px; border-radius: 12px; font: 600 16px/1 var(--text);
-  background: rgb(242 232 200 / 8%); box-shadow: inset 0 0 0 1px rgb(242 232 200 / 18%); transition: background 0.3s, color 0.3s; }
+  background: rgb(232 236 240 / 8%); box-shadow: inset 0 0 0 1px rgb(232 236 240 / 18%); transition: background 0.3s, color 0.3s; }
 .d2-go svg { width: 18px; height: 18px; }
 .d2-choice.here .d2-go, .d2-choice:hover .d2-go { background: var(--stage-ink); color: var(--stage); box-shadow: none; }
 .d2-choice:hover .d2-icon svg { color: var(--voice); }
-.d2-after { margin: 34px 0 0; font: 16px/1.6 var(--text); color: rgb(242 232 200 / 58%); }
+.d2-after { margin: 34px 0 0; font: 16px/1.6 var(--text); color: rgb(232 236 240 / 58%); }
 @media (max-width: 760px) {
   .d2-choice { grid-template-columns: 44px 1fr; }
   .d2-icon svg { width: 32px; height: 32px; }
@@ -2084,10 +2084,89 @@ html.js .pricing:not(.priced) [data-currency-note] { visibility: hidden; }
 /* The voice as letters of many scripts (the app's GlyphWave): three rows, lit blue as it is heard. */
 .wave.gw { display: inline-grid; grid-template-columns: repeat(8, 7px); grid-template-rows: repeat(3, 7px); gap: 0; height: auto; width: auto;
   font: 6.5px/7px var(--mono); text-align: center; flex: none; }
-.wave.gw b { font-weight: 400; color: rgb(242 232 200 / 16%); transition: color 0.09s; }
-.wave.gw b.lit { color: #7ea9e3; }
-.wave.gw b.half { color: rgb(126 169 227 / 50%); }
+.wave.gw b { font-weight: 400; color: rgb(232 236 240 / 16%); transition: color 0.09s; }
+.wave.gw b.lit { color: #a3d2fb; }
+.wave.gw b.half { color: rgb(163 210 251 / 50%); }
 /* On paper the dim letters are ink, not cream. */
-.c-now .wave.gw b, .a-two .wave.gw b { color: rgb(22 20 18 / 16%); }
+.c-now .wave.gw b, .a-two .wave.gw b { color: rgb(18 19 22 / 16%); }
 .c-now .wave.gw b.lit, .a-two .wave.gw b.lit { color: var(--accent); }
-.c-now .wave.gw b.half, .a-two .wave.gw b.half { color: rgb(29 90 174 / 45%); }
+.c-now .wave.gw b.half, .a-two .wave.gw b.half { color: rgb(10 135 244 / 45%); }
+
+/* =====================================================================================
+   2026-12-09: one faded-black theme from top to bottom. No cream bands between the dark ones;
+   the paper colours are night now, the ink is cream, the accent the voice's blue.
+   ===================================================================================== */
+
+:root {
+  --page: #0e0d0c;
+  --paper: #121316;
+  --sunk: #17191c;
+  --ink: #e8ecf0;
+  --ink-soft: rgb(232 236 240 / 68%);
+  --ink-faint: rgb(232 236 240 / 46%);
+  --rule: rgb(232 236 240 / 10%);
+  --accent: #a3d2fb;
+  color-scheme: dark;
+}
+body { background: var(--page); color: var(--ink); }
+main > section + section { border-top: 1px solid rgb(232 236 240 / 5%); }
+/* A faint light on each band so black on black still reads as separate places. */
+section.paper, .a-two, .a-more, .a-plain, .c-band, .o-band {
+  background: radial-gradient(70% 60% at 85% 0%, rgb(161 209 251 / 5%), transparent 70%), var(--page) !important;
+}
+.paper a:not(.btn), .sub a, .faq a { color: var(--accent); }
+/* The keycaps and the dial, from cream to night. */
+.a-key { background: linear-gradient(#26282c, #17181b) !important; box-shadow: inset 0 1px 0 rgb(255 255 255 / 12%), 0 3px 0 #000000 !important; color: var(--ink) !important; }
+.d-face { background: radial-gradient(circle, #111215 0 62%, transparent 62.5%), repeating-conic-gradient(from -0.5deg, rgb(232 236 240 / 30%) 0 1deg, transparent 1deg 15deg) !important;
+  box-shadow: inset 0 0 0 1px rgb(232 236 240 / 10%), 0 40px 80px -50px #000000 !important; }
+.d-mark { background: var(--page) !important; }
+.d-hand { background: linear-gradient(var(--accent), rgb(163 210 251 / 15%)) !important; }
+.d-hand::before { background: var(--accent) !important; box-shadow: 0 0 0 5px rgb(163 210 251 / 15%) !important; }
+.c-now .wave.gw b, .a-two .wave.gw b { color: rgb(232 236 240 / 14%) !important; }
+.c-now .wave.gw b.lit, .a-two .wave.gw b.lit { color: var(--accent) !important; }
+.v-steps li::after { color: #8fd19e; }
+.a-col h3 { color: var(--ink); }
+.a-col h3.blue { color: var(--accent); }
+.btn.ink { background: var(--stage-ink); color: var(--stage); }
+/* The grain laid over bands was dark-on-light; on black it only greys the black. */
+.a-two::before, .a-more::before, .a-plain::before, .h-keys::before, .h-time::before, section.paper::before { opacity: 0 !important; }
+
+/* ---------- Scroll: things arrive sharp out of a blur, words one by one ---------- */
+
+.reveal { opacity: 0; transform: translateY(34px) scale(0.985); filter: blur(10px);
+  transition: opacity 0.9s cubic-bezier(0.2, 0.7, 0.2, 1), transform 0.9s cubic-bezier(0.2, 0.7, 0.2, 1), filter 0.9s cubic-bezier(0.2, 0.7, 0.2, 1); }
+.reveal.in { opacity: 1; transform: none; filter: none; }
+h2.split { opacity: 1; transform: none; filter: none; }
+h2.split .w { display: inline-block; opacity: 0; transform: translateY(0.45em) rotate(2deg); filter: blur(8px);
+  transition: opacity 0.8s cubic-bezier(0.2, 0.7, 0.2, 1), transform 0.8s cubic-bezier(0.2, 0.7, 0.2, 1), filter 0.8s cubic-bezier(0.2, 0.7, 0.2, 1);
+  transition-delay: calc(var(--k) * 70ms); }
+h2.split.in .w { opacity: 1; transform: none; filter: none; }
+/* Where the browser can tie it to the scroll itself: each band settles into place as it arrives. */
+@supports (animation-timeline: view()) {
+  main > section > .wrap { animation: settle linear both; animation-timeline: view(); animation-range: entry 0% entry 55%; }
+  @keyframes settle { from { transform: scale(0.94); opacity: 0.35; } to { transform: none; opacity: 1; } }
+}
+@media (prefers-reduced-motion: reduce) {
+  .reveal, h2.split .w { opacity: 1; transform: none; filter: none; transition: none; }
+  main > section > .wrap { animation: none; }
+}
+
+
+/* =====================================================================================
+   2026-12-10: faded black, light blue and apricot. Light blue is the voice and the writing key;
+   apricot is Buddy, the key that gets things done, so the two keys read as two colours.
+   ===================================================================================== */
+:root {
+  --page: #131416;
+  --paper: #17181b;
+  --sunk: #1d1f23;
+  --stage: #131416;
+  --ink: #eceff3;
+  --ink-soft: rgb(236 239 243 / 68%);
+  --ink-faint: rgb(236 239 243 / 46%);
+  --rule: rgb(236 239 243 / 10%);
+  --accent: #9fd0ff;
+  --voice: #9fd0ff;
+  --sun: #ffb27a;
+}
+.hero h1 .typed { color: var(--voice); }

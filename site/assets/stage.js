@@ -4,10 +4,11 @@
 //
 // Canvas, not DOM: ~10 000 characters changing at 30 fps is one fillText each.
 
-const SET = '!"#$%&()*+,-./0123456789:;<=>?@ABCDEFGHIJKLMNOPQRSTUVWXYZ[\\]^_abcdefghijklmnopqrstuvwxyz{|}~';
-const MONO = '"JetBrains Mono", ui-monospace, monospace';
-const CREAM = "242 232 200";
-const VOICE = "111 166 240";
+// Letters of the scripts people dictate in, not code: the voice is made of every language.
+const SET = [..."afkpdinsglqvwzrtmeyhbAKRSTMवखजरहचठगझतमनकशلعليتطقضحأمنسب国他你的她有说话字写日本語あいうえおかきくけこ한국어말글Ελληνικάжизньсловоதமிழ்বাংলাગુજરાતીעבריתไทย"].filter((c) => !/\p{M}/u.test(c));
+const MONO = '"Geist", system-ui, sans-serif';
+const CREAM = "232 236 240";
+const VOICE = "161 209 251";
 
 /** A head and shoulders in profile, facing right, in a unit box. The mouth is at (0.765, 0.575). */
 const BUST =
@@ -29,7 +30,7 @@ function layout(canvas, ctx) {
   ctx.setTransform(k, 0, 0, k, 0, 0);
   const size = width < 700 ? 11 : 13;
   ctx.font = `${size}px ${MONO}`;
-  const cw = ctx.measureText("M").width || size * 0.6;
+  const cw = size * 1.02;
   const ch = Math.round(size * 1.28);
   const cols = Math.ceil(width / cw);
   const rows = Math.ceil(height / ch);
@@ -47,7 +48,7 @@ function layout(canvas, ctx) {
   const m = mask.getContext("2d", { willReadFrequently: true });
   const person = new Float32Array(count);
   if (m) {
-    m.fillStyle = "#fff";
+    m.fillStyle = "#ffffff";
     m.translate(x0, y0);
     m.scale(s, s);
     m.fill(new Path2D(BUST));
@@ -142,7 +143,7 @@ export function startStage(canvas) {
     buckets.forEach((list, b) => {
       ctx.fillStyle = b === 0 ? `rgb(${CREAM} / ${0.09 * fieldIn})` : fills[b];
       for (const i of list) {
-        ctx.fillText(SET[g.glyph[i]], (i % g.cols) * g.cw, Math.floor(i / g.cols) * g.ch + g.ch * 0.8);
+        ctx.fillText(SET[g.glyph[i]], (i % g.cols) * g.cw + g.cw * 0.12, Math.floor(i / g.cols) * g.ch + g.ch * 0.8);
       }
     });
   };

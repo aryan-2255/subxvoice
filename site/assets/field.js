@@ -12,8 +12,8 @@
 // Canvas, 30 frames a second, drawn only while on screen; one still frame with reduced motion.
 
 const MONO = '"JetBrains Mono", ui-monospace, monospace';
-const CREAM = "242 232 200";
-const VOICE = "111 166 240";
+const CREAM = "232 236 240";
+const VOICE = "161 209 251";
 const LATIN = '!"#$%&()*+,-./0123456789:;<=>?@ABCDEFGHIJKLMNOPQRSTUVWXYZ[\\]^_abcdefghijklmnopqrstuvwxyz{|}~';
 const SCRIPTS = [
   "abcdefghijklmnopqrstuvwxyz",
@@ -78,7 +78,7 @@ function grid(canvas, ctx, mode) {
     if (c) {
       const x = cx - side / 2;
       const y = cy - side / 2;
-      c.fillStyle = "#f00";
+      c.fillStyle = "#ff0000";
       c.beginPath();
       c.roundRect(x, y, side, side, side * 0.18);
       c.fill();
@@ -87,7 +87,7 @@ function grid(canvas, ctx, mode) {
       c.roundRect(x + ch * 1.1, y + ch * 1.1, side - ch * 2.2, side - ch * 2.2, side * 0.12);
       c.fill();
       c.globalCompositeOperation = "source-over";
-      c.fillStyle = "#00f";
+      c.fillStyle = "#0000ff";
       c.font = `800 ${side * 0.5}px ${MONO}`;
       c.textAlign = "center";
       c.textBaseline = "middle";

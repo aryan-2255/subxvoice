@@ -484,6 +484,14 @@ const home = page({
         </div>
       </section>
 
+      <!-- Everything inside, in one place: what each key does and what comes with it. -->
+      <section class="a-plain e-band" id="everything" aria-labelledby="all-title">
+        <div class="wrap">
+          <h2 id="all-title" class="reveal">Everything inside.</h2>
+          <div class="e-grid"><div class="e-col reveal"><h3 class="e-blue">Writing</h3><ul><li>Types in any app with a cursor</li><li>60 languages, switch mid-sentence</li><li>Ums and false starts taken out</li><li>Learns your names and words</li><li>A style for each app</li><li>Snippets: say a few words, get the whole text</li><li>Say "send" and it presses Enter</li><li>Hands-free: tap twice and keep talking</li><li>A language for each app</li><li>Everything you said, in your history</li></ul></div><div class="e-col reveal"><h3 class="e-sun">Buddy</h3><ul><li>Reads your mail and writes back</li><li>Books and moves meetings</li><li>Works in 900+ apps you connect</li><li>Explains your screen and draws on it</li><li>Rewrites the text you select</li><li>Several steps from one sentence</li><li>Looks things up on the web</li><li>Remembers what you tell it</li><li>Answers out loud, in the voice you pick</li><li>Asks before anything goes out</li></ul></div><div class="e-col reveal"><h3 class="">Your day</h3><ul><li>Routines that run on schedule</li><li>Every calendar in one view</li><li>Meeting notes, no bot in the call</li><li>A teleprompter that follows your voice</li><li>Bigger jobs in the background</li></ul></div><div class="e-col reveal"><h3 class="">Teams and you</h3><ul><li>One dictionary for the whole team</li><li>Shared snippets</li><li>One bill, people added any time</li><li>Recordings stay on your computer</li><li>Delete your history or account any time</li></ul></div></div>
+        </div>
+      </section>
+
       <!-- Privacy. -->
       <section class="a-plain" id="privacy" aria-labelledby="privacy-title">
         <div class="wrap a-privacy">
