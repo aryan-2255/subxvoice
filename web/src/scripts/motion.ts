@@ -6,13 +6,15 @@ import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { SplitText } from "gsap/SplitText";
 import Lenis from "lenis";
 import { startField } from "./field";
+import { startSheet } from "./sheet";
 
 gsap.registerPlugin(ScrollTrigger, SplitText);
 
 const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
 
 export function startMotion() {
-  const draw = startField();
+  // The test page prints the letter sheet with words on their own paper; the home page still cuts holes.
+  const draw = document.body.dataset.letters === "sheet" ? startSheet() : startField();
 
   let lenis: Lenis | null = null;
   if (!still) {
