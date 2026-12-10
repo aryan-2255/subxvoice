@@ -14,7 +14,8 @@ export const CW = 10; // one letter cell, px: paper margins are whole cells (CSS
 export const CH = 13;
 const FONT = '11px "JetBrains Mono", ui-monospace, monospace';
 const SIDE_MIN = 6; // a side strip narrower than this many cells is not printed at all
-const TRAIL = 46; // px round the cursor's path that turn and tint
+const TRAIL = 52; // px round the cursor's path that the trail reaches
+const TC = 64, TR = 48; // the repeating block of letters, in cells
 const WIPE = 0.9; // s for the first screen's letters to print, left to right, when the page opens
 
 type Band = { el: HTMLElement; top: number; bottom: number; tone: 1 | 2; cols: [number, number][]; seen: number };
@@ -33,8 +34,11 @@ export function startSheet() {
   const tiles: Record<number, CanvasPattern> = {};
   let drawnAt = "";
 
+  // The sheet repeats a 64 x 48 block of letters; the cursor's trail draws the very same letter
+  // over a cell, so a touched letter turns and tints but stays itself.
+  const glyphAt = (c: number, r: number) => GLYPHS[((((c % TC) * 73856093) ^ ((r % TR) * 19349663)) >>> 0) % GLYPHS.length];
   const tile = (rgb: string, alpha: number) => {
-    const tc = 64, tr = 48;
+    const tc = TC, tr = TR;
     const t = document.createElement("canvas");
     t.width = tc * CW * k;
     t.height = tr * CH * k;
@@ -44,18 +48,22 @@ export function startSheet() {
     g.textAlign = "center";
     g.fillStyle = `rgb(${rgb} / ${alpha})`;
     for (let r = 0; r < tr; r++)
-      for (let c = 0; c < tc; c++) g.fillText(GLYPHS[(Math.random() * GLYPHS.length) | 0], c * CW + CW / 2, r * CH + CH - 3);
+      for (let c = 0; c < tc; c++) g.fillText(glyphAt(c, r), c * CW + CW / 2, r * CH + CH - 3);
     return ctx.createPattern(t, "repeat")!;
   };
 
   // Where each section prints: whole rows of cells, so no letter is ever cut at a band's edge.
   const layout = () => {
-    W = innerWidth;
-    H = innerHeight;
-    canvas.width = Math.round(W * k);
-    canvas.height = Math.round(H * k);
-    canvas.style.width = `${W}px`;
-    canvas.style.height = `${H}px`;
+    // Resizing a canvas wipes it, so only when the window itself changed: a page that grows (an
+    // answer opening) keeps its letters on screen while the bands move.
+    if (W !== innerWidth || H !== innerHeight) {
+      W = innerWidth;
+      H = innerHeight;
+      canvas.width = Math.round(W * k);
+      canvas.height = Math.round(H * k);
+      canvas.style.width = `${W}px`;
+      canvas.style.height = `${H}px`;
+    }
     if (!tiles[1]) { tiles[1] = tile("24 25 27", 0.17); tiles[2] = tile("236 239 243", 0.075); }
     cols = Math.ceil(W / CW);
     const gutter = document.querySelector("main .wrap")?.getBoundingClientRect().left ?? 20;
@@ -107,7 +115,8 @@ export function startSheet() {
   }, { rootMargin: "0px 0px 100% 0px", threshold: 0 });
 
   // The cursor's trail: letters along its path turn its way and tint blue, then settle.
-  const active = new Map<number, { c: number; r: number; e: number; a: number; age: number; tone: number }>();
+  type Cell = { c: number; r: number; e: number; a: number; nx: number; ny: number; age: number; tone: number };
+  const active = new Map<number, Cell>();
   let prev: { x: number; y: number } | null = null;
   const toneAt = (r: number, c: number) => {
     for (const b of bands) if (r >= b.top && r < b.bottom && b.seen >= 0 && b.cols.some(([a, z]) => c >= a && c < z)) return b.tone;
@@ -132,12 +141,14 @@ export function startSheet() {
           const t = Math.max(0, Math.min(1, ((cx - q.x) * dx + (cy - q.y) * dy) / (len * len)));
           const d = Math.hypot(q.x + dx * t - cx, q.y + dy * t - cy);
           if (d > TRAIL) continue;
-          const key = r * 4096 + c, e2 = 1 - d / TRAIL, old = active.get(key);
-          if (!old || old.e < e2) active.set(key, { c, r, e: e2, a: angle, age: 0, tone });
+          // Soft at the edge, stronger near the path and when the hand moves faster.
+          const fall = 1 - d / TRAIL, e2 = fall * fall * Math.min(1, 0.4 + len / 18);
+          const key = r * 4096 + c, old = active.get(key);
+          const px = q.x + dx * t, py = q.y + dy * t, nd = Math.max(1, d);
+          if (!old || old.e < e2) active.set(key, { c, r, e: e2, a: angle, nx: (cx - px) / nd, ny: (cy - py) / nd, age: 0, tone });
         }
     }, { passive: true });
   }
-  const glyphAt = (c: number, r: number) => GLYPHS[(c * 7919 + r * 104729) % GLYPHS.length];
 
   let last = performance.now();
   const draw = (now: number) => {
@@ -174,19 +185,25 @@ export function startSheet() {
     if (active.size) {
       ctx.font = FONT;
       ctx.textAlign = "center";
-      ctx.textBaseline = "middle";
+      ctx.textBaseline = "alphabetic"; // as the sheet prints them, so a letter starts exactly in place
       for (const [id, cell] of active) {
         cell.age += dt;
-        const life = cell.age < 0.35 ? cell.e : cell.e * Math.max(0, 1 - (cell.age - 0.35) / 1.2);
-        if (life < 0.02) { active.delete(id); continue; }
+        const rise = Math.min(1, cell.age / 0.12);
+        const fade = cell.age < 0.3 ? 1 : Math.max(0, 1 - (cell.age - 0.3) / 1.3);
+        const life = cell.e * rise * fade * fade * (3 - 2 * fade); // smooth in, smooth out
+        if (cell.age > 0.3 && life < 0.01) { active.delete(id); continue; }
         const y = cell.r * CH - sy;
         if (y < -CH || y > H) continue;
         ctx.clearRect(cell.c * CW, y, CW, CH);
         ctx.save();
-        ctx.translate(cell.c * CW + CW / 2, y + CH / 2);
+        ctx.translate(cell.c * CW + CW / 2 + cell.nx * 3 * life, y + CH / 2 + cell.ny * 3 * life);
         ctx.rotate(cell.a * life);
-        ctx.fillStyle = cell.tone === 2 ? `rgb(159 208 255 / ${0.25 + 0.6 * life})` : `rgb(42 114 212 / ${0.2 + 0.6 * life})`;
-        ctx.fillText(glyphAt(cell.c, cell.r), 0, 0);
+        ctx.scale(1 + 0.3 * life, 1 + 0.3 * life);
+        // From the sheet's own ink to the voice's blue, so the start and end of a touch are seamless.
+        const [from, to, base] = cell.tone === 2 ? [[236, 239, 243], [159, 208, 255], 0.075] : [[24, 25, 27], [42, 114, 212], 0.17];
+        const m = Math.min(1, life * 1.6);
+        ctx.fillStyle = `rgb(${from.map((v, i) => Math.round(v + (to[i] - v) * m)).join(" ")} / ${base + (0.9 - base) * life})`;
+        ctx.fillText(glyphAt(cell.c, cell.r), 0, CH / 2 - 3);
         ctx.restore();
       }
     }
