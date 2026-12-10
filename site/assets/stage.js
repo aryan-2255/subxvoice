@@ -7,7 +7,7 @@
 // Letters of the scripts people dictate in, not code: the voice is made of every language.
 const SET = [..."afkpdinsglqvwzrtmeyhbAKRSTMवखजरहचठगझतमनकशلعليتطقضحأمنسب国他你的她有说话字写日本語あいうえおかきくけこ한국어말글Ελληνικάжизньсловоதமிழ்বাংলাગુજરાતીעבריתไทย"].filter((c) => !/\p{M}/u.test(c));
 const MONO = '"Geist", system-ui, sans-serif';
-// On white paper: the person in ink, the voice in blue, a soft blue tint where the cursor is.
+// On white paper: the person in ink, the voice in blue.
 const CREAM = "27 27 27";
 const VOICE = "42 114 212";
 
@@ -90,13 +90,6 @@ export function startStage(canvas) {
   let last = 0;
   let frame = 0;
   let visible = true;
-  // Where the cursor is, in canvas pixels; the letters near it light up as if the voice were there.
-  const cursor = { x: -1e4, y: -1e4, k: 0 };
-  addEventListener("pointermove", (e) => {
-    const r = canvas.getBoundingClientRect();
-    cursor.x = e.clientX - r.left;
-    cursor.y = e.clientY - r.top;
-  }, { passive: true });
   const buckets = Array.from({ length: 8 }, () => []);
   const fills = [0.1, 0.3, 0.5, 0.7, 0.88].map((a) => `rgb(${CREAM} / ${a})`).concat(
     [0.5, 0.75, 1].map((a) => `rgb(${VOICE} / ${a})`),
@@ -136,9 +129,6 @@ export function startStage(canvas) {
             }
           }
         }
-        const near = Math.hypot((c + 0.5) * g.cw - cursor.x, (r + 0.5) * g.ch - cursor.y);
-        // A soft blue tint under the cursor, the faintest voice step: no halo, no flare.
-        if (near < 120) ring = Math.max(ring, (1 - near / 120) * 0.4);
         const bright = ring > 0.22 || lit > 0.08;
         if (now > g.next[i]) {
           g.glyph[i] = Math.floor(Math.random() * SET.length);

@@ -421,3 +421,21 @@ main h2 { font: 700 clamp(40px, 5vw, 72px)/0.98 var(--display); letter-spacing: 
 .a-slot::before { display: none; }
 .a-receipt { width: 100%; margin: 0; }
 .a-receipt:not(.torn) { transform: none; }
+
+/* ---------- Tuesday: Buddy's card on the picture (replaces the receipt) ---------- */
+.b-card { width: 100%; max-width: 460px; padding: 22px 22px 18px; border-radius: 16px; background: rgb(250 249 247 / 97%); color: var(--ink);
+  box-shadow: 0 1px 0 rgb(27 27 27 / 6%), 0 30px 60px -30px rgb(60 40 20 / 55%); }
+.b-head { display: flex; align-items: center; gap: 8px; font: 600 14px/1 var(--text); }
+.b-head small { margin-left: auto; font: 500 12px/1 var(--mono); color: var(--ink-faint); }
+.b-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--sun); box-shadow: 0 0 0 4px rgb(255 178 122 / 22%); }
+.b-said { margin: 18px 0 16px auto; width: fit-content; max-width: 88%; min-height: 1.4em; padding: 12px 16px; border-radius: 14px 14px 4px 14px;
+  background: #ece9e4; font: 500 16px/1.4 var(--text); text-align: right; }
+.b-steps { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; min-height: 92px; }
+.b-steps li { display: flex; align-items: center; gap: 10px; padding: 10px 12px; border-radius: 10px; background: #ffffff;
+  box-shadow: inset 0 0 0 1px rgb(27 27 27 / 7%); font: 500 15px/1.3 var(--text); opacity: 0; transform: translateY(6px); transition: opacity 0.4s, transform 0.4s; }
+.b-steps li.on { opacity: 1; transform: none; }
+.b-steps li b { margin-left: auto; color: #2f9a5a; }
+.b-foot { margin-top: 16px; display: flex; align-items: center; gap: 10px; padding: 10px 14px; border-radius: 999px; background: #121316; color: rgb(236 239 243 / 72%); font: 500 13px/1 var(--text); }
+.b-foot .wave { height: 14px; display: inline-flex; align-items: center; gap: 2px; }
+.b-foot .wave i { width: 2px; background: var(--sun); border-radius: 2px; animation-play-state: paused; }
+.b-card.listening .b-foot .wave i { animation-play-state: running; }

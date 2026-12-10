@@ -441,13 +441,11 @@ const home = page({
             <p class="sub reveal">Each line is something you'd have opened an app, searched, clicked and typed for. Said instead, in a sentence. Talking is also about three times faster than typing: around 150 words a minute against 40.</p>
           </div>
           <div class="a-slot reveal">
-            <div class="a-receipt" aria-label="An example day with SUBXVoice">
-              <h3>YOUR DAY, SPOKEN</h3>
-              <p class="a-meta">an example · Tuesday</p>
-              <hr />
-              <div class="a-feed" data-feed></div>
-              <hr />
-              <div class="a-total"><span>STEPS SKIPPED</span><b data-total>0</b></div>
+            <div class="b-card" data-bcard aria-label="An example of Buddy at work">
+              <div class="b-head"><span class="b-dot" aria-hidden="true"></span><b>Buddy</b><small data-btime>09:02</small></div>
+              <p class="b-said" data-bsaid></p>
+              <ul class="b-steps" data-bsteps></ul>
+              <div class="b-foot"><span class="wave" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i></span><span>Hold the Buddy key and say it</span></div>
             </div>
           </div>
         </div>

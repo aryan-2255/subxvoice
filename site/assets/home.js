@@ -90,70 +90,48 @@ if (hero && done) {
 
 /* ---------- An ordinary Tuesday ---------- */
 
-const feed = document.querySelector("[data-feed]");
-const total = document.querySelector("[data-total]");
+const card = document.querySelector("[data-bcard]");
+// Moments of one Tuesday: what was said, and what Buddy did with it, step by step.
 const DAY = [
-  ["09:02", "Mail to Riya", 5, "“Tell Riya Friday at 4 works.”"],
-  ["09:40", "Standup moved", 4, "“Move standup to eleven.”"],
-  ["10:15", "Notes typed", 3, "“Lunch with Aarnav at one.”"],
-  ["11:30", "Slack #team", 4, "“Post the release note in team.”"],
-  ["14:05", "Paragraph fixed", 4, "“Make this shorter.”"],
-  ["16:20", "Bank mail read", 5, "“Anything from the bank?”"],
+  ["09:02", "Tell Riya Friday at four works, and put it in my calendar", [["gmail", "Reply sent to Riya"], ["googlecalendar", "Friday 4:00 added"]]],
+  ["09:40", "Move standup to eleven and tell the team", [["googlecalendar", "Standup moved to 11:00"], ["slack", "Team told in #standup"]]],
+  ["11:30", "Post the release note in the team channel", [["notion", "Release note found"], ["slack", "Posted in #team"]]],
+  ["16:20", "Anything from the bank this week?", [["gmail", "2 mails from the bank"], ["gmail", "Read out: card statement ready"]]],
 ];
-if (feed) {
-  const view = onScreen(feed);
-  let sum = 0;
-  const print = (row) => {
-    const [time, what, steps, said] = row;
-    const el = document.createElement("div");
-    el.className = "a-line";
-    el.innerHTML = `<span>${time}  ${what}</span><span class="dots"></span><span>−${steps}</span><small>${said}</small>`;
-    feed.append(el);
-    if (feed.children.length > 6) feed.firstElementChild.remove();
-    beam(time, what);
-    requestAnimationFrame(() => el.classList.add("on"));
+if (card) {
+  const view = onScreen(card);
+  const said = card.querySelector("[data-bsaid]");
+  const steps = card.querySelector("[data-bsteps]");
+  const time = card.querySelector("[data-btime]");
+  const step = ([icon, text]) => {
+    const li = document.createElement("li");
+    li.innerHTML = `<img src="/assets/img/apps/${icon}.svg" alt="" width="20" height="20" /><span>${text}</span><b aria-hidden="true">✓</b>`;
+    steps.append(li);
+    requestAnimationFrame(() => li.classList.add("on"));
   };
-  if (still) { DAY.forEach(print); total.textContent = DAY.reduce((s, r) => s + r[2], 0); }
+  const show = ([at, words, done]) => {
+    time.textContent = at;
+    said.textContent = `“${words}”`;
+    steps.replaceChildren();
+    done.forEach(step);
+  };
+  if (still) show(DAY[0]);
   else (async () => {
-    const paper = feed.closest(".a-receipt");
-    const full = () => paper.offsetHeight;
     for (let i = 0; ; i = (i + 1) % DAY.length) {
       while (!view.in || document.hidden) await wait(400);
-      if (i === 0) {
-        feed.replaceChildren(); sum = 0; total.textContent = "0";
-        // A fresh roll: most of it still inside the printer.
-        paper.style.transition = "none";
-        paper.classList.remove("torn");
-        paper.style.setProperty("--hide", `${full() - 60}px`);
-        paper.offsetHeight;
-        paper.style.transition = "";
-        await wait(400);
-      }
-      print(DAY[i]);
-      // Fed out by one line's worth each time, all of it out by the last line.
-      paper.style.setProperty("--hide", `${Math.max(0, (full() - 60) * (1 - (i + 1) / DAY.length))}px`);
-      for (let k = 0; k < DAY[i][2]; k++) { sum++; total.textContent = sum; await wait(90); }
-      await wait(1400);
-      if (i === DAY.length - 1) { await wait(2200); paper.classList.add("torn"); await wait(900); }
+      const [at, words, done] = DAY[i];
+      time.textContent = at;
+      steps.replaceChildren();
+      card.classList.add("listening");
+      said.textContent = "“";
+      for (const w of words.split(" ")) { said.textContent += (said.textContent.length > 1 ? " " : "") + w; await wait(110); }
+      said.textContent += "”";
+      card.classList.remove("listening");
+      await wait(500);
+      for (const d of done) { step(d); await wait(650); }
+      await wait(2600);
     }
   })();
-}
-
-/* ---------- The day line: a beam rises at each line's hour ---------- */
-
-function beam(time, label) {
-  const dayline = document.querySelector("[data-dayline]");
-  if (!dayline) return;
-  const [h, m] = time.split(":").map(Number);
-  const at = ((h + m / 60 - 8) / 12) * 100;
-  for (const old of dayline.querySelectorAll(".t-beam")) old.classList.add("old");
-  const b = document.createElement("span");
-  b.className = "t-beam";
-  b.style.left = `${at}%`;
-  b.dataset.label = label;
-  dayline.append(b);
-  requestAnimationFrame(() => requestAnimationFrame(() => (b.style.height = `${38 + Math.random() * 30}%`)));
-  if (dayline.querySelectorAll(".t-beam").length > 7) dayline.querySelector(".t-beam").remove();
 }
 
 /* ---------- The dial ---------- */
