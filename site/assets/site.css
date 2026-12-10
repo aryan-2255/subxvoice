@@ -2099,7 +2099,7 @@ html.js .pricing:not(.priced) [data-currency-note] { visibility: hidden; }
   --accent:#2a72d4; --stage:#17181b; --stage-ink:#eceff3; --stage-soft:rgb(236 239 243 / 64%); --voice:#9fd0ff;
   --rule:rgb(27 27 27 / 10%);
   /* Buddy's colour: one value (look.json can set it); the lighter form is for dark bands. */
-  --buddy:#6c4fe0; --buddy-soft:color-mix(in oklab, var(--buddy) 55%, white); }
+  --buddy:#2a72d4; --buddy-soft:color-mix(in oklab, var(--buddy) 55%, white); }
 
 /* Letter columns (letters.js): blocks of texture behind the type, never over it. */
 /* The letter background (letters.js): a layer the size of the section, with a viewport-tall canvas

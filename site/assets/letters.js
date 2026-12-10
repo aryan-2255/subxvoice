@@ -1,22 +1,25 @@
-// The page's texture: columns of letters from the scripts people speak, shown only inside chosen
-// windows (rectangles) of each section, after the reference site. A window opens with a wipe the
-// first time it comes on screen, top rows first. Where the cursor passes, the letters on its path
-// turn to follow the movement and take a blue tint, then settle back upright: a trail, not a spotlight.
+// The page's background: columns of letters from the scripts people speak, behind every section, with
+// everything else on top. Text keeps a clean margin of paper around it, and a heading at the left of its
+// section keeps its first line clear all the way to the page edge, so the words step out of the
+// texture (the owner's own layout, drawn in edit mode, is where that came from). Each section's letters
+// fill in with a left-to-right wipe the first time it comes on screen, top rows sooner. Where the
+// cursor passes, the letters on its path turn to follow the movement and take a blue tint, then settle
+// back upright: a trail, not a spotlight.
 //
-// Where the windows are is a design choice, kept in assets/look.json and made by hand in the page's
-// edit mode (?edit, edit.js). A section with none saved gets windows along its left and right edges,
-// in the largest spaces its content leaves free.
+// The owner can change a section by hand in edit mode (?edit, edit.js): blocks of letters (then only
+// those show) and blocks of plain paper, saved to assets/look.json.
 //
 // Cheap by construction: the letters are drawn once into a tile and painted as a pattern, so a frame
-// is a few clipped fills. Each section's canvas is only viewport-tall (sticky inside the section),
-// only sections on screen draw, and they draw only when the scroll, a trail or a wipe changes something.
+// is a few fills. Each section's canvas is only viewport-tall (sticky inside the section), only
+// sections on screen draw, and they draw only when the scroll, a trail or a wipe changes something.
 
 const SET = [..."afkpdinsglqvwzrtmeyhbवखजरहचगतमनकशلعليتطقحمنسب国他你的她有说话字写日本語あいうえおかきくけこ한국어말글αβγδλμπσωжизньслово"];
 const FONT = '10px "Geist", system-ui, sans-serif';
 const CW = 10; // column pitch
 const CH = 13; // row pitch
 const TILE_W = 64 * CW, TILE_H = 48 * CH;
-const CLEAR = 12; // paper kept clear around content inside a window, px
+const CLEAR = 18; // paper kept clear around text and pictures, px
+const HEAD_CLEAR = 28; // and around headings
 const PATH = 22; // half-width of the cursor's trail, px
 const HOLD = 0.35, FADE = 1.1; // seconds a touched letter stays turned, then takes to settle
 const WIPE_TOP = 0.45, WIPE_BOTTOM = 1.0; // seconds the opening wipe takes, top row and bottom row
@@ -72,48 +75,25 @@ export function content(section, pad = CLEAR) {
     if (r.width < 1 || r.height < 1) continue;
     out.push({ x: r.left - box.left - pad, y: r.top - box.top - pad, w: r.width + 2 * pad, h: r.height + 2 * pad });
   }
-  return out;
-}
-
-/** Default windows: the largest free spaces that touch the section's left or right edge. */
-export function edgeWindows(section) {
-  const CELL = 20, MIN_W = 120, MIN_H = 120, MAX_H = 420;
-  const box = section.getBoundingClientRect();
-  const cols = Math.floor(box.width / CELL), rows = Math.floor(box.height / CELL);
-  if (cols < 2 || rows < 2) return [];
-  const used = new Uint8Array(cols * rows);
-  for (const t of content(section, 40)) {
-    const c0 = Math.max(0, Math.floor(t.x / CELL)), c1 = Math.min(cols, Math.ceil((t.x + t.w) / CELL));
-    const r0 = Math.max(0, Math.floor(t.y / CELL)), r1 = Math.min(rows, Math.ceil((t.y + t.h) / CELL));
-    for (let r = r0; r < r1; r++) for (let c = c0; c < c1; c++) used[r * cols + c] = 1;
-  }
-  const out = [];
-  for (const side of ["left", "right"]) {
-    let best = null;
-    // For each run of free rows at this edge, the widest rectangle reaching in from the edge.
-    for (let r0 = 0; r0 < rows; r0++) {
-      let width = Infinity;
-      for (let r1 = r0; r1 < Math.min(rows, r0 + MAX_H / CELL); r1++) {
-        let wr = 0;
-        for (let c = 0; c < cols; c++) {
-          if (used[r1 * cols + (side === "left" ? c : cols - 1 - c)]) break;
-          wr++;
-        }
-        width = Math.min(width, wr);
-        if (!width) break;
-        const area = Math.min(width, 18) * (r1 - r0 + 1);
-        if (width * CELL >= MIN_W && (r1 - r0 + 1) * CELL >= MIN_H && (!best || area > best.area)) best = { r0, r1, width, area };
-      }
-    }
-    if (!best) continue;
-    const wpx = Math.min(best.width * CELL, 360);
-    const x = side === "left" ? 0 : box.width - wpx;
-    out.push({ x: x / box.width, y: (best.r0 * CELL) / box.height, w: wpx / box.width, h: ((best.r1 - best.r0 + 1) * CELL) / box.height });
+  for (const h of section.querySelectorAll("h1, h2")) {
+    const r = h.getBoundingClientRect();
+    if (r.width < 1) continue;
+    const p = Math.max(pad, HEAD_CLEAR);
+    out.push({ x: r.left - box.left - p, y: r.top - box.top - p, w: r.width + 2 * p, h: r.height + 2 * p });
+    // A heading on the left of its section: its first line stays clear to the page edge.
+    if (r.left - box.left > box.width * 0.3) continue;
+    const range = document.createRange();
+    range.selectNodeContents(h);
+    const lines = [...range.getClientRects()].filter((q) => q.height > 0);
+    if (!lines.length) continue;
+    const top = Math.min(...lines.map((q) => q.top));
+    const bottom = Math.max(...lines.filter((q) => q.top < top + 8).map((q) => q.bottom));
+    out.push({ x: -1, y: top - box.top - p, w: r.left - box.left + 1, h: bottom - top + 2 * p });
   }
   return out;
 }
 
-function layer(section, tiles, getWindows) {
+function layer(section, tiles, getWindows, getClear) {
   const el = document.createElement("div");
   el.className = "gbg";
   el.setAttribute("aria-hidden", "true");
@@ -140,10 +120,16 @@ function layer(section, tiles, getWindows) {
 
   const windowsPx = () => {
     const H = section.offsetHeight;
-    return (getWindows() || []).map((q) => ({ x: q.x * w, y: q.y * H, w: q.w * w, h: q.h * H }));
+    const wins = getWindows() || [];
+    return (wins.length ? wins : [{ x: 0, y: 0, w: 1, h: 1 }]).map((q) => ({ x: q.x * w, y: q.y * H, w: q.w * w, h: q.h * H }));
   };
+  const clearPx = () => {
+    const H = section.offsetHeight;
+    return (getClear() || []).map((q) => ({ x: q.x * w, y: q.y * H, w: q.w * w, h: q.h * H }));
+  };
+  let gaps = holes; // content plus the paper blocks drawn by hand
   const inside = (wins, x, y) => wins.some((r) => x >= r.x && x < r.x + r.w && y >= r.y && y < r.y + r.h);
-  const inHole = (x, y) => holes.some((r) => x + CW > r.x && x < r.x + r.w && y + CH > r.y && y < r.y + r.h);
+  const inHole = (x, y) => gaps.some((r) => x + CW > r.x && x < r.x + r.w && y + CH > r.y && y < r.y + r.h);
 
   const touch = (now) => {
     const sr = section.getBoundingClientRect();
@@ -179,7 +165,8 @@ function layer(section, tiles, getWindows) {
     const wins = windowsPx();
     const wipe = opened < 0 ? 0 : (now - opened) / 1000;
     const wiping = opened >= 0 && wipe < WIPE_BOTTOM + 0.05;
-    const key = `${off}|${w}|${active.size}|${JSON.stringify(wins)}|${holes.length}|${holes[0] ? holes[0].y | 0 : 0}`;
+    gaps = holes.concat(clearPx());
+    const key = `${off}|${w}|${active.size}|${JSON.stringify(wins)}|${JSON.stringify(gaps.slice(-4))}|${gaps.length}|${holes[0] ? holes[0].y | 0 : 0}`;
     if (key === drawn && !active.size && !wiping) return;
     drawn = key;
     ctx.setTransform(k, 0, 0, k, 0, 0);
@@ -202,7 +189,7 @@ function layer(section, tiles, getWindows) {
         if (eased > 0) ctx.fillRect(r.x, top - off, r.w * eased, bottom - top);
       }
     }
-    for (const r of holes) {
+    for (const r of gaps) {
       const y = r.y - off;
       if (y + r.h < 0 || y > h) continue;
       ctx.clearRect(r.x, y, r.w, r.h);
@@ -268,11 +255,11 @@ function tilesFor(dark) {
   return tiles[key];
 }
 
-export const look = { windows: {}, buddy: null };
+export const look = { windows: {}, clear: {}, buddy: null };
 let layers = [];
 
-/** Lay the texture on every section; `windowsFor(key)` lets the editor supply windows live. */
-export function place(windowsFor, openNow = false) {
+/** Lay the texture on every section. */
+export function place(openNow = false) {
   for (const l of layers) l.stop();
   layers = [];
   if (innerWidth < 700) return; // phones: plain paper, the type needs every pixel
@@ -284,8 +271,7 @@ export function place(windowsFor, openNow = false) {
     // Its own layer: the letters paint over the section's background and under everything in it.
     section.style.isolation = "isolate";
     const key = sectionKey(i);
-    if (!look.windows[key]) look.windows[key] = edgeWindows(section);
-    const l = layer(section, tilesFor(dark), windowsFor ? () => windowsFor(key) : () => look.windows[key]);
+    const l = layer(section, tilesFor(dark), () => look.windows[key], () => look.clear[key]);
     if (openNow) l.open();
     layers.push(l);
   });
@@ -301,6 +287,7 @@ export async function startColumns() {
   try {
     const saved = await (await fetch("/assets/look.json", { cache: "no-store" })).json();
     Object.assign(look.windows, saved.windows || {});
+    Object.assign(look.clear, saved.clear || {});
     look.buddy = saved.buddy || null;
   } catch {
     // No saved look: default windows, default colour.

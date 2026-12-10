@@ -1,18 +1,20 @@
-// Edit mode (?edit): lets the site's owner place the letter windows and pick Buddy's colour by
+// Edit mode (?edit): lets the site's owner change where the letters show and pick Buddy's colour by
 // hand, then save them into the project (assets/look.json, written by tools/dev-server.mjs).
+// Two kinds of block: letters (once a section has any, only those show; with none, letters fill
+// the section) and paper (kept clear of letters).
 // Only loaded with ?edit; the live site never fetches this file.
 //
 // Windows are kept as fractions of their section's width and height, so they stay put when the
 // page is a little wider or narrower than the one they were drawn on.
 
-import { look, place, redrawAll, applyBuddy, sectionKey, SECTIONS, edgeWindows } from "./letters.js";
+import { look, place, redrawAll, applyBuddy, sectionKey, SECTIONS } from "./letters.js";
 
 const SWATCHES = [
+  ["Blue", "#2a72d4"],
   ["Violet", "#6c4fe0"],
   ["Indigo", "#3f51d8"],
   ["Teal", "#0e8f86"],
   ["Green", "#1f9d55"],
-  ["Rose", "#d6336c"],
   ["Graphite", "#3b3f46"],
 ];
 const MIN = 24; // smallest window, px
@@ -21,6 +23,12 @@ const css = `
 .ed-ui { position:absolute; inset:0; z-index:60; cursor:crosshair; }
 .ed-ui .ed-win { position:absolute; border:1.5px dashed #2a72d4; background:rgb(42 114 212 / 6%); cursor:move; border-radius:2px; }
 .ed-ui .ed-win:hover, .ed-ui .ed-win.sel { border-style:solid; background:rgb(42 114 212 / 10%); }
+.ed-ui .ed-win.paper { border-color:#c2410c; background:rgb(255 255 255 / 55%); }
+.ed-ui .ed-win.paper:hover, .ed-ui .ed-win.paper.sel { background:rgb(255 255 255 / 75%); }
+.ed-ui .ed-win.paper .ed-h { background:#c2410c; }
+.ed-bar .ed-mode { display:flex; background:#2b2d31; border-radius:999px; padding:3px; }
+.ed-bar .ed-mode button { border:0; border-radius:999px; padding:6px 12px; font:inherit; cursor:pointer; background:none; color:#eceff3; }
+.ed-bar .ed-mode button.on { background:#eceff3; color:#17181b; }
 .ed-ui .ed-x { position:absolute; top:-11px; right:-11px; width:22px; height:22px; border-radius:50%; border:0; background:#1b1b1b; color:#fff; font:600 13px/22px system-ui; cursor:pointer; padding:0; }
 .ed-ui .ed-h { position:absolute; right:-6px; bottom:-6px; width:12px; height:12px; background:#2a72d4; border-radius:2px; cursor:nwse-resize; }
 .ed-ui .ed-tag { position:absolute; left:8px; top:8px; font:500 11px/1 system-ui; color:#2a72d4; background:#fff; border:1px solid rgb(42 114 212 / 30%); padding:4px 6px; border-radius:4px; pointer-events:none; }
@@ -45,6 +53,7 @@ const css = `
 
 let saved = { windows: {}, buddy: null, notes: {} };
 let dirty = false;
+let mode = "clear"; // what dragging on empty space adds: "windows" (letters) or "clear" (paper)
 let msg;
 
 function say(text) { if (msg) msg.textContent = text; }
@@ -58,20 +67,20 @@ function overlay(section, i) {
   Object.assign(ui.style, { position: "absolute", inset: "0", zIndex: "60" });
   section.append(ui);
   const box = () => section.getBoundingClientRect();
-  const list = () => look.windows[key] || (look.windows[key] = []);
+  const list = (kind) => look[kind][key] || (look[kind][key] = []);
 
   const render = () => {
     ui.replaceChildren();
-    list().forEach((q, n) => {
+    for (const kind of ["windows", "clear"]) list(kind).forEach((q, n) => {
       const d = document.createElement("div");
-      d.className = "ed-win";
+      d.className = `ed-win${kind === "clear" ? " paper" : ""}`;
       Object.assign(d.style, { position: "absolute", left: `${q.x * 100}%`, top: `${q.y * 100}%`, width: `${q.w * 100}%`, height: `${q.h * 100}%` });
       const x = document.createElement("button");
       x.className = "ed-x";
       x.textContent = "×";
-      x.title = "Remove this window";
+      x.title = "Remove this block";
       x.onpointerdown = (e) => e.stopPropagation();
-      x.onclick = (e) => { e.stopPropagation(); list().splice(n, 1); render(); changed(); };
+      x.onclick = (e) => { e.stopPropagation(); list(kind).splice(n, 1); render(); changed(); };
       const h = document.createElement("div");
       h.className = "ed-h";
       h.title = "Drag to resize";
@@ -81,7 +90,7 @@ function overlay(section, i) {
     });
     const tag = document.createElement("div");
     tag.className = "ed-tag";
-    tag.textContent = `Section ${i + 1}: drag on empty space to add letters`;
+    tag.textContent = `Section ${i + 1}: ${list("windows").length ? "letters only in the blue blocks" : "letters fill it"}`;
     ui.append(tag);
   };
 
@@ -120,8 +129,9 @@ function overlay(section, i) {
     const b = box();
     const x0 = (e.clientX - b.left) / b.width, y0 = (e.clientY - b.top) / b.height;
     const q = { x: x0, y: y0, w: 0, h: 0 };
+    const kind = mode;
     const d = document.createElement("div");
-    d.className = "ed-win sel";
+    d.className = `ed-win sel${kind === "clear" ? " paper" : ""}`;
     d.style.position = "absolute";
     ui.append(d);
     ui.setPointerCapture(e.pointerId);
@@ -133,7 +143,7 @@ function overlay(section, i) {
     };
     const up = () => {
       ui.removeEventListener("pointermove", move);
-      if (q.w * b.width >= MIN && q.h * b.height >= MIN) list().push(q);
+      if (q.w * b.width >= MIN && q.h * b.height >= MIN) list(kind).push(q);
       render();
       changed();
     };
@@ -157,7 +167,7 @@ export async function startEdit() {
     return;
   }
 
-  place((key) => look.windows[key], true);
+  place(true);
   const sections = [...document.querySelectorAll(SECTIONS)].map(overlay);
 
   const bar = document.createElement("div");
@@ -185,7 +195,7 @@ export async function startEdit() {
   const custom = document.createElement("input");
   custom.type = "color";
   custom.title = "Any colour";
-  custom.value = /^#[0-9a-f]{6}$/i.test(current()) ? current() : "#6c4fe0";
+  custom.value = /^#[0-9a-f]{6}$/i.test(current()) ? current() : "#2a72d4";
   custom.oninput = () => pick(custom.value);
   sw.append(custom);
   for (const b of sw.querySelectorAll("button")) b.classList.toggle("on", b.dataset.hex === current());
@@ -211,19 +221,28 @@ export async function startEdit() {
   msg.textContent = "Saved";
 
   const reset = () => {
-    for (const s of sections) { look.windows[s.key] = edgeWindows(s.section); s.render(); }
+    for (const s of sections) { look.windows[s.key] = []; look.clear[s.key] = []; s.render(); }
     changed();
   };
-  const clear = () => {
-    for (const s of sections) { look.windows[s.key] = []; s.render(); }
-    changed();
-  };
+  const modes = document.createElement("div");
+  modes.className = "ed-mode";
+  for (const [kind, text, tip] of [["windows", "Letters", "Drag to add a block of letters"], ["clear", "Paper", "Drag to keep a space clear of letters"]]) {
+    const b = document.createElement("button");
+    b.textContent = text;
+    b.title = tip;
+    b.classList.toggle("on", kind === mode);
+    b.onclick = () => { mode = kind; for (const o of modes.children) o.classList.toggle("on", o === b); };
+    modes.append(b);
+  }
   const save = async () => {
     say("Saving…");
-    const out = { ...saved, buddy: look.buddy || null, windows: { ...saved.windows }, notes: { ...saved.notes } };
-    for (const s of sections) out.windows[s.key] = look.windows[s.key].map((q) => ({
-      x: +q.x.toFixed(4), y: +q.y.toFixed(4), w: +q.w.toFixed(4), h: +q.h.toFixed(4),
-    }));
+    const out = { ...saved, buddy: look.buddy || null, windows: { ...saved.windows }, clear: { ...(saved.clear || {}) }, notes: { ...saved.notes } };
+    const round = (q) => ({ x: +q.x.toFixed(4), y: +q.y.toFixed(4), w: +q.w.toFixed(4), h: +q.h.toFixed(4) });
+    for (const s of sections) for (const kind of ["windows", "clear"]) {
+      const list = (look[kind][s.key] || []).map(round);
+      if (list.length) out[kind][s.key] = list;
+      else delete out[kind][s.key];
+    }
     if (ta.value.trim()) out.notes[location.pathname] = ta.value.trim();
     else delete out.notes[location.pathname];
     try {
@@ -236,9 +255,8 @@ export async function startEdit() {
       say("Could not save: is the preview running from tools/dev-server.mjs?");
     }
   };
-  bar.append(label, sw,
-    button("Default", reset),
-    button("Clear all", clear),
+  bar.append(modes, label, sw,
+    button("Start over", reset),
     button("Note", () => note.classList.toggle("open")),
     button("Save", save, true),
     msg,
@@ -248,7 +266,8 @@ export async function startEdit() {
   const help = document.createElement("div");
   help.className = "ed-help";
   help.innerHTML = `<button title="Close">×</button><b>Edit mode</b><br>
-    Drag on empty space to add a block of letters.<br>
+    Letters fill each section. Choose <b>Paper</b> and drag to keep a space clear, or <b>Letters</b>
+    and drag to show letters only in the blocks you draw.<br>
     Drag a block to move it, its corner to resize, × to remove.<br>
     Pick Buddy's colour below. Write what else you want in <b>Note</b>.<br>
     Press <b>Save</b> when done.`;
