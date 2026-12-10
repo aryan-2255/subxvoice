@@ -1,0 +1,106 @@
+---
+// An ordinary Tuesday: Buddy at work on a warm morning photograph, the mirror of "Say it once".
+// The words sit on the right; the letters only frame the section.
+---
+
+<section class="day" data-field="edges" aria-labelledby="day-title">
+  <div class="wrap grid">
+    <div class="photo">
+      <div class="card" data-card aria-label="An example of Buddy at work">
+        <div class="head"><span class="dot" aria-hidden="true"></span><b>Buddy</b><small data-time>09:02</small></div>
+        <p class="ask" data-ask></p>
+        <ul data-steps></ul>
+        <div class="foot"><span class="wave" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span>Hold the Buddy key and say it</div>
+      </div>
+    </div>
+    <div class="right">
+      <h2 id="day-title" data-rise>An ordinary Tuesday,<br /><span class="blue">spoken.</span></h2>
+      <p class="lede" data-appear>
+        Each line is something you'd have opened an app, searched, clicked and typed for. Said instead, in a sentence.
+        Talking is also about three times faster than typing: around 150 words a minute against 40.
+      </p>
+    </div>
+  </div>
+</section>
+
+<style>
+  .day { overflow: clip; }
+  .grid { display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr); gap: clamp(40px, 6vw, 96px); align-items: center; min-height: 560px; }
+  .photo {
+    position: relative; align-self: stretch; margin-left: calc(50% - 50vw); margin-block: -40px;
+    border-radius: 0 28px 28px 0; background: url("/img/haze-warm.svg") center / cover, #e7d9c8;
+    display: grid; place-items: center end; padding: 48px clamp(24px, 4vw, 64px);
+  }
+  .card {
+    width: 100%; max-width: 440px; padding: 22px 22px 18px; border-radius: 18px;
+    background: rgb(252 252 251 / 97%); box-shadow: 0 1px 0 rgb(27 27 27 / 6%), 0 30px 60px -28px rgb(40 30 20 / 50%);
+  }
+  .head { display: flex; align-items: center; gap: 8px; font-size: 14px; }
+  .head small { margin-left: auto; font: 500 12px/1 var(--mono); color: var(--ink-faint); }
+  .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--accent); box-shadow: 0 0 0 4px rgb(42 114 212 / 18%); }
+  .ask { margin: 18px 0 16px auto; width: fit-content; max-width: 88%; min-height: 1.4em; padding: 12px 16px; border-radius: 14px 14px 4px 14px; background: var(--accent); color: #fff; font-size: 15px; line-height: 1.45; }
+  ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; min-height: 92px; }
+  ul :global(li) { display: flex; align-items: center; gap: 10px; padding: 10px 12px; border-radius: 10px; background: #fff; box-shadow: inset 0 0 0 1px rgb(27 27 27 / 7%); font-size: 14.5px; opacity: 0; transform: translateY(6px); transition: opacity 0.4s var(--ease), transform 0.4s var(--ease); }
+  ul :global(li.on) { opacity: 1; transform: none; }
+  ul :global(li b) { margin-left: auto; color: #2f9a5a; }
+  .foot { margin-top: 16px; display: flex; align-items: center; gap: 10px; padding: 10px 14px; border-radius: 999px; background: #121316; color: rgb(236 239 243 / 72%); font-size: 13px; }
+  .wave { display: inline-flex; align-items: center; gap: 2px; height: 14px; }
+  .wave i { width: 2px; height: 30%; border-radius: 2px; background: var(--voice); animation: talk 1s ease-in-out infinite paused; }
+  .wave i:nth-child(2) { animation-delay: -0.2s; } .wave i:nth-child(3) { animation-delay: -0.55s; } .wave i:nth-child(4) { animation-delay: -0.35s; } .wave i:nth-child(5) { animation-delay: -0.8s; }
+  .listening .wave i { animation-play-state: running; }
+  @keyframes talk { 50% { height: 100%; } }
+  .lede { margin-top: 24px; }
+  @media (max-width: 900px) {
+    .grid { grid-template-columns: 1fr; }
+    .right { order: -1; }
+    .photo { margin: 0 0 0 calc(50% - 50vw); }
+  }
+</style>
+
+<script>
+  const card = document.querySelector<HTMLElement>("[data-card]");
+  const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const wait = (ms: number) => new Promise((r) => setTimeout(r, ms));
+  // Moments of one Tuesday: what was said, and what Buddy did with it, step by step.
+  const DAY: [string, string, [string, string][]][] = [
+    ["09:02", "Tell Riya Friday at four works, and put it in my calendar", [["gmail", "Reply sent to Riya"], ["googlecalendar", "Friday 4:00 added"]]],
+    ["09:40", "Move standup to eleven and tell the team", [["googlecalendar", "Standup moved to 11:00"], ["slack", "Team told in #standup"]]],
+    ["11:30", "Post the release note in the team channel", [["notion", "Release note found"], ["slack", "Posted in #team"]]],
+    ["16:20", "Anything from the bank this week?", [["gmail", "2 mails from the bank"], ["gmail", "Read out: card statement ready"]]],
+  ];
+  if (card) {
+    const ask = card.querySelector<HTMLElement>("[data-ask]")!;
+    const steps = card.querySelector<HTMLElement>("[data-steps]")!;
+    const time = card.querySelector<HTMLElement>("[data-time]")!;
+    const step = ([icon, text]: [string, string]) => {
+      const li = document.createElement("li");
+      li.innerHTML = `<img src="/img/apps/${icon}.svg" alt="" width="20" height="20" /><span>${text}</span><b aria-hidden="true">✓</b>`;
+      steps.append(li);
+      requestAnimationFrame(() => requestAnimationFrame(() => li.classList.add("on")));
+    };
+    if (still) {
+      time.textContent = DAY[0][0];
+      ask.textContent = `“${DAY[0][1]}”`;
+      DAY[0][2].forEach(step);
+    } else {
+      let seen = false;
+      new IntersectionObserver(([e]) => (seen = e.isIntersecting)).observe(card);
+      (async () => {
+        for (let i = 0; ; i = (i + 1) % DAY.length) {
+          while (!seen || document.hidden) await wait(400);
+          const [at, words, done] = DAY[i];
+          time.textContent = at;
+          steps.replaceChildren();
+          card.classList.add("listening");
+          ask.textContent = "“";
+          for (const w of words.split(" ")) { ask.textContent += (ask.textContent.length > 1 ? " " : "") + w; await wait(110); }
+          ask.textContent += "”";
+          card.classList.remove("listening");
+          await wait(500);
+          for (const d of done) { step(d); await wait(650); }
+          await wait(2600);
+        }
+      })();
+    }
+  }
+</script>

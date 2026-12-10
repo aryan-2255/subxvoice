@@ -1,0 +1,66 @@
+---
+// The clicks you no longer make: each chore's steps are struck through, and one spoken sentence
+// takes their place. On the dark band, in light letters.
+const rows: [string, string[], string][] = [
+  ["Reply to a mail", ["Open your inbox", "Search for the thread", "Read it", "Type a reply", "Send"], "Tell Riya Friday at 4 works."],
+  ["Move a meeting", ["Open your calendar", "Find the meeting", "Drag it to a free slot", "Let the others know"], "Move my 4 o'clock to tomorrow."],
+  ["Update the team", ["Open Slack", "Find the channel", "Write the update", "Post it"], "Post the release note in #team."],
+  ["Fix a paragraph", ["Copy it", "Paste it into a chatbot", "Ask for a rewrite", "Copy it back"], "Make this shorter and friendlier."],
+];
+---
+
+<section class="clicks dark" data-field="full" data-tone="dark" data-clicks aria-labelledby="clicks-title">
+  <div class="wrap">
+    <h2 id="clicks-title" data-rise>The clicks you<br />no longer make.</h2>
+    <div class="rows" data-quiet>
+      {rows.map(([job, steps, said]) => (
+        <div class="row" data-appear>
+          <h3>{job}</h3>
+          <ol>{steps.map((s, i) => <li style={`--i:${i}`}>{s}</li>)}</ol>
+          <p class="now"><span class="mic" aria-hidden="true"></span>{said}</p>
+          <span class="count">{steps.length} steps, now 1 sentence</span>
+        </div>
+      ))}
+    </div>
+  </div>
+</section>
+
+<style>
+  .rows { margin-top: clamp(48px, 6vw, 80px); }
+  .row { display: grid; grid-template-columns: 180px minmax(0, 1.25fr) minmax(0, 1fr) 150px; gap: 24px; align-items: center; padding: 24px 0; border-top: 1px solid var(--night-rule); }
+  .row:last-child { border-bottom: 1px solid var(--night-rule); }
+  h3 { font-size: 19px; font-weight: 600; letter-spacing: -0.01em; }
+  ol { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 6px 18px; font-size: 15px; color: var(--night-soft); }
+  li { position: relative; transition: color 0.4s calc(var(--i) * 130ms); }
+  li::after {
+    content: ""; position: absolute; left: -2px; right: -2px; top: 54%; height: 2px; border-radius: 2px; background: var(--voice);
+    transform: scaleX(0); transform-origin: left; transition: transform 0.35s var(--ease) calc(var(--i) * 130ms);
+  }
+  .now { display: flex; align-items: center; gap: 12px; font-weight: 500; opacity: 0.25; transform: translateX(-8px); transition: opacity 0.5s 0.6s, transform 0.5s 0.6s; }
+  .mic { flex: none; width: 8px; height: 8px; border-radius: 50%; background: var(--voice); box-shadow: 0 0 0 5px rgb(159 208 255 / 18%); }
+  .count { font: 500 12.5px/1.3 var(--mono); color: var(--voice); text-align: right; opacity: 0; transition: opacity 0.4s 0.9s; }
+  .cut li { color: rgb(236 239 243 / 32%); }
+  .cut li::after { transform: scaleX(1); }
+  .cut .now { opacity: 1; transform: none; }
+  .cut .count { opacity: 1; }
+  @media (max-width: 960px) { .row { grid-template-columns: 1fr; gap: 10px; } .count { text-align: left; } }
+</style>
+
+<script>
+  const band = document.querySelector<HTMLElement>("[data-clicks]");
+  if (band) {
+    if (matchMedia("(prefers-reduced-motion: reduce)").matches) band.classList.add("cut");
+    else {
+      let timer = 0;
+      const loop = () => {
+        band.classList.add("cut");
+        timer = window.setTimeout(() => { band.classList.remove("cut"); timer = window.setTimeout(loop, 1500); }, 4400);
+      };
+      new IntersectionObserver(([e]) => {
+        clearTimeout(timer);
+        if (e.isIntersecting) timer = window.setTimeout(loop, 700);
+        else band.classList.remove("cut");
+      }, { threshold: 0.3 }).observe(band);
+    }
+  }
+</script>

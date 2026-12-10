@@ -1,0 +1,120 @@
+---
+// Say it once: the words leave the pill and land, on a soft photograph of a working day, as work
+// that is done. The photograph runs to the edge of the screen; the letters stay on the paper side.
+---
+
+<section class="land" data-field="full" data-land aria-labelledby="land-title">
+  <div class="wrap grid">
+    <div class="left">
+      <h2 id="land-title" data-rise>Say it once.<br /><span class="blue">Watch it land.</span></h2>
+      <p class="lede" data-appear>Every sentence leaves as words and comes back as something finished: a reply sent, a meeting moved, a note posted, a line typed.</p>
+      <div class="said" data-source><span class="dot" aria-hidden="true"></span><span data-said>tell riya friday works</span></div>
+    </div>
+    <div class="photo" aria-hidden="true">
+      <div class="stack" data-stack></div>
+    </div>
+  </div>
+</section>
+
+<style>
+  /* Sections stay unpositioned so the letter field paints over their background; the wrap is the
+     frame everything here is placed in. */
+  .land { overflow: clip; }
+  .grid { display: grid; grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr); min-height: 520px; align-items: center; }
+  .left { max-width: 470px; }
+  .lede { margin-top: 24px; }
+  .said { margin-top: 40px; display: inline-flex; align-items: center; gap: 12px; height: 56px; padding: 0 24px 0 20px; border-radius: 999px; background: #121316; color: var(--night-ink); font-size: 16px; }
+  .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--voice); box-shadow: 0 0 0 5px rgb(159 208 255 / 20%); }
+  .photo {
+    position: absolute; top: -40px; bottom: -40px; left: calc(45% + 24px); right: calc(50% - 50vw);
+    border-radius: 28px 0 0 28px;
+    background: url("/img/haze-cool.svg") center / cover, #c9d3de;
+    display: grid; align-items: center; padding: 0 clamp(24px, 5vw, 72px);
+  }
+  .stack { position: relative; height: 300px; max-width: 440px; width: 100%; }
+  .stack :global(.job) {
+    position: absolute; inset: 0 0 auto; display: flex; gap: 16px; align-items: center; padding: 16px 20px; border-radius: 18px;
+    background: rgb(252 252 251 / 96%); box-shadow: 0 1px 0 rgb(27 27 27 / 6%), 0 18px 40px -18px rgb(20 30 40 / 45%);
+    transition: transform 0.7s var(--ease), opacity 0.7s var(--ease);
+  }
+  .stack :global(.job img) { width: 40px; height: 40px; padding: 8px; border-radius: 12px; background: #fff; box-shadow: inset 0 0 0 1px rgb(27 27 27 / 8%); }
+  .stack :global(.job b) { display: block; font: 600 17px/1.25 var(--display); }
+  .stack :global(.job small) { display: block; margin-top: 3px; color: var(--ink-faint); font-size: 13.5px; }
+  .stack :global(.job .tick) { margin-left: auto; color: #2f9a5a; font-weight: 700; }
+  .land :global(.fly) { position: absolute; z-index: 3; left: 0; top: 0; font: 600 17px/1 var(--mono); color: var(--accent); white-space: nowrap; pointer-events: none; }
+  @media (max-width: 900px) {
+    .grid { grid-template-columns: 1fr; min-height: 0; }
+    .photo { position: relative; inset: auto; margin: 48px calc(50% - 50vw) 0 0; height: 380px; }
+  }
+</style>
+
+<script>
+  const band = document.querySelector<HTMLElement>("[data-land]");
+  const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const wait = (ms: number) => new Promise((r) => setTimeout(r, ms));
+  if (band) {
+    const frame = band.querySelector<HTMLElement>(".wrap")!;
+    const source = band.querySelector<HTMLElement>("[data-source]")!;
+    const said = band.querySelector<HTMLElement>("[data-said]")!;
+    const stack = band.querySelector<HTMLElement>("[data-stack]")!;
+    const JOBS: [string, string, string, string][] = [
+      ["tell riya friday works", "gmail", "Reply to Riya", "Mail, sent after your yes"],
+      ["move standup to eleven", "googlecalendar", "Standup moved to 11:00", "Calendar, team notified"],
+      ["post the release note in team", "slack", "Release note posted", "Slack, #team"],
+      ["lunch with aarnav at one", "notion", "“Lunch with Aarnav at one.”", "Notion, typed where you were"],
+      ["create a ticket for the login bug", "jira", "Ticket created: Login bug", "Jira, assigned to you"],
+    ];
+    let cards: HTMLElement[] = [];
+    const restack = () => {
+      cards.forEach((c, i) => {
+        c.style.transform = `translateY(${i * 92}px) scale(${1 - i * 0.04})`;
+        c.style.opacity = String(i > 2 ? 0 : 1 - i * 0.28);
+      });
+      cards.slice(3).forEach((c) => setTimeout(() => c.remove(), 700));
+      cards = cards.slice(0, 3);
+    };
+    const put = ([, app, title, sub]: [string, string, string, string]) => {
+      const c = document.createElement("div");
+      c.className = "job";
+      c.innerHTML = `<img src="/img/apps/${app}.svg" alt="" /><span><b>${title}</b><small>${sub}</small></span><span class="tick">✓</span>`;
+      c.style.transform = "translateY(-30px) scale(0.96)";
+      c.style.opacity = "0";
+      stack.prepend(c);
+      cards.unshift(c);
+      requestAnimationFrame(() => requestAnimationFrame(restack));
+    };
+    if (still) JOBS.slice(0, 3).reverse().forEach(put);
+    else {
+      let seen = false;
+      new IntersectionObserver(([e]) => (seen = e.isIntersecting), { threshold: 0.25 }).observe(band);
+      (async () => {
+        for (let i = 0; ; i = (i + 1) % JOBS.length) {
+          while (!seen || document.hidden) await wait(400);
+          said.textContent = JOBS[i][0];
+          await wait(700);
+          const base = frame.getBoundingClientRect();
+          const from = source.getBoundingClientRect();
+          const to = stack.getBoundingClientRect();
+          const fx = from.right - base.left - 30, fy = from.top - base.top + 18;
+          const tx = to.left - base.left + 70, ty = to.top - base.top + 24;
+          for (const [n, word] of JOBS[i][0].split(" ").entries()) {
+            const el = document.createElement("span");
+            el.className = "fly";
+            el.textContent = word;
+            frame.append(el);
+            el.animate([
+              { transform: `translate(${fx}px, ${fy}px) scale(0.6)`, opacity: 0 },
+              { transform: `translate(${fx + 30}px, ${fy - 10}px) scale(1)`, opacity: 1, offset: 0.15 },
+              { transform: `translate(${(fx + tx) / 2}px, ${(fy + ty) / 2 - 60 - Math.random() * 60}px) scale(1.05)`, opacity: 1, offset: 0.6 },
+              { transform: `translate(${tx + n * 18}px, ${ty}px) scale(0.75)`, opacity: 0 },
+            ], { duration: 1400, easing: "cubic-bezier(.3,.6,.3,1)" }).onfinish = () => el.remove();
+            await wait(170);
+          }
+          await wait(1100);
+          put(JOBS[i]);
+          await wait(1800);
+        }
+      })();
+    }
+  }
+</script>

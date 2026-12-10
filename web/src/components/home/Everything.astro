@@ -1,0 +1,32 @@
+---
+// Everything inside, in four lists: the whole product on one screen, no boxes.
+const groups: [string, string, string[]][] = [
+  ["Writing", "blue", ["Types in any app with a cursor", "60 languages, switch mid-sentence", "Ums and false starts taken out", "Learns your names and words", "A style for each app", "Snippets: say a few words, get the whole text", "Say \"send\" and it presses Enter", "Hands-free: tap twice and keep talking", "A language for each app", "Everything you said, in your history"]],
+  ["Buddy", "blue", ["Reads your mail and writes back", "Books and moves meetings", "Works in 900+ apps you connect", "Explains your screen and draws on it", "Rewrites the text you select", "Several steps from one sentence", "Looks things up on the web", "Remembers what you tell it", "Answers out loud, in the voice you pick", "Asks before anything goes out"]],
+  ["Your day", "", ["Routines that run on schedule", "Every calendar in one view", "Meeting notes, no bot in the call", "Notes sent to everyone in the meeting", "A teleprompter that follows your voice", "Bigger jobs in the background"]],
+  ["Teams and you", "", ["One dictionary for the whole team", "Shared snippets", "One bill, people added any time", "Recordings stay on your computer", "Delete your history or account any time"]],
+];
+---
+
+<section class="all" id="everything" data-field="full" aria-labelledby="all-title">
+  <div class="wrap">
+    <h2 id="all-title" data-rise>Everything inside.</h2>
+    <div class="grid" data-quiet>
+      {groups.map(([name, tone, items]) => (
+        <div data-appear>
+          <h3 class:list={[tone]}>{name}</h3>
+          <ul>{items.map((t) => <li>{t}</li>)}</ul>
+        </div>
+      ))}
+    </div>
+  </div>
+</section>
+
+<style>
+  .grid { margin-top: clamp(48px, 6vw, 80px); display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: clamp(28px, 4vw, 56px); }
+  h3 { font-size: 22px; padding-bottom: 14px; border-bottom: 2px solid var(--ink); }
+  h3.blue { color: var(--accent); border-color: var(--accent); }
+  ul { list-style: none; margin: 18px 0 0; padding: 0; display: grid; gap: 11px; font-size: 15.5px; line-height: 1.4; color: var(--ink-soft); }
+  @media (max-width: 1000px) { .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  @media (max-width: 560px) { .grid { grid-template-columns: 1fr; } }
+</style>

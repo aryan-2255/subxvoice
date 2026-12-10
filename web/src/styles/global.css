@@ -1,0 +1,109 @@
+/* SUBXVoice. Paper white and a faded black, one light blue for the voice. The letters of every
+   script are the texture; words cut clean paper out of them (scripts/field.ts). */
+
+@font-face { font-family: "Funnel Display"; src: url("/fonts/funnel-display.woff2") format("woff2"); font-weight: 300 800; font-display: swap; }
+@font-face { font-family: "Geist"; src: url("/fonts/geist.woff2") format("woff2"); font-weight: 100 900; font-display: swap; }
+@font-face { font-family: "JetBrains Mono"; src: url("/fonts/jetbrains-mono.woff2") format("woff2"); font-weight: 100 800; font-display: swap; }
+
+:root {
+  --page: #ffffff;
+  --paper: #f5f6f8;
+  --ink: #18191b;
+  --ink-soft: #55585e;
+  --ink-faint: #85888e;
+  --rule: rgb(24 25 27 / 10%);
+  --accent: #2a72d4; /* blue that reads on white */
+  --voice: #9fd0ff; /* blue that reads on the dark bands */
+  --night: #161719;
+  --night-ink: #eceff3;
+  --night-soft: rgb(236 239 243 / 62%);
+  --night-rule: rgb(236 239 243 / 12%);
+
+  --display: "Funnel Display", "Geist", system-ui, sans-serif;
+  --body: "Geist", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --mono: "JetBrains Mono", ui-monospace, monospace;
+
+  --max: 1180px;
+  --gutter: clamp(20px, 5vw, 56px);
+  --bar: 68px;
+  --ease: cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+html.lenis, html.lenis body { height: auto; }
+.lenis:not(.lenis-autoToggle).lenis-stopped { overflow: clip; }
+body {
+  margin: 0;
+  background: var(--page);
+  color: var(--ink);
+  font: 400 17px/1.6 var(--body);
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+img, svg { display: block; max-width: 100%; }
+a { color: inherit; }
+p { margin: 0; }
+h1, h2, h3 { margin: 0; font-family: var(--display); font-weight: 700; letter-spacing: -0.035em; line-height: 0.98; }
+h2 { font-size: clamp(40px, 5.6vw, 76px); }
+h3 { font-size: clamp(22px, 2vw, 28px); letter-spacing: -0.02em; line-height: 1.1; }
+::selection { background: var(--voice); color: var(--ink); }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; border-radius: 6px; }
+
+/* The field sits above section backgrounds and below everything written on them. */
+.field { position: fixed; inset: 0 auto auto 0; z-index: 0; pointer-events: none; }
+main > section, footer { position: static; }
+.wrap { position: relative; z-index: 1; width: min(var(--max), 100% - 2 * var(--gutter)); margin-inline: auto; }
+.bar, .hero { position: relative; z-index: 2; }
+
+section { padding-block: clamp(96px, 13vw, 176px); }
+.dark { background: var(--night); color: var(--night-ink); }
+.dark .soft, .dark p.soft { color: var(--night-soft); }
+.soft { color: var(--ink-soft); }
+.lede { font-size: clamp(18px, 1.5vw, 21px); line-height: 1.55; color: var(--ink-soft); max-width: 34em; }
+.dark .lede { color: var(--night-soft); }
+.blue { color: var(--accent); }
+.dark .blue { color: var(--voice); }
+
+/* Lines of a heading rise from behind their own edge (motion.ts). */
+.line { padding-bottom: 0.06em; margin-bottom: -0.06em; }
+html.js:not(.still) [data-appear] { opacity: 0; transform: translateY(14px); }
+
+/* ---------- Buttons ---------- */
+.btn {
+  display: inline-flex; align-items: center; gap: 10px;
+  height: 50px; padding: 0 24px; border-radius: 999px;
+  font: 600 16px/1 var(--body); text-decoration: none; white-space: nowrap;
+  background: var(--ink); color: #fff; border: 1px solid var(--ink);
+  transition: transform 0.25s var(--ease), background 0.25s var(--ease);
+}
+.btn:hover { transform: translateY(-1px); background: #000; }
+.btn.ghost { background: var(--page); color: var(--ink); border-color: var(--rule); }
+.btn.ghost:hover { border-color: var(--ink); }
+.btn.small { height: 38px; padding: 0 16px; font-size: 14px; }
+.dark .btn { background: var(--night-ink); color: var(--night); border-color: var(--night-ink); }
+
+/* ---------- Top bar ---------- */
+.bar { position: sticky; top: 0; height: var(--bar); background: rgb(255 255 255 / 88%); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); border-bottom: 1px solid var(--rule); }
+.bar .wrap { height: 100%; display: flex; align-items: center; justify-content: space-between; }
+.brand { display: flex; align-items: center; gap: 10px; text-decoration: none; font: 700 19px/1 var(--display); letter-spacing: -0.02em; }
+.brand b { font-weight: 400; }
+.bar nav { display: flex; align-items: center; gap: clamp(14px, 2.4vw, 30px); }
+.bar nav a:not(.btn) { font-size: 15px; color: var(--ink-soft); text-decoration: none; transition: color 0.2s; }
+.bar nav a:not(.btn):hover { color: var(--ink); }
+@media (max-width: 760px) { .bar nav a:not(.btn) { display: none; } }
+
+/* ---------- Footer: the name, large, then the links ---------- */
+footer { background: var(--night); color: var(--night-ink); padding: clamp(64px, 8vw, 110px) 0 36px; }
+.wordmark { font: 700 calc(min(var(--max), 100vw - 2 * var(--gutter)) / 4.78) / 0.8 var(--display); letter-spacing: -0.055em; margin: 0 0 clamp(40px, 6vw, 80px) -0.04em; white-space: nowrap; }
+.wordmark b { font-weight: 400; }
+.foot { display: grid; grid-template-columns: 1.4fr 1fr 1fr; gap: 32px; }
+.foot p { color: var(--night-soft); max-width: 26em; }
+.foot h4 { margin: 0 0 12px; font: 600 14px/1 var(--body); color: var(--night-ink); }
+.foot ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.foot a { color: var(--night-soft); text-decoration: none; font-size: 15px; }
+.foot a:hover { color: var(--night-ink); }
+.legal { margin-top: 56px; padding-top: 24px; border-top: 1px solid var(--night-rule); font-size: 13px; color: var(--night-soft); }
+@media (max-width: 760px) { .foot { grid-template-columns: 1fr 1fr; } .foot > :first-child { grid-column: 1 / -1; } }
+
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; } }

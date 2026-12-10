@@ -1,0 +1,89 @@
+---
+// Two keys, two jobs. Set as type in two columns, each with one small proof that plays when seen.
+const writes = [
+  ["Any app", "Mail, chat, docs, code, the browser. If there's a cursor, it works."],
+  ["60 languages", "Switch in the middle of a sentence; nothing is translated."],
+  ["What you meant", "Ums, repeats and false starts gone; punctuation and lists in."],
+  ["Your words", "Names and terms learned from your fixes, spelled your way."],
+  ["Your tone", "One style for work, one for mail, one for friends."],
+];
+const does = [
+  ["Your inbox", "Reads it, sums it up, writes back the way you write."],
+  ["Your calendar", "Finds a free hour, books it, moves it, tells the others."],
+  ["Your apps", "Slack, Jira, Notion, Linear and 900+ more, connected once."],
+  ["Your screen", "Explains what you're looking at and draws on it as it talks."],
+  ["A few steps at once", "Find the mail, reply, add the date. One sentence."],
+];
+---
+
+<section class="two" id="how" data-field="edges" aria-labelledby="two-title">
+  <div class="wrap">
+    <h2 id="two-title" data-rise>One voice.<br />Two things it can do.</h2>
+    <div class="cols" data-quiet>
+      <div class="col">
+        <p class="key" data-appear><kbd>key one</kbd> Hold it and speak</p>
+        <h3 data-rise>It writes.</h3>
+        <div class="proof" data-proof aria-hidden="true">
+          <p class="said"><s>um so</s> let's meet at, <s>uh,</s> <s>four, no,</s> five</p>
+          <p class="out">Let's meet at five.</p>
+        </div>
+        <dl>{writes.map(([t, d]) => <div data-appear><dt>{t}</dt><dd>{d}</dd></div>)}</dl>
+      </div>
+      <div class="col" id="buddy">
+        <p class="key" data-appear><kbd class="b">key two</kbd> Hold it and ask Buddy</p>
+        <h3 class="blue" data-rise>It does.</h3>
+        <div class="proof do" data-proof aria-hidden="true">
+          <p class="said">move standup to eleven and tell the team</p>
+          <ul>
+            <li><img src="/img/apps/googlecalendar.svg" alt="" width="18" height="18" />Standup moved to 11:00</li>
+            <li><img src="/img/apps/slack.svg" alt="" width="18" height="18" />Team told in #standup</li>
+          </ul>
+        </div>
+        <dl>{does.map(([t, d]) => <div data-appear><dt>{t}</dt><dd>{d}</dd></div>)}</dl>
+        <p class="small" data-appear>Anything that reaches other people waits for your yes, open to change.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<style>
+  .cols { margin-top: clamp(56px, 7vw, 96px); display: grid; grid-template-columns: 1fr 1fr; gap: clamp(40px, 7vw, 120px); }
+  .key { display: flex; align-items: center; gap: 12px; font-size: 15px; color: var(--ink-soft); }
+  kbd { font: 500 12px/1 var(--mono); padding: 7px 10px; border-radius: 7px; background: var(--ink); color: #fff; }
+  kbd.b { background: var(--accent); }
+  h3 { margin-top: 18px; font-size: clamp(40px, 4.4vw, 60px); letter-spacing: -0.04em; line-height: 1; }
+  .proof { margin-top: 28px; min-height: 92px; font-size: 18px; }
+  .said { color: var(--ink-faint); }
+  .said s { text-decoration-thickness: 2px; text-decoration-color: transparent; transition: text-decoration-color 0.5s var(--ease), color 0.5s var(--ease); }
+  .out, .proof li { opacity: 0; transform: translateY(8px); transition: opacity 0.6s var(--ease), transform 0.6s var(--ease); }
+  .out { margin-top: 8px; font-weight: 600; color: var(--ink); }
+  .proof ul { list-style: none; margin: 10px 0 0; padding: 0; display: grid; gap: 8px; }
+  .proof li { display: flex; align-items: center; gap: 10px; font-weight: 600; }
+  .proof li:nth-child(2) { transition-delay: 0.35s; }
+  .proof.on s { text-decoration-color: var(--accent); color: rgb(133 136 142 / 60%); }
+  .proof.on .out, .proof.on li { opacity: 1; transform: none; }
+  dl { margin: 28px 0 0; display: grid; }
+  dl div { padding: 16px 0; border-top: 1px solid var(--rule); display: grid; grid-template-columns: 9.5em 1fr; gap: 16px; }
+  dt { font-weight: 600; }
+  dd { margin: 0; color: var(--ink-soft); }
+  .small { margin-top: 20px; font-size: 14px; color: var(--ink-faint); }
+  @media (max-width: 900px) { .cols { grid-template-columns: 1fr; } dl div { grid-template-columns: 1fr; gap: 2px; } }
+</style>
+
+<script>
+  // Each proof plays while it is on screen: the fillers struck out, the clean line or the steps after.
+  const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  for (const proof of document.querySelectorAll<HTMLElement>("[data-proof]")) {
+    if (still) { proof.classList.add("on"); continue; }
+    let timer = 0;
+    const loop = () => {
+      proof.classList.add("on");
+      timer = window.setTimeout(() => { proof.classList.remove("on"); timer = window.setTimeout(loop, 1100); }, 4600);
+    };
+    new IntersectionObserver(([e]) => {
+      clearTimeout(timer);
+      if (e.isIntersecting) timer = window.setTimeout(loop, 500);
+      else proof.classList.remove("on");
+    }).observe(proof);
+  }
+</script>

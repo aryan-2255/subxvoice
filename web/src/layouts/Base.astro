@@ -1,0 +1,95 @@
+---
+// Every page: one head (search, sharing, icons), the bar, the footer, and the motion layer.
+import "../styles/global.css";
+import { APP, NAV, ORGANIZATION, SITE } from "../data/site";
+
+interface Props {
+  title: string;
+  description: string;
+  path: string;
+  schema?: object[];
+}
+const { title, description, path, schema = [] } = Astro.props;
+const url = `${SITE}${path}`;
+const graph = { "@context": "https://schema.org", "@graph": [ORGANIZATION, APP, ...schema] };
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <link rel="canonical" href={url} />
+    <meta name="theme-color" content="#ffffff" />
+    <script is:inline>
+      document.documentElement.classList.add("js");
+      if (matchMedia("(prefers-reduced-motion: reduce)").matches) document.documentElement.classList.add("still");
+    </script>
+    <link rel="icon" href="/favicon.ico?v=2" sizes="48x48" />
+    <link rel="icon" href="/favicon.svg?v=2" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="/img/favicon-180.png?v=2" />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="SUBXVoice" />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={url} />
+    <meta property="og:image" content={`${SITE}/img/share.png?v=2`} />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content={title} />
+    <meta name="twitter:description" content={description} />
+    <meta name="twitter:image" content={`${SITE}/img/share.png?v=2`} />
+    <link rel="preload" href="/fonts/funnel-display.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href="/fonts/geist.woff2" as="font" type="font/woff2" crossorigin />
+    <script type="application/ld+json" set:html={JSON.stringify(graph)} />
+  </head>
+  <body>
+    <header class="bar">
+      <div class="wrap">
+        <a class="brand" href="/" aria-label="SUBXVoice home">
+          <img src="/img/subx-icon.svg" alt="" width="28" height="28" />
+          <span>SUB<b>XVoice</b></span>
+        </a>
+        <nav aria-label="Main">
+          {NAV.map(([href, label]) => <a href={href}>{label}</a>)}
+          <a class="btn small" href="/download/">Download</a>
+        </nav>
+      </div>
+    </header>
+    <main id="main">
+      <slot />
+    </main>
+    <footer>
+      <div class="wrap"><p class="wordmark" aria-hidden="true">SUB<b>XVoice</b></p></div>
+      <div class="wrap foot">
+        <p>Voice typing and an assistant for your day. You speak, it gets done.</p>
+        <div>
+          <h4>Product</h4>
+          <ul>
+            <li><a href="/download/">Download</a></li>
+            <li><a href="/pricing/">Pricing</a></li>
+            <li><a href="/languages/">All 60 languages</a></li>
+            <li><a href="/hinglish/">Hindi and English together</a></li>
+          </ul>
+        </div>
+        <div>
+          <h4>Company</h4>
+          <ul>
+            <li><a href="/feedback/">Share feedback</a></li>
+            <li><a href="/privacy/">Privacy policy</a></li>
+            <li><a href="/terms/">Terms of service</a></li>
+            <li><a href="mailto:support@subxvoice.app">support@subxvoice.app</a></li>
+          </ul>
+        </div>
+      </div>
+      <div class="wrap legal">© {new Date().getFullYear()} SUBXVoice</div>
+    </footer>
+    <script>
+      import { startMotion } from "../scripts/motion";
+      startMotion();
+    </script>
+  </body>
+</html>

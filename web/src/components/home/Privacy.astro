@@ -1,0 +1,31 @@
+---
+// Privacy, said plainly, on a quiet page: the letters only at the edges.
+const points: [string, string][] = [
+  ["Kept with you", "Recordings, history and meeting notes stay on your computer, as long as you choose."],
+  ["Not kept by us", "Your voice is written down as you talk and not stored. Our logs hold timings, never words."],
+  ["Asked first", "Buddy shows you anything that goes out in your name before it goes."],
+  ["Yours to delete", "Clear your history or your whole account any time. No ads, and your data is never sold."],
+];
+---
+
+<section class="privacy" id="privacy" data-field="edges" aria-labelledby="privacy-title">
+  <div class="wrap grid">
+    <h2 id="privacy-title" data-rise>Your recordings stay on your computer.</h2>
+    <dl data-quiet>
+      {points.map(([t, d]) => <div data-appear><dt>{t}</dt><dd>{d}</dd></div>)}
+      <p data-appear><a href="/privacy/">Read the privacy policy</a></p>
+    </dl>
+  </div>
+</section>
+
+<style>
+  .grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: clamp(40px, 7vw, 120px); align-items: start; }
+  h2 { max-width: 9em; }
+  dl { margin: 0; }
+  dl div { padding: 20px 0; border-top: 1px solid var(--rule); }
+  dt { font-weight: 600; font-size: 18px; }
+  dd { margin: 6px 0 0; color: var(--ink-soft); }
+  dl p { padding-top: 20px; border-top: 1px solid var(--rule); }
+  a { color: var(--accent); }
+  @media (max-width: 900px) { .grid { grid-template-columns: 1fr; } }
+</style>

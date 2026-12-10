@@ -1,0 +1,85 @@
+---
+// The rest of the day, round a clock: the hand stops at each hour and what SUBXVoice does there
+// shows in the middle. The face sits on the letters like a watch on a page of print.
+const hours: [string, string, string][] = [
+  ["08:00", "Routines", "Every morning at 9, your meetings read out to you. Buddy runs it on its own, on schedule."],
+  ["10:00", "Your day", "Every calendar in one view, meetings found in your mail, and a nudge before each one."],
+  ["12:00", "Meeting notes", "Any call becomes notes with no bot joining: who said what, what was decided, what's next."],
+  ["14:00", "Snippets", "Say a short trigger and the whole text you type every day goes in."],
+  ["16:00", "Background work", "Hand Buddy a bigger job and keep going. The result comes back as a page."],
+  ["18:00", "Teleprompter", "Your script under the camera, scrolling with your voice, so you look at people while you read."],
+];
+// Six marks round the face, starting at the top.
+const at = (i: number) => {
+  const a = (i / hours.length) * Math.PI * 2;
+  return `left:${(50 + 47 * Math.sin(a)).toFixed(2)}%;top:${(50 - 47 * Math.cos(a)).toFixed(2)}%`;
+};
+---
+
+<section class="rest" data-field="full" aria-labelledby="more-title">
+  <div class="wrap grid">
+    <div>
+      <h2 id="more-title" data-rise>And the rest<br />of your day.</h2>
+      <p class="lede" data-appear>From the first meeting to the last call, there's a part of SUBXVoice for each hour. Tap the dial, or let it run.</p>
+    </div>
+    <div class="dial" data-dial>
+      <div class="face"></div>
+      <div class="hand" data-hand></div>
+      {hours.map(([t, name], i) => <button class="mark" style={at(i)} data-i={i}><span>{t}</span><b>{name}</b></button>)}
+      <div class="center">{hours.map(([, name, text], i) => <p data-i={i}><b>{name}</b>{text}</p>)}</div>
+    </div>
+  </div>
+</section>
+
+<style>
+  .grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 520px); gap: clamp(40px, 6vw, 96px); align-items: center; }
+  .lede { margin-top: 24px; max-width: 26em; }
+  .dial { position: relative; aspect-ratio: 1; width: 100%; }
+  .face {
+    position: absolute; inset: 9%; border-radius: 50%;
+    background: radial-gradient(circle, #fcfcfc 0 62%, transparent 62.5%), repeating-conic-gradient(from -0.5deg, rgb(18 19 22 / 35%) 0 1deg, transparent 1deg 15deg), #fff;
+    box-shadow: inset 0 0 0 1px rgb(18 19 22 / 14%), 0 40px 80px -50px rgb(41 44 49 / 60%);
+  }
+  /* The hand grows out from the middle and stops short of the words there. */
+  .hand {
+    position: absolute; left: 50%; top: 50%; width: 3px; height: 36%; margin-left: -1.5px; transform-origin: 50% 0; border-radius: 3px;
+    background: linear-gradient(transparent 0 50%, rgb(42 114 212 / 30%) 60%, var(--accent));
+    transform: rotate(calc(var(--turn, 0deg) + 180deg)); transition: transform 1.1s cubic-bezier(0.5, 0, 0.2, 1);
+  }
+  .hand::before { content: ""; position: absolute; left: 50%; bottom: -7px; width: 14px; height: 14px; margin-left: -7px; border-radius: 50%; background: var(--accent); box-shadow: 0 0 0 5px rgb(42 114 212 / 15%); }
+  .mark {
+    position: absolute; border: 0; padding: 6px 10px; border-radius: 10px; cursor: pointer; text-align: center; color: var(--ink-faint);
+    background: var(--page); transform: translate(-50%, -50%); transition: color 0.4s; font: inherit;
+  }
+  .mark span { display: block; font: 500 11px/1 var(--mono); }
+  .mark b { display: block; margin-top: 4px; font: 600 15px/1.1 var(--display); white-space: nowrap; }
+  .mark.on { color: var(--accent); }
+  .center { position: absolute; inset: 30%; display: grid; place-items: center; text-align: center; }
+  .center p { grid-area: 1 / 1; font-size: 15px; line-height: 1.45; color: var(--ink-soft); opacity: 0; transform: translateY(8px); transition: opacity 0.5s, transform 0.5s; }
+  .center p b { display: block; margin-bottom: 6px; font: 700 22px/1.1 var(--display); color: var(--ink); }
+  .center p.on { opacity: 1; transform: none; }
+  @media (max-width: 960px) { .grid { grid-template-columns: 1fr; } .mark b { font-size: 12px; } }
+</style>
+
+<script>
+  const dial = document.querySelector<HTMLElement>("[data-dial]");
+  if (dial) {
+    const marks = [...dial.querySelectorAll<HTMLElement>(".mark")];
+    const facts = [...dial.querySelectorAll<HTMLElement>(".center p")];
+    const hand = dial.querySelector<HTMLElement>("[data-hand]")!;
+    let at = 0, turns = 0, paused = false, seen = false;
+    const show = (i: number) => {
+      if (i < at) turns++;
+      at = i;
+      hand.style.setProperty("--turn", `${turns * 360 + (i / marks.length) * 360}deg`);
+      marks.forEach((m, k) => m.classList.toggle("on", k === i));
+      facts.forEach((f, k) => f.classList.toggle("on", k === i));
+    };
+    marks.forEach((m, i) => m.addEventListener("click", () => { paused = true; show(i); setTimeout(() => (paused = false), 8000); }));
+    show(0);
+    if (!matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      new IntersectionObserver(([e]) => (seen = e.isIntersecting)).observe(dial);
+      setInterval(() => { if (seen && !paused && !document.hidden) show((at + 1) % marks.length); }, 3200);
+    }
+  }
+</script>

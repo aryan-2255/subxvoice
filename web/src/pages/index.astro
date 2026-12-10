@@ -1,0 +1,38 @@
+---
+import Base from "../layouts/Base.astro";
+import Hero from "../components/home/Hero.astro";
+import TwoKeys from "../components/home/TwoKeys.astro";
+import Pill from "../components/home/Pill.astro";
+import Clicks from "../components/home/Clicks.astro";
+import Land from "../components/home/Land.astro";
+import Day from "../components/home/Day.astro";
+import Dial from "../components/home/Dial.astro";
+import Languages from "../components/home/Languages.astro";
+import Everything from "../components/home/Everything.astro";
+import Privacy from "../components/home/Privacy.astro";
+import Faq from "../components/home/Faq.astro";
+import { HOME_FAQ } from "../data/faq";
+import { SITE, faqSchema } from "../data/site";
+---
+
+<Base
+  path="/"
+  title="SUBXVoice: Voice Typing and an Assistant That Gets Work Done"
+  description="Hold a key and speak: clean text in any app, in 60 languages. Hold the other and Buddy handles your mail, calendar, Slack, Jira, Notion and 900+ more apps. Free to start."
+  schema={[
+    { "@type": "WebSite", "@id": `${SITE}/#website`, name: "SUBXVoice", url: `${SITE}/`, publisher: { "@id": `${SITE}/#organization` } },
+    faqSchema(HOME_FAQ),
+  ]}
+>
+  <Hero />
+  <TwoKeys />
+  <Pill />
+  <Clicks />
+  <Land />
+  <Day />
+  <Dial />
+  <Languages />
+  <Everything />
+  <Privacy />
+  <Faq />
+</Base>
