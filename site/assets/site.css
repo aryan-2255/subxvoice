@@ -2176,3 +2176,11 @@ footer .foot-brand p { margin-top: 0; }
 .d2-request[hidden] { display: none; }
 /* The letters keep full strength everywhere; old section rules dimmed every canvas inside them. */
 .gbg canvas { opacity: 1 !important; filter: none !important; }
+/* The old dark Download hero hid its overflow, which made it a scroll box of its own: the letters'
+   sticky canvas then sat 160 px down and never followed the page, so the top and the lower part
+   of the section stayed blank. clip keeps the edges trimmed without that. */
+.d2-hero { overflow: clip !important; }
+.gbg canvas { inset: auto !important; top: 0 !important; }
+/* Same for every section that hid its overflow: clip trims the same way but lets the letters'
+   canvas stay pinned while the section scrolls past, so tall sections are lettered all the way down. */
+.page-hero, .p-band, .w-band, .a-day, .l-band { overflow: clip !important; }
