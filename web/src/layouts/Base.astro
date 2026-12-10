@@ -8,10 +8,9 @@ interface Props {
   description: string;
   path: string;
   schema?: object[];
-  letters?: "sheet" | "field";
   noindex?: boolean;
 }
-const { title, description, path, schema = [], letters = "field", noindex = false } = Astro.props;
+const { title, description, path, schema = [], noindex = false } = Astro.props;
 const url = `${SITE}${path}`;
 const graph = { "@context": "https://schema.org", "@graph": [ORGANIZATION, APP, ...schema] };
 ---
@@ -49,7 +48,7 @@ const graph = { "@context": "https://schema.org", "@graph": [ORGANIZATION, APP, 
     <link rel="preload" href="/fonts/geist.woff2" as="font" type="font/woff2" crossorigin />
     <script type="application/ld+json" set:html={JSON.stringify(graph)} />
   </head>
-  <body data-letters={letters}>
+  <body>
     <header class="bar">
       <div class="wrap">
         <a class="brand" href="/" aria-label="SUBXVoice home">

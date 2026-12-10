@@ -9,10 +9,10 @@ const rows: [string, string[], string][] = [
 ];
 ---
 
-<section class="clicks dark" data-field="full" data-tone="dark" data-clicks aria-labelledby="clicks-title">
+<section class="clicks dark" data-sheet="full" data-tone="dark" data-clicks aria-labelledby="clicks-title">
   <div class="wrap">
-    <h2 id="clicks-title" data-rise>The clicks you<br />no longer make.</h2>
-    <div class="rows" data-quiet>
+    <h2 id="clicks-title" class="paper" data-rise>The clicks you<br />no longer make.</h2>
+    <div class="rows paper wide">
       {rows.map(([job, steps, said]) => (
         <div class="row" data-appear>
           <h3>{job}</h3>

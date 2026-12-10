@@ -3,10 +3,10 @@
 import { HOME_FAQ } from "../../data/faq";
 ---
 
-<section class="faq" id="faq" data-field="full" aria-labelledby="faq-title">
+<section class="faq" id="faq" data-sheet="full" aria-labelledby="faq-title">
   <div class="wrap grid">
-    <h2 id="faq-title" data-rise data-float>Good to know.</h2>
-    <div class="list" data-quiet>
+    <h2 id="faq-title" class="paper" data-rise>Good to know.</h2>
+    <div class="list paper wide">
       {HOME_FAQ.map(([q, a]) => (
         <details data-appear>
           <summary>{q}<span class="plus" aria-hidden="true"></span></summary>

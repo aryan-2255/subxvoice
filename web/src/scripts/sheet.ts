@@ -3,7 +3,8 @@
 // .on-paper), cards and pills their own backgrounds, so the browser itself hides the letters
 // under them; nothing is measured, so a heading that slides, sticks or types itself out is always
 // on clean ground. This file only prints the sheet: which sections get letters (data-sheet: full,
-// sides, none), the fill as a section first comes into view, and the cursor's trail.
+// sides, none; data-print forces letters into one element's box), the fill as a section first
+// comes into view, and the cursor's trail.
 
 const GLYPHS = [
   ..."afkpdinsglqvwzrtmeyhbAKRSTMवखजरहचठगझतमनकशلعليتطقضحأمنسب国他你的她有说话字写日本語あいうえおかきくけこ한국어말글Ελληνικάжизньсловоதமிழ்বাংলাગુજરાતીעבריתไทย",
@@ -76,6 +77,15 @@ export function startSheet() {
       }
       const prior = old.find((b) => b.el === el);
       bands.push({ el, top, bottom, tone: el.dataset.tone === "dark" ? 2 : 1, cols: spans, seen: still ? 0 : prior ? prior.seen : -1 });
+    }
+    // Forced by hand: an element with data-print gets letters in its own box, whatever its section says.
+    for (const el of document.querySelectorAll<HTMLElement>("[data-print]")) {
+      const box = el.getBoundingClientRect();
+      const top = Math.round((box.top + scrollY) / CH), bottom = Math.round((box.bottom + scrollY) / CH);
+      const span: [number, number] = [Math.max(0, Math.round(box.left / CW)), Math.min(cols, Math.round(box.right / CW))];
+      const prior = old.find((b) => b.el === el);
+      const tone = el.closest<HTMLElement>("[data-tone]")?.dataset.tone === "dark" ? 2 : 1;
+      bands.push({ el, top, bottom, tone, cols: [span], seen: still ? 0 : prior ? prior.seen : -1 });
     }
     drawnAt = "";
   };

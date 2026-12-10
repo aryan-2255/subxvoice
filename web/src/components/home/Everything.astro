@@ -8,10 +8,10 @@ const groups: [string, string, string[]][] = [
 ];
 ---
 
-<section class="all" id="everything" data-field="full" aria-labelledby="all-title">
+<section class="all" id="everything" data-sheet="full" aria-labelledby="all-title">
   <div class="wrap">
-    <h2 id="all-title" data-rise>Everything inside.</h2>
-    <div class="grid" data-quiet>
+    <h2 id="all-title" class="paper" data-rise>Everything inside.</h2>
+    <div class="grid paper wide">
       {groups.map(([name, tone, items]) => (
         <div data-appear>
           <h3 class:list={[tone]}>{name}</h3>

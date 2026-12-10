@@ -4,10 +4,10 @@
 const glyphs = [..."afkpभवखजشعلي国他dinsरहचठطقهت你的glqvशगझतغماح她有"];
 ---
 
-<section class="pill-band" data-field="full" aria-labelledby="apps-title">
+<section class="pill-band" data-sheet="full" aria-labelledby="apps-title">
   <div class="wrap">
-    <h2 id="apps-title" data-rise>Wherever you work.</h2>
-    <p class="lede" data-appear>
+    <h2 id="apps-title" class="paper" data-rise>Wherever you work.</h2>
+    <p class="lede paper" data-appear>
       Your words go into every app with a cursor. Buddy works in more than 900 apps you connect.
     </p>
     <div class="stage" data-pillstage aria-hidden="true">
@@ -17,20 +17,22 @@ const glyphs = [..."afkpभवखजشعلي国他dinsरहचठطقهت你的
         <div class="sweep" data-sweep><i>अ</i><i>A</i><i>文</i><i>ع</i><i>ক</i></div>
         <div class="ok" data-ok></div>
       </div>
-      <div class="dest" data-dest data-float>
-        <p class="app"><img data-icon src="/img/apps/gmail.svg" alt="" width="28" height="28" /><span data-appname>Gmail</span><small data-kind>typed</small></p>
-        <p class="text" data-text></p>
+      <div class="dest" data-dest>
+        <p class="app paper"><img data-icon src="/img/apps/gmail.svg" alt="" width="28" height="28" /><span data-appname>Gmail</span><small data-kind>typed</small></p>
+        <p class="text"><span class="ink" data-text></span></p>
       </div>
     </div>
   </div>
   <div class="strip" aria-hidden="true">
     <div>{[...Array(120).keys()].map((n) => <i style={`--n:${n % 60}`}></i>)}</div>
   </div>
-  <p class="count wrap" data-appear><b>Every app with a cursor</b> for your words. <b>900+ apps</b> for Buddy, and more each week.</p>
+  <div class="wrap"><p class="count paper" data-appear><b>Every app with a cursor</b> for your words. <b>900+ apps</b> for Buddy, and more each week.</p></div>
 </section>
 
 <style>
   .pill-band { text-align: center; }
+  /* Paper shrinks to its words, so centred words need a centred sheet. */
+  .pill-band .paper { margin-inline: auto; }
   .lede { margin: 22px auto 0; }
   .stage { margin: clamp(48px, 6vw, 72px) auto 0; display: grid; justify-items: center; gap: 30px; min-height: 230px; }
   .pill { display: flex; align-items: center; gap: 16px; height: 62px; padding: 0 28px 0 22px; border-radius: 999px; background: #121316; color: var(--night-ink); box-shadow: 0 24px 50px -22px rgb(10 12 16 / 55%); }

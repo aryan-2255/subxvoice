@@ -8,10 +8,10 @@ const points: [string, string][] = [
 ];
 ---
 
-<section class="privacy" id="privacy" data-field="full" aria-labelledby="privacy-title">
+<section class="privacy" id="privacy" data-sheet="full" aria-labelledby="privacy-title">
   <div class="wrap grid">
-    <h2 id="privacy-title" data-rise>Your recordings stay on your computer.</h2>
-    <dl data-quiet>
+    <h2 id="privacy-title" class="paper" data-rise>Your recordings stay on your computer.</h2>
+    <dl class="paper wide">
       {points.map(([t, d]) => <div data-appear><dt>{t}</dt><dd>{d}</dd></div>)}
       <p data-appear><a href="/privacy/">Read the privacy policy</a></p>
     </dl>

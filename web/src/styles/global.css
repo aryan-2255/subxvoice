@@ -113,14 +113,16 @@ footer { background: var(--night); color: var(--night-ink); padding: clamp(64px,
    under them. Margins are whole letter cells, so paper edges fall between letters. */
 :root { --cw: 10px; --ch: 13px; }
 /* A sheet: one clean piece behind a group of things that belong together (a heading and its line).
-   The negative margin lets the paper reach past the words without moving them. */
-.paper {
-  width: fit-content; max-width: calc(100% + 4 * var(--cw));
-  background: var(--page);
-  padding: calc(2 * var(--ch)) calc(2 * var(--cw));
-  margin: calc(-2 * var(--ch)) calc(-2 * var(--cw));
+   The paper is drawn as a spread shadow, so it reaches two letters past the words on every side
+   without moving anything: margins, grids and animations stay exactly as they are. */
+.paper, .blank {
+  --pg: var(--page);
+  background: var(--pg);
+  box-shadow: 0 6px 0 calc(2 * var(--cw)) var(--pg), 0 -6px 0 calc(2 * var(--cw)) var(--pg);
 }
-.dark .paper { background: var(--night); }
+.paper { width: fit-content; }
+.paper.wide { width: auto; }
+.dark :is(.paper, .blank) { --pg: var(--night); }
 /* Paper that follows each line of a paragraph, like a highlighter: ragged text keeps its shape.
    The lines' paper overlaps, so no letters show between two lines of the same paragraph. */
 .ink {
@@ -129,11 +131,13 @@ footer { background: var(--night); color: var(--night-ink); padding: clamp(64px,
   -webkit-box-decoration-break: clone; box-decoration-break: clone;
 }
 .dark .ink { background: var(--night); }
+/* Forcing it by hand: .blank keeps a spot free of letters (an empty sized box is enough), and
+   data-print on an element prints letters inside it even in a section set to none or sides. */
 
 /* On a phone the margins are too thin to read as texture: paper runs edge to edge,
    and a highlighter paragraph becomes one block, so no sliver of letters is left. */
 @media (max-width: 760px) {
-  .paper { width: auto; max-width: none; margin-inline: calc(-1 * var(--gutter)); padding-inline: var(--gutter); }
+  .paper { width: auto; }
   .ink { display: block; margin-inline: calc(-1 * var(--gutter)); padding: var(--ch) var(--gutter); }
 }
 
