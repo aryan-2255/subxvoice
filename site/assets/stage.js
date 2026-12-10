@@ -7,10 +7,9 @@
 // Letters of the scripts people dictate in, not code: the voice is made of every language.
 const SET = [..."afkpdinsglqvwzrtmeyhbAKRSTMवखजरहचठगझतमनकशلعليتطقضحأمنسب国他你的她有说话字写日本語あいうえおかきくけこ한국어말글Ελληνικάжизньсловоதமிழ்বাংলাગુજરાતીעבריתไทย"].filter((c) => !/\p{M}/u.test(c));
 const MONO = '"Geist", system-ui, sans-serif';
-// On white paper: the person in ink, the voice in blue, and a light-blue glow where the cursor is.
+// On white paper: the person in ink, the voice in blue, a soft blue tint where the cursor is.
 const CREAM = "27 27 27";
 const VOICE = "42 114 212";
-const GLOW = "159 208 255";
 
 /** A head and shoulders in profile, facing right, in a unit box. The mouth is at (0.765, 0.575). */
 const BUST =
@@ -138,7 +137,8 @@ export function startStage(canvas) {
           }
         }
         const near = Math.hypot((c + 0.5) * g.cw - cursor.x, (r + 0.5) * g.ch - cursor.y);
-        if (near < 150) ring = Math.max(ring, (1 - near / 150) * (p > 0 ? 0.9 : 0.75));
+        // A soft blue tint under the cursor, the faintest voice step: no halo, no flare.
+        if (near < 120) ring = Math.max(ring, (1 - near / 120) * 0.4);
         const bright = ring > 0.22 || lit > 0.08;
         if (now > g.next[i]) {
           g.glyph[i] = Math.floor(Math.random() * SET.length);
@@ -151,13 +151,6 @@ export function startStage(canvas) {
     }
 
     ctx.clearRect(0, 0, g.width, g.height);
-    if (cursor.x > -1e3) {
-      const halo = ctx.createRadialGradient(cursor.x, cursor.y, 0, cursor.x, cursor.y, 170);
-      halo.addColorStop(0, `rgb(${GLOW} / 0.28)`);
-      halo.addColorStop(1, `rgb(${GLOW} / 0)`);
-      ctx.fillStyle = halo;
-      ctx.fillRect(cursor.x - 170, cursor.y - 170, 340, 340);
-    }
     buckets.forEach((list, b) => {
       ctx.fillStyle = b === 0 ? `rgb(${CREAM} / ${0.05 * fieldIn})` : fills[b];
       for (const i of list) {
