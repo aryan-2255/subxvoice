@@ -1,10 +1,11 @@
 // The page's background: columns of letters from the scripts people speak, behind every section of the page,
 // with everything else sitting on top. Under each piece of content (text, pictures, the pill) the
-// letters stop, so the type reads on clean paper while the texture shows all around it. A slow glint
-// runs down a few columns, and letters under the cursor take a soft blue tint.
+// letters stop: neighbouring pieces join into one clear block, so the type sits on whole sheets of
+// paper and the texture shows in the margins and between groups, as on the reference site.
+// Letters under the cursor take a soft blue tint; nothing else moves.
 //
 // Cheap by construction: the letters are drawn once into a tile and painted as a pattern, so a frame
-// is one fill, a few clears, a few small glints. Each section's canvas is only viewport-tall
+// is one fill and a few clears. Each section's canvas is only viewport-tall
 // (position: sticky inside the section), and only sections on screen draw.
 
 const SET = [..."afkpdinsglqvwzrtmeyhbवखजरहचगतमनकशلعليتطقحمنسب国他你的她有说话字写日本語あいうえおかきくけこ한국어말글αβγδλμπσωжизньслово"];
@@ -13,11 +14,10 @@ const CW = 10; // column pitch
 const CH = 13; // row pitch
 const TILE_W = 64 * CW, TILE_H = 48 * CH;
 const REACH = 110; // cursor radius, px
-const CLEAR = 14; // paper kept clear around content, px
-const GLINTS = 22; // columns with a glint on screen at once
+const CLEAR = 30; // paper kept clear around content, px
+const JOIN = 56; // pieces this close share one clear area, so text sits on whole blocks of paper
 
 const SECTIONS = "main > section:not(.hero)"; // the footer stays plain: the name says enough there
-const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
 
 const cursor = { x: -1e4, y: -1e4 };
 addEventListener("pointermove", (e) => { cursor.x = e.clientX; cursor.y = e.clientY; }, { passive: true });
@@ -62,7 +62,28 @@ function content(section) {
     if (r.width < 1 || r.height < 1) continue;
     out.push({ x: r.left - box.left - CLEAR, y: r.top - box.top - CLEAR, w: r.width + 2 * CLEAR, h: r.height + 2 * CLEAR });
   }
-  return out;
+  return join(out);
+}
+
+/** Merge clear areas that touch or nearly touch, until none do: whole blocks, not one per line. */
+function join(rects) {
+  let merged = true;
+  while (merged) {
+    merged = false;
+    for (let i = 0; i < rects.length && !merged; i++) {
+      for (let j = i + 1; j < rects.length; j++) {
+        const a = rects[i], b = rects[j];
+        if (a.x - JOIN < b.x + b.w && b.x - JOIN < a.x + a.w && a.y - JOIN < b.y + b.h && b.y - JOIN < a.y + a.h) {
+          const x = Math.min(a.x, b.x), y = Math.min(a.y, b.y);
+          rects[i] = { x, y, w: Math.max(a.x + a.w, b.x + b.w) - x, h: Math.max(a.y + a.h, b.y + b.h) - y };
+          rects.splice(j, 1);
+          merged = true;
+          break;
+        }
+      }
+    }
+  }
+  return rects;
 }
 
 function layer(section, tiles) {
@@ -75,7 +96,6 @@ function layer(section, tiles) {
   const ctx = canvas.getContext("2d");
   const k = Math.min(devicePixelRatio || 1, 1.5);
   const base = ctx.createPattern(tiles.base, "repeat");
-  const bright = ctx.createPattern(tiles.bright, "repeat");
   const blue = ctx.createPattern(tiles.blue, "repeat");
   const unit = new DOMMatrix().scale(1 / k);
   // A small canvas to fade the cursor's blue letters out at the edge of its reach.
@@ -85,8 +105,6 @@ function layer(section, tiles) {
   const spotPat = sx.createPattern(tiles.blue, "repeat");
   let holes = content(section);
   let visible = false, last = 0, alive = true, w = 0, h = 0;
-  const glint = Array.from({ length: GLINTS }, () => ({ col: 0, at: Math.random(), speed: 0 }));
-  const reseed = (g, cols) => { g.col = Math.floor(Math.random() * cols); g.at = -0.15; g.speed = 0.00004 + Math.random() * 0.00005; };
 
   const size = () => {
     w = el.clientWidth;
@@ -94,37 +112,24 @@ function layer(section, tiles) {
     canvas.width = Math.round(w * k);
     canvas.height = Math.round(h * k);
     canvas.style.height = `${h}px`;
-    for (const g of glint) { reseed(g, Math.ceil(w / CW)); g.at = Math.random(); }
   };
 
-  const draw = (now, dt) => {
+  let drawn = "";
+  const draw = () => {
     const sr = section.getBoundingClientRect();
     const cr = canvas.getBoundingClientRect();
     const off = cr.top - sr.top; // how far down the section this canvas is showing
+    // Nothing moves by itself: draw only when the scroll, the cursor or the content changed.
+    const key = `${off}|${w}|${cursor.x}|${cursor.y}|${holes.map((r) => `${r.x | 0},${r.y | 0},${r.w | 0},${r.h | 0}`).join(";")}`;
+    if (key === drawn) return;
+    drawn = key;
     ctx.setTransform(k, 0, 0, k, 0, 0);
     ctx.clearRect(0, 0, w, h);
     // Letters stay put on the page: the pattern is anchored to the section, not the canvas.
     const anchor = new DOMMatrix().translate(0, -off).multiply(unit);
     base.setTransform(anchor);
-    bright.setTransform(anchor);
     ctx.fillStyle = base;
     ctx.fillRect(0, 0, w, h);
-
-    // The glint: a short brighter run falling down a column, one row at a time, then another column.
-    const cols = Math.ceil(w / CW);
-    ctx.fillStyle = bright;
-    for (const g of glint) {
-      g.at += g.speed * dt;
-      if (g.at > 1.15) reseed(g, cols);
-      const head = Math.floor((g.at * section.offsetHeight) / CH);
-      for (let j = 0; j < 7; j++) {
-        const y = (head - j) * CH - off;
-        if (y < -CH || y > h) continue;
-        ctx.globalAlpha = 1 - j / 7;
-        ctx.fillRect(g.col * CW, y, CW, CH);
-      }
-    }
-    ctx.globalAlpha = 1;
 
     // Under the cursor: the same letters in blue, fading out at the edge. No halo.
     const cx = cursor.x - cr.left, cy = cursor.y - cr.top;
@@ -155,16 +160,15 @@ function layer(section, tiles) {
   let measured = 0;
   const tick = (now) => {
     if (!alive || !visible) return;
-    const dt = Math.min(200, now - (last || now));
-    if (now - last > 50) {
+    if (now - last > 40) {
       last = now;
       // Content moves (text typing in, answers opening): measure where it sits a few times a second.
       if (now - measured > 700) { measured = now; holes = content(section); }
-      draw(now, still ? 0 : dt);
+      draw();
     }
     requestAnimationFrame(tick);
   };
-  const ro = new ResizeObserver(() => { size(); draw(performance.now(), 0); });
+  const ro = new ResizeObserver(() => { size(); drawn = ""; draw(); });
   ro.observe(el);
   const io = new IntersectionObserver(([e]) => {
     const was = visible;
@@ -184,7 +188,6 @@ function tilesFor(dark) {
     const ink = dark ? "236 239 243" : "27 27 27";
     tiles[key] = {
       base: tile(ink, dark ? 0.085 : 0.1, k),
-      bright: tile(ink, dark ? 0.3 : 0.32, k),
       blue: tile(dark ? "159 208 255" : "42 114 212", dark ? 0.6 : 0.5, k),
     };
   }
