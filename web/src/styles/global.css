@@ -123,26 +123,14 @@ footer { background: var(--night); color: var(--night-ink); padding: clamp(64px,
 .paper { width: fit-content; }
 .paper.wide { width: auto; }
 .dark :is(.paper, .blank) { --pg: var(--night); }
-/* Paper that follows each line of a paragraph, like a highlighter: ragged text keeps its shape.
-   The lines' paper overlaps, so no letters show between two lines of the same paragraph. */
-.ink {
-  background: var(--page);
-  padding: 0.45em var(--cw);
-  -webkit-box-decoration-break: clone; box-decoration-break: clone;
-}
-.dark .ink { background: var(--night); }
 /* Forcing it by hand: .blank keeps a spot free of letters (an empty sized box is enough), and
    data-print on an element prints letters inside it even in a section set to none or sides. */
 
-/* On a phone the margins are too thin to read as texture: paper runs edge to edge,
-   and a highlighter paragraph becomes one block, so no sliver of letters is left. */
+/* On a phone the margins are too thin to read as texture: paper runs edge to edge. */
 @media (max-width: 760px) {
   .paper { width: auto; }
-  .ink { display: block; margin-inline: calc(-1 * var(--gutter)); padding: var(--ch) var(--gutter); }
 }
 
-/* An empty typed line has no paper, so nothing white floats in the letters between lines. */
-.ink:empty { background: none; padding: 0; }
 
 /* ---------- Shared by the inner pages ---------- */
 .ctas { display: flex; flex-wrap: wrap; gap: 12px; }
