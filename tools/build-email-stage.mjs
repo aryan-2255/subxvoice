@@ -11,7 +11,17 @@ const CHROME = "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome";
 const PORT = 9466;
 const FPS = 15;
 const page = new URL("./email-stage.html", import.meta.url).href;
-const BANNERS = { code: "stage.gif", welcome: "welcome.gif", goodbye: "goodbye.gif" };
+const ALL = {
+  code: "stage.gif",
+  welcome: "welcome.gif",
+  goodbye: "goodbye.gif",
+  received: "received.gif",
+  approved: "approved.gif",
+};
+// Only the banners named on the command line (node tools/build-email-stage.mjs received approved),
+// or all of them.
+const asked = process.argv.slice(2);
+const BANNERS = asked.length ? Object.fromEntries(asked.map((m) => [m, ALL[m]])) : ALL;
 
 const tmp = mkdtempSync(join(tmpdir(), "subx-stage-"));
 const chrome = spawn(CHROME, [
@@ -59,7 +69,8 @@ try {
       const url = await evaluate(`frameAt(${(f * 1000) / FPS})`);
       writeFileSync(join(tmp, `f${String(f).padStart(3, "0")}.png`), Buffer.from(url.split(",")[1], "base64"));
     }
-    const out = new URL(`../site/email/${file}`, import.meta.url).pathname;
+    // The website the emails link to is web/ (site/ is the old one, no longer deployed).
+    const out = new URL(`../web/public/email/${file}`, import.meta.url).pathname;
     execFileSync("ffmpeg", [
       "-y", "-loglevel", "error", "-framerate", String(FPS), "-i", join(tmp, "f%03d.png"),
       "-filter_complex",

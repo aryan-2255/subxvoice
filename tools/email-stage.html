@@ -16,6 +16,10 @@ const CFG = {
   code: { loop: 3000, word: "\u2022\u2022\u2022\u2022\u2022\u2022", font: 26, gap: 26, x: 318 },
   welcome: { loop: 4000, word: "welcome", font: 24, gap: 21, x: 312 },
   goodbye: { loop: 4400, word: "see you", font: 24, gap: 21, x: 312, once: true },
+  // The download emails: the voice lands a short line, then letters from many scripts burst out of
+  // it like confetti and fall away before the loop starts again.
+  received: { loop: 4200, word: "got it!", font: 24, gap: 21, x: 312, burst: true },
+  approved: { loop: 4200, word: "you're in", font: 21, gap: 17, x: 306, burst: true },
 }[MODE];
 const LOOP = CFG.loop;                   // ms
 const SET = '!"#$%&()*+,-./:;<=>?@ABCDEFGHIJKLMNOPQRSTUVWXYZ[\\]^_abcdefghijklmnopqrstuvwxyz{|}~';
@@ -135,7 +139,39 @@ function frame(t) {
     ctx.fillText(glyph, slotX(k), mouth.y + 9);
   }
   ctx.textAlign = "left";
+  if (CFG.burst) confetti(t);
   return canvas.toDataURL("image/png");
+}
+// Confetti made of letters: when the last slot settles, about sixty glyphs from many scripts fly
+// up and out from the word, turn, and fall under gravity, fading before the loop ends. Every value
+// is a hash of the piece, so each loop is the same and the GIF has no seam.
+const CONFETTI = "अबकखगघ字语言ж Ωßñçåøक்தלשعربص한글ไทย✓".replace(/ /g, "").split("");
+function confetti(t) {
+  const lastArrive = Math.hypot(slotX(SLOTS - 1) - mouth.x, 0) / SPEED + 520;
+  const age = t - lastArrive;
+  if (age < 0) return;
+  const cx = (SLOT_X + slotX(SLOTS - 1)) / 2, cy = mouth.y;
+  const end = LOOP - 250 - lastArrive;
+  for (let k = 0; k < 60; k++) {
+    const start = hash(k, 1) * 260;
+    const a = age - start;
+    if (a < 0) continue;
+    const s = a / 1000;
+    const angle = -Math.PI / 2 + (hash(k, 2) - 0.5) * 2.6;
+    const speed = 90 + hash(k, 3) * 120;
+    const x = cx + (hash(k, 4) - 0.5) * 60 + Math.cos(angle) * speed * s;
+    const y = cy + Math.sin(angle) * speed * s + 160 * s * s;
+    const fade = clamp01(1 - a / Math.max(400, end - start)) * clamp01(a / 80);
+    if (fade <= 0 || x < 0 || x > W || y > H) continue;
+    ctx.save();
+    ctx.translate(x, y);
+    ctx.rotate((hash(k, 5) - 0.5) * 6 * s);
+    ctx.font = `700 ${9 + Math.floor(hash(k, 6) * 7)}px ${MONO}`;
+    ctx.fillStyle = mix(hash(k, 7) < 0.55 ? VOICE : CREAM, fade);
+    ctx.textAlign = "center";
+    ctx.fillText(CONFETTI[Math.floor(hash(k, 8) * CONFETTI.length)], 0, 0);
+    ctx.restore();
+  }
 }
 window.frameAt = frame;
 window.LOOP = LOOP;
