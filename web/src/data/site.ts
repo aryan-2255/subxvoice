@@ -56,3 +56,6 @@ export const crumbs = (trail: [string, string][]) => ({
 });
 
 export const API = "https://api.subxvoice.app";
+
+/** Our launch page, where visitors can vote; the corner badge on every page links to it. */
+export const LAUNCH = "https://www.producthunt.com/posts/subxvoice?utm_source=subxvoice.app&utm_medium=badge";

@@ -1,0 +1,49 @@
+---
+// A round link to our launch page, fixed in a corner of every page, so a visitor can vote without
+// looking for it. The mark is drawn here rather than loaded from the launch site: the page's
+// security policy allows images from our own address only, and nothing should wait on another host.
+import { LAUNCH } from "../data/site";
+---
+
+<a class="launch" href={LAUNCH} target="_blank" rel="noopener" aria-label="Vote for SUBXVoice on Product Hunt">
+  <svg viewBox="0 0 40 40" width="48" height="48" aria-hidden="true">
+    <circle cx="20" cy="20" r="20" fill="#ff6154" />
+    <path d="M22.667 20H17v-6h5.667a3 3 0 0 1 0 6m0-10H13v20h4v-6h5.667a7 7 0 1 0 0-14" fill="#fff" />
+  </svg>
+  <span>Vote on Product Hunt</span>
+</a>
+
+<style>
+  .launch {
+    position: fixed;
+    right: max(16px, env(safe-area-inset-right));
+    bottom: max(16px, env(safe-area-inset-bottom));
+    z-index: 40;
+    display: flex;
+    align-items: center;
+    border-radius: 999px;
+    background: var(--page);
+    box-shadow: 0 0 0 1px var(--rule), 0 6px 20px rgb(24 25 27 / 14%);
+    padding: 4px;
+    color: var(--ink);
+    text-decoration: none;
+    font: 500 14px/1 var(--body);
+  }
+  svg { display: block; flex: none; }
+  /* The words open beside the mark on hover or keyboard focus; at rest it is just the round mark. */
+  span {
+    max-width: 0;
+    overflow: hidden;
+    white-space: nowrap;
+    transition: max-width 0.3s var(--ease), padding 0.3s var(--ease);
+  }
+  .launch:hover span,
+  .launch:focus-visible span { max-width: 200px; padding: 0 14px 0 10px; }
+  .launch:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+  @media (hover: none) { span { display: none; } }
+  @media (max-width: 600px) {
+    svg { width: 40px; height: 40px; }
+  }
+  :global(.still) span { transition: none; }
+  @media print { .launch { display: none; } }
+</style>

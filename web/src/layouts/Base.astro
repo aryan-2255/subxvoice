@@ -2,6 +2,7 @@
 // Every page: one head (search, sharing, icons), the bar, the footer, and the motion layer.
 import "../styles/global.css";
 import { APP, NAV, ORGANIZATION, SITE } from "../data/site";
+import LaunchBadge from "../components/LaunchBadge.astro";
 
 interface Props {
   title: string;
@@ -91,6 +92,7 @@ const graph = { "@context": "https://schema.org", "@graph": [ORGANIZATION, APP, 
       </div>
       <div class="wrap legal">© {new Date().getFullYear()} SUBXVoice</div>
     </footer>
+    <LaunchBadge />
     <script>
       import { startMotion } from "../scripts/motion";
       startMotion();
