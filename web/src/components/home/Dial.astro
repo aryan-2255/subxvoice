@@ -59,6 +59,14 @@ const at = (i: number) => {
   .center p b { display: block; margin-bottom: 6px; font: 700 22px/1.1 var(--display); color: var(--ink); }
   .center p.on { opacity: 1; transform: none; }
   @media (max-width: 960px) { .grid { grid-template-columns: 1fr; } .mark b { font-size: 12px; } }
+  /* On a phone the middle of the face is too small for a sentence: it ran over the hours round the
+     rim. The words go under the clock instead (the room for them kept below it), and the face is
+     drawn a little smaller so the side hours' names, about 50px past the rim, stay on the screen. */
+  @media (max-width: 600px) {
+    .dial { width: calc(100% - 56px); margin: 0 auto 160px; }
+    .center { inset: auto -28px auto; top: calc(100% + 36px); place-items: start center; background: var(--page); box-shadow: 0 6px 0 20px var(--page), 0 -6px 0 20px var(--page); }
+    .center p { font-size: 16px; }
+  }
 </style>
 
 <script>

@@ -34,13 +34,15 @@ const glyphs = [..."afkpभवखजشعلي国他dinsरहचठطقهت你的
   /* Paper shrinks to its words, so centred words need a centred sheet. */
   .pill-band .paper { margin-inline: auto; }
   .lede { margin: 22px auto 0; }
-  .stage { margin: clamp(48px, 6vw, 72px) auto 0; display: grid; justify-items: center; gap: 30px; min-height: 230px; }
-  .pill { display: flex; align-items: center; gap: 16px; height: 62px; padding: 0 28px 0 22px; border-radius: 999px; background: #121316; color: var(--night-ink); box-shadow: 0 24px 50px -22px rgb(10 12 16 / 55%); }
-  .glyphs { display: grid; grid-template-columns: repeat(14, 12px); grid-template-rows: repeat(3, 12px); font: 11px/12px var(--mono); text-align: center; }
+  /* One column as wide as the page: sized by its contents, a long line in the pill made the column
+     (and the line below it) wider than a phone's screen. */
+  .stage { margin: clamp(48px, 6vw, 72px) auto 0; display: grid; grid-template-columns: minmax(0, 1fr); justify-items: center; gap: 30px; min-height: 230px; }
+  .pill { max-width: 100%; display: flex; align-items: center; gap: 16px; height: 62px; padding: 0 28px 0 22px; border-radius: 999px; background: #121316; color: var(--night-ink); box-shadow: 0 24px 50px -22px rgb(10 12 16 / 55%); }
+  .glyphs { flex: none; display: grid; grid-template-columns: repeat(14, 12px); grid-template-rows: repeat(3, 12px); font: 11px/12px var(--mono); text-align: center; }
   .glyphs i { font-style: normal; color: rgb(248 248 249 / 14%); transition: color 0.08s; }
   .glyphs i.lit { color: var(--voice); }
   .glyphs i.half { color: rgb(156 200 248 / 55%); }
-  .live { font-size: 16px; white-space: nowrap; max-width: 380px; overflow: hidden; text-overflow: ellipsis; }
+  .live { font-size: 16px; white-space: nowrap; max-width: 380px; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
   .sweep, .ok { display: none; }
   .sweep { gap: 8px; font: 18px/1 var(--mono); }
   .sweep i { font-style: normal; color: rgb(248 248 249 / 22%); transition: color 0.15s; }
@@ -70,6 +72,11 @@ const glyphs = [..."afkpभवखजشعلي国他dinsरहचठطقهت你的
   @keyframes go { to { transform: translateX(-50%); } }
   .count { margin-top: 28px; font-size: 15px; color: var(--ink-faint); }
   .count b { color: var(--ink); font-weight: 600; }
+  /* On a phone the letters take less of the pill, so more of what is said shows. */
+  @media (max-width: 480px) {
+    .pill { gap: 12px; padding: 0 20px 0 18px; }
+    .glyphs { grid-template-columns: repeat(14, 8px); grid-template-rows: repeat(3, 10px); font: 8px/10px var(--mono); }
+  }
   @media (prefers-reduced-motion: reduce) { .strip > div { animation: none; } }
 </style>
 

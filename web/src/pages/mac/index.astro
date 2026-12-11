@@ -46,7 +46,9 @@ import { MAC_FAQ, MAC_GROUPS } from "../../data/pages";
 </Base>
 
 <style>
-  .pills { display: grid; justify-items: start; gap: 26px; }
+  /* A column as wide as the page, so the pill can shrink into it: sized by its contents, it took the
+     pill's full phrase and ran off a phone's screen. */
+  .pills { display: grid; grid-template-columns: minmax(0, 1fr); justify-items: start; gap: 26px; }
   .hint { font-size: 15px; color: var(--ink-soft); }
   kbd { font: 500 13px/1 var(--mono); padding: 4px 8px; border-radius: 6px; background: var(--ink); color: #fff; }
   .grid { display: grid; grid-template-columns: minmax(0, 0.75fr) minmax(0, 1.25fr); gap: clamp(40px, 6vw, 96px); align-items: start; }
